@@ -11,6 +11,9 @@ compose/wazuh-docker/
 **/.env
 **/.env.*
 
+# Analysis pipeline derived outputs (regenerate from data/raw/)
+analysis/out/
+
 # Runtime locks & caches
 labels/.session.lock
 labels/.collect-day.lock

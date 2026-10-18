@@ -340,3 +340,18 @@ Keep the Windows VM stopped during Linux-only work if RAM gets tight.
   `{runs_done: 3, next_index: 8}`; nightly cron continues with rows 8–10
   (00:30 UTC). No open collection issues; next critical-path item is the
   analysis-pipeline build + freeze before session #31.
+
+- **2026-10-18 — analysis pipeline started; Step 1 (parser + schema) done.**
+  `analysis/parser.py` + `docs/analysis-schema.md`: reads the frozen
+  `data/raw/*/archives.ndjson.gz` exports, endpoint-only filter, dedupe by
+  `_id`, canonical records; stdlib-only; deterministic (gzip mtime=0, sorted
+  keys). Validated: Oct 17 252,695/254,860 kept; Oct 18 80,731/81,856 kept
+  (rest = `wazuh.manager` docs); 0 duplicate/malformed/missing-ts; output
+  identity `raw = kept + skipped + dup + malformed` enforced (runner aborts
+  otherwise). Oct 18 events sha256 `6ef1139d…` (re-run byte-identical), per-day
+  reports carry input/output hashes. Data note for Step 2: Linux audit events
+  have two ingest paths (audit.log/`auditd` + journald/`solaris_bsm`,
+  ~95.8 % logical overlap); kept as separate archived documents per
+  pre-registration §2 (unit = document), duplicate flag reserved for
+  secondary sensitivity analyses only. Next: Step 2 — dataset builder
+  (execution-window labels, strata, machine-checkable exclusions).
