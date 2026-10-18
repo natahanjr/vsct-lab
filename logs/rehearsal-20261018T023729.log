@@ -1,0 +1,32 @@
+[day] phase=rehearsal · 3 sessions planned this run (agenda 60) · deadline 23:30 UTC
+loadgen started on ubuntu-ep-1 (0.5 eps, sudo-share 0.0)
+session 20261018T023730-low-ep1-t1548_003: window 2026-10-18T02:37:30Z .. +900s, 4 x t1548_003 at offsets [70, 317, 515, 705]
+  [1/4] +70s rep=1 20261018T023841-t1548003-ep1-r1 rc=0 ok
+  [2/4] +317s rep=2 20261018T024247-t1548003-ep1-r2 rc=0 ok
+  [3/4] +515s rep=3 20261018T024606-t1548003-ep1-r3 rc=0 ok
+  [4/4] +705s rep=4 20261018T024916-t1548003-ep1-r4 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 1.12 eps  (target stratum [0.0, 2.0)) OK
+session 20261018T023730-low-ep1-t1548_003 done: 4/4 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+  [1] ubuntu-ep-1 t1548_003 low -> 20261018T023730-low-ep1-t1548_003 qc=ok exec 4/4 (1022.5s)
+loadgen started on ubuntu-ep-2 (0.5 eps, sudo-share 0.0)
+session 20261018T025432-low-ep2-t1548_003: window 2026-10-18T02:54:32Z .. +900s, 4 x t1548_003 at offsets [276, 432, 571, 675]
+  [1/4] +276s rep=6 20261018T025909-t1548003-ep2-r6 rc=0 ok
+  [2/4] +432s rep=7 20261018T030145-t1548003-ep2-r7 rc=0 ok
+  [3/4] +571s rep=8 20261018T030404-t1548003-ep2-r8 rc=0 ok
+  [4/4] +675s rep=9 20261018T030548-t1548003-ep2-r9 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 2.39 eps  (target stratum [0.0, 2.0)) OUT OF STRATUM
+session 20261018T025432-low-ep2-t1548_003 done: 4/4 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+  [2] ubuntu-ep-2 t1548_003 low -> 20261018T025432-low-ep2-t1548_003 qc=fail exec 4/4 (1264.5s)
+loadgen started on win-ep-1 (0.5 eps)
+session 20261018T031537-low-win1-t1548_002: window 2026-10-18T03:15:37Z .. +900s, 4 x t1548_002 at offsets [121, 247, 402, 504]
+  [1/4] +121s rep=1 20261018T031739-t1548002-win1-r1 rc=0 ok
+  [2/4] +247s rep=2 20261018T031945-t1548002-win1-r2 rc=0 ok
+  [3/4] +402s rep=3 20261018T032220-t1548002-win1-r3 rc=0 ok
+  [4/4] +504s rep=4 20261018T032402-t1548002-win1-r4 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 2.61 eps  (target stratum [0.0, 2.0)) OUT OF STRATUM
+session 20261018T031537-low-win1-t1548_002 done: 4/4 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+  [3] win-ep-1 t1548_002 low -> 20261018T031537-low-win1-t1548_002 qc=fail exec 4/4 (1053.6s)
+[day] done: 1/3 clean · stopped=max-sessions · log -> /home/haaraphel/vsct-lab/labels/day-log.jsonl

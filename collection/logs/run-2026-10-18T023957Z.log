@@ -1,0 +1,41 @@
+[02:39:57Z] run starting: runs_done=0 next_index=1 total=45 n=3 dry=0
+[02:39:57Z] session #1 W1: ubuntu-ep-2 low t1548_003 K=5 -> start
+loadgen started on ubuntu-ep-2 (0.5 eps, sudo-share 0.0)
+session 20261018T023957-low-ep2-t1548_003: window 2026-10-18T02:39:57Z .. +900s, 5 x t1548_003 at offsets [159, 297, 410, 617, 780]
+  [1/5] +159s rep=1 20261018T024238-t1548003-ep2-r1 rc=0 ok
+  [2/5] +297s rep=2 20261018T024455-t1548003-ep2-r2 rc=0 ok
+  [3/5] +410s rep=3 20261018T024648-t1548003-ep2-r3 rc=0 ok
+  [4/5] +617s rep=4 20261018T025015-t1548003-ep2-r4 rc=0 ok
+  [5/5] +780s rep=5 20261018T025258-t1548003-ep2-r5 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 1.37 eps  (target stratum [0.0, 2.0)) OK
+session 20261018T023957-low-ep2-t1548_003 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[03:01:01Z] session #1 rc=0
+[03:01:32Z] session #2 W1: ubuntu-ep-2 low t1068 K=5 -> start
+loadgen started on ubuntu-ep-2 (0.5 eps, sudo-share 0.0)
+session 20261018T030132-low-ep2-t1068: window 2026-10-18T03:01:32Z .. +900s, 5 x t1068 at offsets [88, 396, 587, 702, 811]
+  [1/5] +88s rep=1 20261018T030301-t1068-ep2-r1 rc=0 ok
+  [2/5] +396s rep=2 20261018T030809-t1068-ep2-r2 rc=0 ok
+  [3/5] +587s rep=3 20261018T031120-t1068-ep2-r3 rc=0 ok
+  [4/5] +702s rep=4 20261018T031315-t1068-ep2-r4 rc=0 ok
+  [5/5] +811s rep=5 20261018T031504-t1068-ep2-r5 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 2.51 eps  (target stratum [0.0, 2.0)) OUT OF STRATUM
+session 20261018T030132-low-ep2-t1068 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[03:18:44Z] session #2 rc=0
+[03:19:14Z] session #3 W1: ubuntu-ep-1 low t1078 K=5 -> start
+loadgen started on ubuntu-ep-1 (0.5 eps, sudo-share 0.0)
+session 20261018T031914-low-ep1-t1078: window 2026-10-18T03:19:14Z .. +900s, 5 x t1078 at offsets [70, 354, 566, 716, 820]
+  [1/5] +70s rep=1 20261018T032025-t1078-ep1-r1 rc=0 ok
+  [2/5] +354s rep=2 20261018T032510-t1078-ep1-r2 rc=0 ok
+  [3/5] +566s rep=3 20261018T032842-t1078-ep1-r3 rc=0 ok
+  [4/5] +716s rep=4 20261018T033111-t1078-ep1-r4 rc=0 ok
+  [5/5] +820s rep=5 20261018T033256-t1078-ep1-r5 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 1.16 eps  (target stratum [0.0, 2.0)) OK
+session 20261018T031914-low-ep1-t1078 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[03:36:17Z] session #3 rc=0
+[03:36:47Z] pulling raw archives (yesterday catch-up + today) ...
+collection/run-day.sh: line 65: ./pull-archives.py: Permission denied
+collection/run-day.sh: line 66: ./pull-archives.py: Permission denied
+[03:36:47Z] run complete: runs_done=1 next_index=4 fail=0

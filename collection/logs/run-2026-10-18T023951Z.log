@@ -1,0 +1,22 @@
+[02:39:51Z] run starting: runs_done=0 next_index=1 total=45 n=3 dry=1
+[02:39:51Z] DRY session #1 W1: ubuntu-ep-2 low t1548_003 K=5
+    [dry-run] session 20261018T023951-low-ep2-t1548_003
+      endpoint=ubuntu-ep-2 (lab2, 192.168.122.12) agent=ubuntu-ep-2
+      regime=low rate=0.5 sudo-share=0.0 duration=900s reps=5
+      attack offsets (s): [113, 341, 545, 636, 832]
+      rep numbers would be: [1, 2, 3, 4, 5]
+      stratum check: expect measured eps in [0.0, 2.0)
+[02:39:51Z] DRY session #2 W1: ubuntu-ep-2 low t1068 K=5
+    [dry-run] session 20261018T023951-low-ep2-t1068
+      endpoint=ubuntu-ep-2 (lab2, 192.168.122.12) agent=ubuntu-ep-2
+      regime=low rate=0.5 sudo-share=0.0 duration=900s reps=5
+      attack offsets (s): [224, 336, 439, 571, 823]
+      rep numbers would be: [1, 2, 3, 4, 5]
+      stratum check: expect measured eps in [0.0, 2.0)
+[02:39:51Z] DRY session #3 W1: ubuntu-ep-1 low t1078 K=5
+    [dry-run] session 20261018T023952-low-ep1-t1078
+      endpoint=ubuntu-ep-1 (lab1, 192.168.122.11) agent=ubuntu-ep-1
+      regime=low rate=0.5 sudo-share=0.0 duration=900s reps=5
+      attack offsets (s): [154, 276, 394, 579, 763]
+      rep numbers would be: [1, 2, 3, 4, 5]
+      stratum check: expect measured eps in [0.0, 2.0)
