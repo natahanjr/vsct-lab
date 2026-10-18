@@ -1,0 +1,25 @@
+[07:03:07Z] run starting: runs_done=3 next_index=8 total=45 n=3 dry=1
+[07:03:07Z] DRY session #8 W1: win-ep-1 low t1548_002 K=1
+    session lock acquired (labels/.session.lock)
+    [dry-run] session 20261018T070307-low-win1-t1548_002
+      endpoint=win-ep-1 (win1, 192.168.122.31) agent=win-ep-1
+      regime=low rate=0.5 sudo-share=None duration=900s reps=1
+      attack offsets (s): [113]
+      rep numbers would be: [2]
+      stratum check: expect measured eps in [0.0, 2.0)
+[07:03:07Z] DRY session #9 W1: ubuntu-ep-2 high t1548_003 K=5
+    session lock acquired (labels/.session.lock)
+    [dry-run] session 20261018T070307-high-ep2-t1548_003
+      endpoint=ubuntu-ep-2 (lab2, 192.168.122.12) agent=ubuntu-ep-2
+      regime=high rate=60.0 sudo-share=0.1 duration=900s reps=5
+      attack offsets (s): [76, 194, 437, 532, 764]
+      rep numbers would be: [1, 2, 3, 4, 5]
+      stratum check: expect measured eps in [50.0, 1000000000.0)
+[07:03:07Z] DRY session #10 W1: ubuntu-ep-2 high t1068 K=5
+    session lock acquired (labels/.session.lock)
+    [dry-run] session 20261018T070307-high-ep2-t1068
+      endpoint=ubuntu-ep-2 (lab2, 192.168.122.12) agent=ubuntu-ep-2
+      regime=high rate=60.0 sudo-share=0.1 duration=900s reps=5
+      attack offsets (s): [62, 232, 393, 483, 712]
+      rep numbers would be: [1, 2, 3, 4, 5]
+      stratum check: expect measured eps in [50.0, 1000000000.0)
