@@ -1,0 +1,70 @@
+# Collection-side change log
+
+- 2026-10-18T02:40Z — initial schedule activated: `week-plan.tsv` (45 sessions),
+  `run-day.sh`, `state.json`; run #1 launched (rows 1–3). No deviations.
+
+- 2026-10-18T04:15Z — QC repair + fixups (no schedule changes):
+  (a) run #1 session #2 (T1068 low, ubuntu-ep-2) excluded at QC 2.51 eps —
+  contaminated by a concurrently running M4 rehearsal session; clean repeat
+  `20261018T035020-low-ep2-t1068` run at 03:50Z: 5/5 execs rc=0, QC
+  **1.21 eps OK** (reps 6–10), evidence verified (`vsct_suid`×2,
+  `backup-helper`×5 per execution) and `capture_verified` set.
+  (b) `pull-archives.py` exec bit restored — run #1's pulls had failed with
+  `Permission denied` while the run still reported fail=0; catch-up pulls
+  landed: Oct 17 (254,860 docs) and Oct 18 so far (12,326 docs) in data/raw/.
+  (c) Known issue for a future fix: replacement rows with idx ≥ 100 are never
+  reached by run-day.sh's sequential `awk $1==idx` lookup (they inflate TOTAL
+  and can trigger an end-of-schedule "no row for idx N" error). Also: two
+  `phase=rehearsal` session records in labels/ (one QC-failed) are
+  rehearsal-only and must be excluded from official QC bookkeeping.
+- 2026-10-18T04:12Z — run #1 complete (rows 1–3): sessions #1 and #3 passed
+  stratum QC (1.37 / 1.16 eps) → 10 official executions. **Session #2
+  (20261018T030132-low-ep2-t1068) excluded**: QC 2.51 eps out-of-stratum due to
+  a concurrent M4 rehearsal session on ubuntu-ep-2. Replacement collected the
+  same day (launched manually outside run-day.sh; note `official collection W1
+  #2-repeat`, reps r6–r10, QC 1.21 eps OK, 03:50–04:06Z).
+- 2026-10-18T04:12Z — M4 rehearsal collision (user-run `collect-day.py --phase
+  rehearsal`; 3 sessions 02:37–03:32Z; notes carry `phase=rehearsal`): all three
+  excluded by design (pre-reg §3), listed in `labels/exclusions.jsonl`. Rep
+  counters voided for their cells: `ubuntu-ep-2|t1548_003|low` → 5,
+  `win-ep-1|t1548_002|low` → 0, `ubuntu-ep-2|t1068|low` → 0.
+- 2026-10-18T04:12Z — safety hardening after the collision: `collect.py` refuses
+  to start while another session holds `labels/.session.lock` (flock);
+  `collect-day.py --phase confirmatory` refuses unconditionally (official
+  driver stays `collection/run-day.sh`); `docs/m4-runbook.md` annotated
+  superseded.
+
+- 2026-10-18T04:17Z — handoff note (do not repeat work): the **T1068-low** cell
+  is already covered by the `#2-repeat` above — do not schedule or run any
+  further replacement for T1068-low. The next T1068-low session (W2, per
+  `week-plan.tsv`) continues rep numbering at r11.
+
+- 2026-10-18T04:30Z — incident + recovery (no data loss; no schedule change):
+  (a) at ~04:14Z the interactive agent server (opencode) restarted and killed the
+  run #2 orchestrator (`run-day.sh` + its logging `tee`) mid-batch. Host, VMs and
+  Wazuh stack were unaffected (no host reboot; uptime continuous). Session #4
+  (win low t1548_002 K=1) survived as an orphan and completed normally: record
+  `20261018T040847-low-win1-t1548_002`, exec `20261018T041955-t1548002-win1-r1`
+  rc=0 (scheduled +666 s), loadgen clean (451 emitted, fail=0), **QC 1.55 eps
+  OK**; both locks released when the orphan exited. Sessions #5–6 never started.
+  (b) same-day verification batch: sessions #1, #3 and #4 execs archive-checked
+  (t1548_003 `vsct_finance`=4/exec; t1078 `svc-backup`=33–34/exec; t1548_002
+  8/1/3 markers) → `mark-verified` 11/11 on the runner → synced;
+  `labels/executions.jsonl` = 47 records, 28 verified, runner/host SHA-256
+  `0a36219c…` identical.
+  (c) state reconciled `{runs_done: 2, next_index: 5}` (run #2 slot counted;
+  session #4 kept); batch resumed the same day for rows 5–7 (n=3 by pacing),
+  launched detached via `setsid` so a future agent-server restart cannot kill
+  the orchestrator.
+
+- 2026-10-18T05:25Z — collection day 1 closed (rows 1–7 complete): resumed
+  batch (rows 5–7, run slot 3) finished 05:22Z rc=0 — session #5
+  `20261018T042833-medium-ep2-t1548_003` 5/5 rc=0 QC **23.0 OK**; #6
+  `20261018T044616-medium-ep2-t1068` 5/5 QC **22.86 OK**; #7
+  `20261018T050400-medium-ep1-t1078` 5/5 QC **22.83 OK**. All 15 execs
+  archive-verified (vsct_finance=4; vsct_suid=2 + backup-helper=5;
+  svc-backup=33) → `mark-verified` 15/15 → synced; `labels/executions.jsonl`
+  = 62 records, 43 verified (runner/host SHA `3bc69e5f…`). Raw pulls:
+  `data/raw/2026-10-18` = 81,856 docs (sha `95abfe66…`), 2026-10-17 catch-up
+  refreshed. State `{runs_done: 3, next_index: 8}`; next cron run 00:30 UTC
+  takes rows 8–10.

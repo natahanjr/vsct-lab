@@ -1,0 +1,116 @@
+[04:28:33Z] run starting: runs_done=2 next_index=5 total=45 n=3 dry=0
+[04:28:33Z] session #5 W1: ubuntu-ep-2 medium t1548_003 K=5 -> start
+session lock acquired (labels/.session.lock)
+loadgen started on ubuntu-ep-2 (10.0 eps, sudo-share 0.1)
+session 20261018T042833-medium-ep2-t1548_003: window 2026-10-18T04:28:33Z .. +900s, 5 x t1548_003 at offsets [91, 231, 342, 447, 579]
+  [1/5] +91s rep=1 20261018T043005-t1548003-ep2-r1 rc=0 ok
+  [2/5] +231s rep=2 20261018T043226-t1548003-ep2-r2 rc=0 ok
+  [3/5] +342s rep=3 20261018T043416-t1548003-ep2-r3 rc=0 ok
+  [4/5] +447s rep=4 20261018T043601-t1548003-ep2-r4 rc=0 ok
+  [5/5] +579s rep=5 20261018T043814-t1548003-ep2-r5 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 23.0 eps  (target stratum [2.0, 50.0)) OK
+session 20261018T042833-medium-ep2-t1548_003 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[04:45:46Z] session #5 rc=0
+[04:46:16Z] session #6 W1: ubuntu-ep-2 medium t1068 K=5 -> start
+session lock acquired (labels/.session.lock)
+loadgen started on ubuntu-ep-2 (10.0 eps, sudo-share 0.1)
+session 20261018T044616-medium-ep2-t1068: window 2026-10-18T04:46:16Z .. +900s, 5 x t1068 at offsets [137, 366, 516, 649, 821]
+  [1/5] +137s rep=1 20261018T044835-t1068-ep2-r1 rc=0 ok
+  [2/5] +366s rep=2 20261018T045223-t1068-ep2-r2 rc=0 ok
+  [3/5] +516s rep=3 20261018T045454-t1068-ep2-r3 rc=0 ok
+  [4/5] +649s rep=4 20261018T045707-t1068-ep2-r4 rc=0 ok
+  [5/5] +821s rep=5 20261018T045959-t1068-ep2-r5 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 22.86 eps  (target stratum [2.0, 50.0)) OK
+session 20261018T044616-medium-ep2-t1068 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[05:03:29Z] session #6 rc=0
+[05:03:59Z] session #7 W1: ubuntu-ep-1 medium t1078 K=5 -> start
+session lock acquired (labels/.session.lock)
+loadgen started on ubuntu-ep-1 (10.0 eps, sudo-share 0.1)
+session 20261018T050400-medium-ep1-t1078: window 2026-10-18T05:04:00Z .. +900s, 5 x t1078 at offsets [117, 231, 407, 603, 791]
+  [1/5] +117s rep=1 20261018T050558-t1078-ep1-r1 rc=0 ok
+  [2/5] +231s rep=2 20261018T050752-t1078-ep1-r2 rc=0 ok
+  [3/5] +407s rep=3 20261018T051048-t1078-ep1-r3 rc=0 ok
+  [4/5] +603s rep=4 20261018T051404-t1078-ep1-r4 rc=0 ok
+  [5/5] +791s rep=5 20261018T051712-t1078-ep1-r5 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 22.83 eps  (target stratum [2.0, 50.0)) OK
+session 20261018T050400-medium-ep1-t1078 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[05:21:13Z] session #7 rc=0
+[05:21:43Z] pulling raw archives (yesterday catch-up + today) ...
+wazuh-archives-4.x-2026.10.17: 254860 docs -> /home/haaraphel/vsct-lab/data/raw/2026-10-17/archives.ndjson.gz
+  … 5000/254860
+  … 10000/254860
+  … 15000/254860
+  … 20000/254860
+  … 25000/254860
+  … 30000/254860
+  … 35000/254860
+  … 40000/254860
+  … 45000/254860
+  … 50000/254860
+  … 55000/254860
+  … 60000/254860
+  … 65000/254860
+  … 70000/254860
+  … 75000/254860
+  … 80000/254860
+  … 85000/254860
+  … 90000/254860
+  … 95000/254860
+  … 100000/254860
+  … 105000/254860
+  … 110000/254860
+  … 115000/254860
+  … 120000/254860
+  … 125000/254860
+  … 130000/254860
+  … 135000/254860
+  … 140000/254860
+  … 145000/254860
+  … 150000/254860
+  … 155000/254860
+  … 160000/254860
+  … 165000/254860
+  … 170000/254860
+  … 175000/254860
+  … 180000/254860
+  … 185000/254860
+  … 190000/254860
+  … 195000/254860
+  … 200000/254860
+  … 205000/254860
+  … 210000/254860
+  … 215000/254860
+  … 220000/254860
+  … 225000/254860
+  … 230000/254860
+  … 235000/254860
+  … 240000/254860
+  … 245000/254860
+  … 250000/254860
+  … 254860/254860
+  … 254860/254860
+done: 254860 docs, 17344309 bytes, sha256 482dcfdffe0a410b…
+wazuh-archives-4.x-2026.10.18: 81856 docs -> /home/haaraphel/vsct-lab/data/raw/2026-10-18/archives.ndjson.gz
+  … 5000/81856
+  … 10000/81856
+  … 15000/81856
+  … 20000/81856
+  … 25000/81856
+  … 30000/81856
+  … 35000/81856
+  … 40000/81856
+  … 45000/81856
+  … 50000/81856
+  … 55000/81856
+  … 60000/81856
+  … 65000/81856
+  … 70000/81856
+  … 75000/81856
+  … 80000/81856
+  … 81856/81856
+  … 81856/81856
+done: 81856 docs, 5014974 bytes, sha256 95abfe66c1816745…
+[05:22:31Z] run complete: runs_done=3 next_index=8 fail=0
