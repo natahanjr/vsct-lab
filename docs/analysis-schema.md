@@ -192,6 +192,11 @@ inside an exact tie block; the achieved FP rate can then be *below* τ
 (conservative side of the ceiling) — reported per run, noted for the
 thesis limitations.
 
+*The benign-only reading is the pre-test-week clarification recorded in
+pre-registration §10 (2026-10-18): the §6 ceiling is a benign-event claim,
+and pooled-class calibration would exceed it on benign events exactly when
+the malicious alert rate at the threshold is below τ.*
+
 **Event scope and metrics** (§2, §8): events inside included sessions with
 `status ∈ {benign, malicious}` only; unit = event. ML-layer FNR = fraction
 of malicious events not alerted; FP rate = fraction of benign events
@@ -200,6 +205,18 @@ counts, thresholds, applied parameters and per-day input hashes in the
 report. Reports: `analysis/out/<condition>-<tag>.report.json`
 (`"dev": true` until a test split is configured — dev reports are harness
 checks, not results).
+
+**Idle-benign scope (frozen decision, 2026-10-18).** Benign events *outside*
+included session windows (idle periods, pre-session stretches) stay out of the
+corpus, splits and FP evaluation. Rationale: §3 defines the corpus as all
+attack-bearing windows + stratified benign *samples* (not all archived benign
+traffic), and §7's test stream is "the final collection week, all sessions" —
+idle windows are neither sampled nor QC'd, and folding them in would silently
+extend the protocol to a different collection regime. The primary endpoint
+(low-stratum malicious FNR) is unaffected by benign scope, so no §10 entry.
+Limitation material (D2): reported FP rates generalize to in-session benign
+traffic; a deployment-scope FP estimate over idle periods would need its own
+sampling design (future work).
 
 **Learner parameters** (frozen at the code freeze; single source of truth
 in the module): RF 300 trees seed 42; XGBoost 300 rounds, depth 6, lr 0.1,

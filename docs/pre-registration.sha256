@@ -4,3 +4,8 @@ Version:  v1.0
 Approved: 2026-10-18 ([name withheld] — approved as-is)
 Frozen:   2026-10-18T02:37:45Z
 SHA-256:  b4dae188aefecbd4f675c87db9c3cf53748bafadcff2fb102c9656ad1c273c1a
+
+Post-freeze appends (§10 deviations log is append-only; hash chain of custody):
+2026-10-18  §10 entry 1 — benign-only calibration clarification (pre-test-week)
+            file SHA-256 after append:
+            9bd169c189ef84388d474cc9903842433da31e42dce5c95f9e09b25f99a627d7

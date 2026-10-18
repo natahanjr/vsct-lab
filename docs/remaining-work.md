@@ -64,16 +64,19 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   over (technique, regime, agent) on the full weeks 1–2 corpus — every
   stratum (incl. high) needs ≥ 40 benign calibration points, or an accepted
   shrinkage+flag rationale; freeze the exact `--calib-rule` string used.
-- [ ] **Idle-benign scope**: benign events outside session windows are
-  currently excluded from splits/FP evaluation (harness docstring note).
-  Decide explicitly (keep + document, vs include as robustness) and record
-  it in `docs/analysis-schema.md`; §10 entry if it touches the primary
-  endpoint.
-- [ ] **Benign-only calibration note**: calibration thresholds use *benign*
-  scores only — this is what makes the ≤ 5 % per-stratum FP claim true under
-  split conformal (the stream is benign-dominated; mixed calibration would
-  breach the ceiling). Add a one-line clarification vs pre-registration §6
-  literal wording; clarification, not an endpoint change.
+- [x] **Idle-benign scope** — *decided 2026-10-18: keep excluded.* Faithful
+  to §3 (corpus = attack windows + stratified benign samples) and §7 (test
+  stream = sessions); primary endpoint unaffected by benign scope → no §10
+  entry. Recorded in `docs/analysis-schema.md` §Step 4 ("Idle-benign
+  scope"); FP-scope limitation noted for D2 (deployment-scope estimate =
+  future work).
+- [x] **Benign-only calibration note** — *settled 2026-10-18*: clarification
+  appended to pre-registration §10 (first entry; hash chain updated in
+  `docs/pre-registration.sha256` — v1.0 hash retained, append hash next to
+  it). Rationale: the ≤ τ_FP ceiling is a benign-event claim; benign-only
+  conformal quantiles enforce it directly; pooled calibration exceeds τ on
+  benign events exactly when the malicious alert rate at the threshold < τ.
+  No endpoint change (pre-test-week, no outcome data used).
 - [ ] **Official run recipe**: fix the exact commands/tags for the A5
   full-corpus runs and the post-freeze test-week scoring (one tag; report +
   score exports + stats all hashed in the freeze record).
@@ -137,5 +140,9 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
 Last updated: 2026-10-18 (analysis session) — A1 done; A2 done; Steps 4–5
 built + dev-validated (parallel session) and independently cross-verified
 (this session: 6/6 conditions + stats reproduced; RF/IF pinned
-`n_jobs=1` for bitwise determinism); freeze-review checklist added under A6;
-E1–E4 closed; no push (local-only, user decision).
+`n_jobs=1` for bitwise determinism); freeze-review checklist under A6:
+2/5 settled (idle-benign scope documented; benign-only calibration
+clarification in pre-registration §10) — calibration-slice rule, official
+run recipe, hash set remain; **D1 method-chapter outline drafted**
+(`docs/method-chapter-outline.md`); E1–E4 closed; no push (local-only, user
+decision).

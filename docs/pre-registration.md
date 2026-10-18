@@ -228,7 +228,7 @@ false-positive ceiling τ_FP = 5 %.
 
 | Date | Deviation | Rationale | Impact |
 |---|---|---|---|
-| — | (none yet — protocol frozen 2026-10-18) | | |
+| 2026-10-18 | **Clarification (pre-test-week), not an endpoint change:** §6 step 2's "nonconformity scores for all events" is implemented as scores for the calibration split's *benign* events only | §6 step 6's ≤ τ_FP ceiling is a statement about benign events; split-conformal quantiles of the benign calibration scores enforce it directly and distribution-free. With pooled-class calibration (benign + malicious scores), the per-stratum benign FP rate exceeds τ exactly when the malicious alert rate at the threshold is below τ — the low-detection regime this study targets. Decided from the stated property alone; no outcome data from any week used (test week not started as of this entry) | None on procedure or endpoints. Thresholds = ⌈(n_s+1)(1−τ_FP)⌉-th smallest *benign* score in stratum s (`analysis/baseline.py`; contract in `docs/analysis-schema.md` §Step 4). This append changes the file hash — the v1.0 approved hash remains recorded in `docs/pre-registration.sha256`, with this append's hash recorded alongside |
 
 ## Appendix A — Prospective power analysis (confirmed at approval, 2026-10-18)
 

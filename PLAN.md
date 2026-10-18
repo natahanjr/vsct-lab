@@ -447,3 +447,23 @@ Keep the Windows VM stopped during Linux-only work if RAM gets tight.
   (calibration-slice rule, idle-benign scope, benign-only calibration
   note, official run recipe, hash set). Next: B1 (first unattended cron
   tonight — rows 8–10), then A5/A6 once week 2 closes the training corpus.
+
+- **2026-10-18 — A6 freeze decisions: 2/5 settled + D1 method-chapter outline
+  drafted.** (i) *Idle-benign scope* — kept excluded from corpus/splits/FP
+  evaluation (faithful to pre-registration §3: corpus = attack windows +
+  stratified benign samples, and §7: test stream = sessions); primary
+  endpoint unaffected by benign scope → no §10 entry; recorded in
+  `docs/analysis-schema.md` §Step 4 ("Idle-benign scope") with the D2
+  limitation note (deployment-scope FP = future work). (ii) *Benign-only
+  calibration* — first §10 entry appended to the frozen pre-registration
+  (clarification, pre-test-week, no outcome data used: the ≤ τ_FP ceiling is
+  a benign-event claim; with pooled-class calibration the benign FP rate
+  exceeds τ exactly when the malicious alert rate at the threshold < τ);
+  hash chain updated — v1.0 hash retained in `docs/pre-registration.sha256`
+  with the append's hash recorded alongside. Remaining A6 items:
+  calibration-slice rule, official run recipe, hash set. D1:
+  `docs/method-chapter-outline.md` — section-by-section drafting spec
+  (testbed → threat model → protocol → Steps 1–5 → VSCT → evaluation →
+  integrity → limitations inventory), mapped to frozen sources; pure writing
+  from approved materials. Next: B1 tonight; then D2 limitations inventory
+  pre-draft / A5 after week 2.
