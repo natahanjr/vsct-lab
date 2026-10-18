@@ -80,6 +80,17 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
 - [ ] **Official run recipe**: fix the exact commands/tags for the A5
   full-corpus runs and the post-freeze test-week scoring (one tag; report +
   score exports + stats all hashed in the freeze record).
+- [ ] **Freeze vs. pacing boundary (row 30/31)**: per current pacing the last
+  week-2 session (row 30) and the first test session (row 31) fall in the
+  *same* nightly batch (~Oct 28 if no night is missed — re-check after any
+  missed night; pacing self-corrects and shifts batch boundaries). Decide at
+  the A5 window, before that batch: **(a) preferred** — run row 30 as a
+  documented early manual session (`collect.py`, `--note` official, state
+  bumped, CHANGELOG entry) so A5 + freeze complete on the complete weeks 1–2
+  corpus and the ≥ 40-calibration-points check is exact; **(b) fallback** —
+  freeze with weeks 1–2 through row 29, log the difference (row 30 still
+  joins training at run time; the calibration-rule confirmation is then
+  approximate).
 - [ ] **Hash set**: `analysis/*.py` + `requirements.txt` + `features.vocab.json`
   + calibration-rule string + learner params → `docs/analysis-code.sha256`.
 
