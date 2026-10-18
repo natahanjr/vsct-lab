@@ -1,0 +1,263 @@
+# VSCT — Pre-registration of the confirmatory evaluation
+
+**Status: APPROVED v1.0 — frozen 2026-10-18 (supervisor-approved as-is).**
+Per the proposal (§3.8), the analysis plan (metrics, thresholds, strata, unit of
+analysis, power analysis, decision rule) is pre-registered as a written,
+supervisor-approved protocol **before the final test week begins**. This file is
+the frozen text of that protocol. The SHA-256 of this document is recorded in
+`docs/pre-registration.sha256` (and in `PLAN.md`); any post-freeze change is
+logged in §10 and, if it touches the primary endpoint, reported as exploratory
+only.
+
+- Candidate: Zekarias Nigusu · Ethiopian Defense University (College of Engineering)
+- Supervisor: [name withheld]
+- Prepared: 2026-10-17 · Approved: 2026-10-18 · Frozen: 2026-10-18
+- SHA-256 (of this file): recorded in `docs/pre-registration.sha256`
+
+---
+
+## 1. Purpose and scope
+
+Confirmatory test of whether the proposed framework — temporal/behavioral
+features + **Volume-Stratified Conformal Thresholding (VSCT)** (condition C4)
+reduces privilege-escalation false negatives in the **low-volume** stratum at a
+matched false-positive budget of 5%, compared with the replicated baseline (C1)
+and the ablation conditions (C2, C3, C5), on an identical held-out event stream.
+
+Testbed: isolated single-workstation SOC lab (Wazuh 4.14.9 single-node; 2× Ubuntu
+22.04 endpoints + 1× Windows 11 Enterprise evaluation endpoint; attack-runner VM
+with password-authenticated playbooks). All regimes are produced by controlled
+benign load generators; ground-truth labels come from the orchestrator, never
+from Wazuh's own rules (avoids bias toward the rule engine's blind spots).
+
+**Endpoint-AV lab control.** The detection layer under test is Wazuh; endpoint
+anti-malware auto-remediation is out of scope and would censor attack execution
+(Windows Defender's behavior engine removes both the hijack-write process and the
+elevated payload — observed and documented, `attacks/pilot-log.md`). Windows
+Defender real-time/behavior/script/IOAV protection is therefore **disabled** on
+the Windows endpoint for the duration of collection (Tamper Protection off +
+`Set-MpPreference` controls made persistent via Group Policy registry keys; state
+is enforced by a boot-time keepalive task and verified before sessions;
+`vms/win-defender-disable.ps1`, `vms/win-ep-1-runbook.md`). Linux endpoints have
+no endpoint AV installed. This configuration is fixed before collection and
+reported in the thesis limitations.
+
+The confirmatory test week is the **final week** of collection (proposal §3.4
+ordering). No data from the test week is used for training, calibration, feature
+tuning, or threshold selection.
+
+## 2. Operational definitions
+
+- **Event**: one archived telemetry document (Wazuh `wazuh-archives-*`) from a
+  lab endpoint.
+- **Volume regime** (per endpoint, measured, not requested): computed from
+  archived events as a trailing 5-minute rate.
+  - **low**: < 2 events/s · **moderate**: 2–50 · **high**: ≥ 50.
+  - Primary contrast: low vs high (proposal §1.3).
+- **Malicious event**: an event within a labeled execution window (see §3),
+  which includes the pre-registered padding (±10–30 s) to absorb
+  action-vs-ingest timestamp skew.
+- **False negative (FN)**: a malicious event not surfaced as an alert.
+  Two quantities are distinguished and reported separately:
+  1. **ML-layer FNR (primary)**: among malicious events that the pipeline's
+     scoring stage *observes*, the fraction scored below the decision threshold
+     (i.e., not elevated to an alert by the ML layer).
+  2. **End-to-end FNR (secondary)**: among all labeled malicious events, the
+     fraction with no alert produced anywhere in the pipeline (including
+     Wazuh rule-engine misses).
+- **Unit of analysis**: the labeled malicious *event* for FNR; entity-window
+  (per host/user, 60 s) for the feature tensor.
+- Web/user-facing hosts may have multiple labels per execution; each execution
+  contributes all of its events.
+
+## 3. Data collection protocol (as executed)
+
+- **Techniques** (4): T1548.003 (sudo abuse), T1548.002 (UAC bypass, Windows),
+  T1068 (SUID/exploit), T1078 (valid accounts).
+- **T1548.002 execution context (fixed implementation).** SSH administrator
+  sessions on Windows are high-integrity (no UAC filtering) and run on a
+  non-interactive window station, so they cannot exercise the UAC boundary; the
+  technique is therefore positioned where userland malware runs — inside the
+  logged-on user's **medium-integrity interactive session** — via a scheduled
+  task created by the (labadmin) attacker for itself (interactive token; this
+  also yields genuine T1053.005 observables). The agent then hijacks the
+  `ms-settings` protocol handler (`HKCU\...\ms-settings\Shell\Open\command` +
+  empty `DelegateExecute`) and triggers the still-auto-elevating `fodhelper.exe`
+  to obtain a high-integrity payload (verified in pilot r3; see
+  `attacks/pilot-log.md`).
+- **Repetitions**: ≥ 12 executions per technique per regime (proposal §1.3.2).
+  Per-endpoint regime scope: T1548.003 / T1068 / T1078 (Linux) run all three
+  strata; T1548.002 (Windows) runs low + moderate only — the Windows endpoint's
+  agent ingest saturates at ~20-25 archived events/s, so a high stratum there
+  would be ingestion-limited, not workload-driven (mapping note below).
+  Sessions are driven by `collect.py`: one endpoint × one regime × K attacks at
+  randomized offsets (≥ 90 s apart, ≥ 60 s from window edges); noisy sessions
+  that fail the stratum self-QC are excluded and repeated. `collect.py` refuses
+  win+high outright.
+- **Requested → measured volume mapping** (final series, 2026-10-17, targeted
+  audit policy; archived in `benign/README.md`):
+  | requested | measured | note |
+  |---|---|---|
+  | 0.5 eps (low) | **1.35 eps** | includes session/sudo audit cascade (≈2.7×) |
+  | 0.35 eps (low, no-sudo control) | **0.34 eps** | 1:1 mapping — proves the multiplier is the audit cascade |
+  | 10 eps (medium) | **23.50 eps** | |
+  | 60 eps (high) | **136.11 eps** | |
+  | win 0.5 eps (low) | **1.05 eps** | Windows: ~2 archived docs per emission (process + conhost) |
+  | win 8 eps (moderate) | **15.49 eps** | sustained 1:1 (5003 ≈ 4972 generated + baseline) |
+  The Windows endpoint produces **low and moderate strata only**: above
+  ~20–25 archived events/s its agent's eventchannel ingest saturates (it lags,
+  never loses; a 60-s probe at ~42 events/s generation settled fully within
+  ~5 min). Ceiling evidence: `benign/README.md` (series `calib2`).
+  Consequently T1548.002 covers low + moderate; high-stratum characterization
+  rests on the Linux techniques. Sessions run the standard 900-s duration on all
+  endpoints (fixed per-session orchestration churn amortizes over the window; a
+  300-s geometry understates the low-stratum QC margin on Windows).
+  Sessions record their own measured eps (QC) in `labels/collections.jsonl`.
+- **Ground truth**: orchestrator labels per execution (`docs/labels_schema.md`),
+  with `capture_verified: true` required for inclusion in the corpus.
+  Verification queries against the archives use `match_phrase` on `full_log`
+  plus padded windows.
+- **Labeling error**: a stratified random sample of ≥ 10 % of executions is
+  manually re-checked against raw log lines; the estimated labeling error rate
+  is reported as a limitation.
+- **Corpus**: ≥ 60,000 labeled events = all attack-bearing windows plus
+  stratified benign samples matched by volume regime (imbalance retained, not
+  resampled).
+- **Excluded data** (never in the confirmatory corpus): M3 pilot executions
+  (9 runs: 6 Linux + 3 Windows iterations; policy/chain-verification purposes),
+  all pre-M4 calibration series, and all pre-approval smoke/pilot sessions
+  (incl. the 2026-10-17 pipeline smokes on win-ep-1).
+
+## 4. Experimental conditions (C1–C5, proposal Table 3.1)
+
+| Condition | Feature set | Threshold strategy | Purpose |
+|---|---|---|---|
+| C1 (baseline) | Static snapshot features | Global threshold | Replication of prior work (Random Forest; Chamkar et al., 2025) |
+| C2 | Static snapshot features | Volume-stratified conformal | Calibration effect within the replication learner (C2 vs C1) |
+| C3 | Temporal/behavioral features | Global threshold | Temporal-feature effect under global thresholds (C3 vs C5) |
+| C4 (proposed) | Temporal/behavioral features | Volume-stratified conformal | Full framework (vs C3 for calibration; vs C1 jointly) |
+| C5 | Static snapshot features | Global threshold (XGBoost) | Learner control: isolates the feature-set change from the learner change (C5 vs C3) |
+
+An Isolation Forest comparator (unsupervised, static features) is included as in
+the baseline study. Deep sequence models are explicitly out of scope.
+
+## 5. Features and learners
+
+- **Static snapshot features** (per event, replication-compatible): rule level
+  and groups, decoder/source, log source, user/entity identifiers, event action
+  fields — final list frozen in the pipeline code at approval.
+- **Temporal/behavioral features** (per entity 60 s window): event counts by
+  source and rule group; deviation scores (z-scores) against an EWMA baseline;
+  short behavioral sequences (e.g., sudo → exec → sensitive-file access) with
+  bounded lags, encoded as small pattern-frequency features. The lightweight
+  design keeps the deterministic timeline (proposal §3.5); no deep encoders.
+- **Learners**: Random Forest (C1; also C2), XGBoost (C3–C5), Isolation Forest
+  comparator. Hyperparameters frozen at approval; identical partitions for all
+  conditions.
+
+## 6. VSCT procedure (formal)
+
+Inputs: detector scores on a calibration set disjoint from training and test
+data; exhaustive volume strata (low < 2, moderate 2–50, high ≥ 50 eps);
+false-positive ceiling τ_FP = 5 %.
+
+1. Train the learner on the training split (§7).
+2. On the calibration split, compute nonconformity scores for all events.
+3. **Per-stratum thresholds**: for stratum s with n_s calibration points,
+   threshold t_s = the ⌈(n_s + 1)(1 − τ_FP)⌉-th smallest score in s (split
+   conformal; Mondrian stratification).
+4. **Small-stratum handling**: if n_s < N_min = 2/τ_FP = 40, shrink t_s toward
+   the pooled (global) conformal threshold and flag the stratum in reporting.
+5. **Decision**: an event is alerted iff its score > threshold of its stratum.
+6. **Claimed property**: under exchangeability within stratum, per-stratum
+   false-positive rate ≤ τ_FP with distribution-free confidence 1 − α
+   (Angelopoulos & Bates, 2023); false negatives are minimized subject to this
+   ceiling (asymmetric error control, Angelopoulos et al., 2024). Empirical
+   per-stratum coverage is reported with binomial CIs. Exchangeability is
+   discussed honestly as an assumption, with a temporal (later-period) holdout
+   as the robustness check; online drift-adaptive recalibration is future work.
+
+## 7. Splits and freezing
+
+- **Training**: collection weeks 1–2 (sessions), excluding the calibration slice.
+- **Calibration**: a stratified slice disjoint from the training data
+  (sampling rule sized to guarantee ≥ 40 low-stratum points; exact rule frozen
+  before the test week).
+- **Test**: the final collection week, all sessions; the stream is scored
+  **once** after freezing. Threshold selection for every condition — including
+  all global-threshold baselines — is performed exclusively on the calibration
+  split.
+- **Freezing**: analysis code (feature extraction, training, calibration,
+  scoring, statistics) is frozen and hashed at approval; any post-freeze change
+  is logged in §10 and, if it touches the primary endpoint, reported as
+  exploratory only.
+
+## 8. Endpoints, decision rule, statistics
+
+- **Primary endpoint**: relative reduction in the **low-volume ML-layer FNR**
+  (aggregate over techniques), C4 vs C1, at the matched 5 % aggregate
+  false-positive budget:
+  Δ = 1 − FNR_C4(low) / FNR_C1(low).
+- **Decision rule** (all conditions score the identical test stream; paired
+  event-level FN status):
+  - **Success**: Δ ≥ 50 % AND one-sided McNemar / permutation test p < 0.05.
+  - **Partial**: 25 % ≤ Δ < 50 % AND p < 0.05 — reported as partial with the
+    shortfall quantified. (*)
+  - **Not achieved**: p ≥ 0.05 or Δ < 25 %. (*)
+  - (*) Boundary values confirmed with the supervisor at approval; they are not
+    adjustable after the test week begins.
+- **Secondary**: per-technique reductions (T1548.x, T1068, T1078); high-volume
+  effect (characterized, not assumed); per-stratum empirical coverage and
+  deviation from the 5 % ceiling; precision, recall, F1, PR-AUC; alert-volume
+  reduction vs rule-based Wazuh; 95 % bootstrap CIs.
+- **Operational**: end-to-end per-event latency p95 < 100 ms; sustained
+  throughput ≥ 500 events/s on the reference machine (proposal §3.1 acceptance).
+- **Multiplicity**: one primary endpoint; secondaries are descriptive with
+  CIs and are not used for alpha spending. A prospective power analysis is
+  attached at approval (executions per technique/regime drive the design).
+
+## 9. Integrity notes
+
+- Paired within-experiment FN measurement: every condition is evaluated on the
+  same labeled test stream, so comparisons are paired at the event level.
+- The test week is collected with the same tooling as all other weeks; no
+  collection-side change is made at the boundary.
+- Model training never sees test-week data; the test week is scored once.
+
+## 10. Deviations log (append-only)
+
+| Date | Deviation | Rationale | Impact |
+|---|---|---|---|
+| — | (none yet — protocol frozen 2026-10-18) | | |
+
+## Appendix A — Prospective power analysis (confirmed at approval, 2026-10-18)
+
+The primary test is a paired, event-level comparison of FN status (C4 vs C1) on
+the low-volume stratum using McNemar (one-sided α = 0.05).
+
+Let p1 = baseline low-volume FNR (C1) and p2 = the rate under C4. Per labeled
+low-volume malicious event, the discordant probabilities are
+b ≈ p1(1 − p2) (C1 misses, C4 detects) and c ≈ p2(1 − p1) (C4 misses, C1
+detects); the approximate noncentrality is z ≈ (b − c)√N / √(b + c)
+(N = number of labeled low-volume malicious events).
+
+Sensitivity for detecting a 50 % relative reduction with 80 % power
+(one-sided α = 0.05 ⇒ z ≥ 2.80):
+
+| p1 | p2 = p1/2 | N for 80 % power |
+|---|---|---|
+| 0.40 | 0.20 | ~90 |
+| 0.30 | 0.15 | ~130 |
+| 0.20 | 0.10 | ~230 |
+| 0.10 | 0.05 | ~440 |
+
+Collection sizing: ≥ 12 executions per technique per regime; measured execution
+footprints from the pilot series are ≈ 6–10 labeled events (T1548.003, T1068),
+≈ 30+ (T1078), ≈ 300–400 (T1548.002; churn-dominated by the attacker's SSH
+session — smoke measured 360 in-window / 407 padded). A
+conservative ≥ 6 labeled events per execution
+yields ≥ 72 labeled low-volume events per technique (≥ ~300 for four
+techniques), which is sufficient for the target effect when p1 ≥ ~0.15 and
+marginal at p1 ≈ 0.10 — any shortfall is reported as a power limitation rather
+than concealed. Observed per-session counts (collections.jsonl) update this
+statement **before** the test week; the test-week stream is not examined early.
