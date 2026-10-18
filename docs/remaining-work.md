@@ -74,9 +74,9 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   `./pull-archives.py --date YYYY-MM-DD` (no locked file touched).
   *If the project ever decides to patch: one-line rc check + documented
   `plan.sha256` bump + CHANGELOG entry — requires explicit user approval.*
-- [ ] **E4 — no push to origin**: all commits are local
-  (`origin = github.com/natahanjr/vsct-lab.git`). Decision pending:
-  push now (recommended, backup) or push at the A6 freeze.
+- [x] **E4 — push decision**: user decided 2026-10-18 — **stay local only**
+  ("forget about push"). No pushes to `origin`; the GitHub remote stays
+  configured but unused. (Disk-redundancy risk accepted by the user.)
 
 ---
-Last updated: 2026-10-18 (analysis session).
+Last updated: 2026-10-18 (analysis session) — E1–E4 all closed; no push (local-only, user decision).
