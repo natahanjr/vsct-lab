@@ -8,22 +8,77 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
 
 ## A. Analysis pipeline (needs user approval to start)
 
-- [ ] **A1 — Step 3 bookkeeping**: Step-3 section in `docs/analysis-schema.md`,
+- [x] **A1 — Step 3 bookkeeping**: Step-3 section in `docs/analysis-schema.md`,
   PLAN.md entry, commit `analysis/features.py` + `features.vocab.json`.
   (Feature code itself is built & validated: Oct 17 252,695 + Oct 18 80,731
   events, 154-key feature space, 77 MB peak RSS, deterministic.)
-- [ ] **A2 — pinned venv**: host python3 has no numpy/sklearn; create project
-  venv with pinned `numpy`, `scikit-learn`, `xgboost` for Steps 4–5.
+  *2026-10-18: schema section + PLAN entry in place; code files on disk;
+  commit parked under the local-only decision (E4). Note: the vocab lives in
+  `analysis/out/` (gitignored) — regenerated + hashed at freeze (A5/A6).*
+  *2026-10-18 (later): **committed** together with Steps 4–5 (see below).*
+- [x] **A2 — pinned venv**: **done 2026-10-18** — `~/.venvs/vsct-analysis`
+  (Python 3.12): scikit-learn 1.9.1, xgboost 3.4.1, numpy 2.5.4, scipy 1.18.1
+  (+ joblib/narwhals/threadpoolctl/cloudpickle; `nvidia-nccl-cu13` is
+  xgboost's declared dependency, unused on CPU); pinned in
+  `analysis/requirements.txt`.
 - [ ] **A3 — Step 4 (learners + calibration)**: RF / XGBoost / IsolationForest;
   calibration slice from weeks 1–2 (frozen rule: ≥40 low-stratum points);
   Mondrian VSCT thresholds; conditions C1–C5.
+  *2026-10-18: `analysis/baseline.py` built + smoke-validated on the week-1
+  corpus — all six runs (C1–C5 + IF); session-level splits, calibration
+  reserved first; finite-sample split-conformal thresholds at τ = 5 %
+  (strict `>`), N_min = 40 pooled shrink + flags; event-level FNR/FP per
+  stratum + technique; dev reports in `analysis/out/`; contract documented
+  in `docs/analysis-schema.md` §Step 4. Remaining: freeze the
+  calibration-slice rule; full-corpus re-run after A5.*
+  *2026-10-18 (later): **independently cross-verified** (analysis session) —
+  all six conditions re-run from scratch: 6/6 identical metric snapshots,
+  inputs/vocab/params hashes identical. Determinism audit found sklearn RF
+  `n_jobs=-1` varies at machine epsilon (max 2.2e-16, zero decision diffs);
+  RF/IF pinned to `n_jobs=1` for bitwise-reproducible exports (XGBoost
+  `hist` already byte-identical), re-verified.*
 - [ ] **A4 — Step 5 (evaluation)**: FNR at fixed FPR, McNemar exact tests,
   bootstrap CIs, stratum-wise comparisons; validated on weeks 1–2 only.
+  *2026-10-18: built + dev-validated — `analysis/baseline.py --save-scores`
+  exports per-event score/decision streams (`scores-<cond>-<tag>.ndjson.gz`);
+  `analysis/evaluate.py` pairs two conditions on the identical stream
+  (doc_id-verified positional alignment; doc_id-join fallback), computes
+  Δ = 1 − FNR_treat(low)/FNR_base(low) with the one-sided exact McNemar test
+  + 95 % bootstrap CIs, per-stratum/per-technique comparisons, achieved FP
+  vs the 5 % ceiling, PR-AUC. Smoke: C4 vs C1 on the week-1 calibration
+  slice (23,137 paired events; fallback path verified with a shuffled
+  export). Remaining: full-corpus validation after A5 — nothing confirmatory
+  until the freeze.*
+  *2026-10-18 (later): **independently cross-verified** — reproduce from the
+  fresh exports gave the identical primary line (low FNR 0.643 → 0.960,
+  Δ = −0.494, CI [−0.644, −0.368], b=3 c=82, p=1.0, positional pairing).*
 - [ ] **A5 — regenerate at freeze**: vocab + features currently built from
   Oct 18 (only training-status day so far); rebuild from **all** weeks 1–2
   train days once week 2 collection completes.
 - [ ] **A6 — code freeze before session #31 (~Oct 26)**: sha256 all analysis
   code + calibration rule into `docs/analysis-code.sha256`.
+
+### A6 freeze-review checklist (surface before hashing)
+
+- [ ] **Calibration-slice rule**: confirm the harness default `last-per-cell`
+  over (technique, regime, agent) on the full weeks 1–2 corpus — every
+  stratum (incl. high) needs ≥ 40 benign calibration points, or an accepted
+  shrinkage+flag rationale; freeze the exact `--calib-rule` string used.
+- [ ] **Idle-benign scope**: benign events outside session windows are
+  currently excluded from splits/FP evaluation (harness docstring note).
+  Decide explicitly (keep + document, vs include as robustness) and record
+  it in `docs/analysis-schema.md`; §10 entry if it touches the primary
+  endpoint.
+- [ ] **Benign-only calibration note**: calibration thresholds use *benign*
+  scores only — this is what makes the ≤ 5 % per-stratum FP claim true under
+  split conformal (the stream is benign-dominated; mixed calibration would
+  breach the ceiling). Add a one-line clarification vs pre-registration §6
+  literal wording; clarification, not an endpoint change.
+- [ ] **Official run recipe**: fix the exact commands/tags for the A5
+  full-corpus runs and the post-freeze test-week scoring (one tag; report +
+  score exports + stats all hashed in the freeze record).
+- [ ] **Hash set**: `analysis/*.py` + `requirements.txt` + `features.vocab.json`
+  + calibration-rule string + learner params → `docs/analysis-code.sha256`.
 
 ## B. Collection (clock-driven; verification only)
 
@@ -79,4 +134,8 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   configured but unused. (Disk-redundancy risk accepted by the user.)
 
 ---
-Last updated: 2026-10-18 (analysis session) — E1–E4 all closed; no push (local-only, user decision).
+Last updated: 2026-10-18 (analysis session) — A1 done; A2 done; Steps 4–5
+built + dev-validated (parallel session) and independently cross-verified
+(this session: 6/6 conditions + stats reproduced; RF/IF pinned
+`n_jobs=1` for bitwise determinism); freeze-review checklist added under A6;
+E1–E4 closed; no push (local-only, user decision).

@@ -2,8 +2,8 @@
 
 **Status:** v1 (2026-10-18). Part of the analysis pipeline that will be frozen
 and hashed (`docs/analysis-code.sha256`) before session #31 (test week).
-Data-layer contract only — feature lists are defined later in the pipeline
-code (per pre-registration §5).
+Contract for pipeline Steps 1–5 as built; feature definitions live in the
+pipeline code (per pre-registration §5). Later steps append their sections.
 
 ## Source
 
@@ -130,6 +130,130 @@ before session W1 #1). Label spot-check: all marker-bearing events of a t1068
 execution fall inside its labeled window (verifier's query modes reconciled
 against ours).
 
+## Step 3 — features (`analysis/features.py`)
+
+Inputs: labeled dataset days (Step 2). Outputs: `features-<day>.ndjson.gz` +
+`.report.json`; a shared `features.vocab.json` (built with `--build-vocab`
+from the available dataset days; at freeze it is rebuilt from weeks 1–2
+training days only, A5 in `remaining-work.md`).
+
+Per event, a **sparse** feature dict with two namespaces:
+
+- `static.*` — replication-compatible snapshot features: rule level, rule
+  presence, rule groups/ids, decoder, location, user (resolved), audit type,
+  Windows event id, action flags (execve / sudo-cmd / auth / failed-auth /
+  privileged / web / syscheck / root-actor), log length, agent one-hot.
+- `temp.*` — temporal/behavioral features: per-entity 60 s event count,
+  EWMA deviation z-scores (volume, gap), bounded behavioral sequences
+  (sudo → exec → sensitive-file pattern buckets `SE`/`EF`/`SF`/`SEF` plus
+  token counts), source/group family counts, hour-of-day cyclical encodings.
+
+Categorical vocabularies are capped (top-N by frequency, tie-broken by
+name); unseen values map to `other`. Keys are emitted only when active
+(flag features emit explicit `0.0`). Feature space at the 2026-10-18 vocab:
+154 keys (121 static + 33 temp). Output is deterministic (sorted JSON keys,
+fixed separators, gzip `mtime=0`).
+
+Validation (2026-10-18 build): Oct 17 = 252,695 events; Oct 18 = 80,731;
+vocab from 71,822 events across both days; peak RSS 77 MB; byte-identical
+re-run verified.
+
+## Step 4 — condition harness (`analysis/baseline.py`)
+
+Train → calibrate → score harness for the five pre-registered conditions
+plus the comparator (pre-registration §4–§8):
+
+| condition | flags |
+|---|---|
+| C1 (baseline) | `--features static --threshold global --learner rf` |
+| C2 | `--features static --threshold stratum --learner rf` |
+| C3 | `--features all --threshold global --learner xgb` |
+| C4 (proposed) | `--features all --threshold stratum --learner xgb` |
+| C5 | `--features static --threshold global --learner xgb` |
+| IF comparator | `--features static --threshold global --learner iforest` |
+
+**Splits** (pre-registration §7) are session-level and disjoint: the
+calibration slice is reserved first, then test, then all remaining included
+sessions = training. `--calib-rule` / `--test-rule` accept `ids:<…>`,
+`all`, or `last-per-cell` (default cell fields: technique, regime, agent —
+the last session of each cell with ≥ 2 sessions goes to calibration;
+singleton cells stay in training; while no cell has filled yet, a printed
+fallback keeps the last session per regime). The confirmatory
+calibration-slice rule is frozen before the test week.
+
+**Thresholds** (pre-registration §6) are finite-sample split-conformal on
+*benign* calibration scores: `t` = the ⌈(n+1)(1−τ)⌉-th smallest score,
+τ = 5 % (`--tau`), alert iff `score > t` (strict). `global` pools all
+strata; `stratum` (Mondrian) computes per-stratum thresholds and shrinks a
+stratum with < N_min = 40 benign calibration points to the pooled
+threshold (flagged in the report). Measurement characteristic: strict `>`
+plus tie-heavy learner scores means the k-th order statistic can sit
+inside an exact tie block; the achieved FP rate can then be *below* τ
+(conservative side of the ceiling) — reported per run, noted for the
+thesis limitations.
+
+**Event scope and metrics** (§2, §8): events inside included sessions with
+`status ∈ {benign, malicious}` only; unit = event. ML-layer FNR = fraction
+of malicious events not alerted; FP rate = fraction of benign events
+alerted; both overall and per volume stratum, FNR also per technique;
+counts, thresholds, applied parameters and per-day input hashes in the
+report. Reports: `analysis/out/<condition>-<tag>.report.json`
+(`"dev": true` until a test split is configured — dev reports are harness
+checks, not results).
+
+**Learner parameters** (frozen at the code freeze; single source of truth
+in the module): RF 300 trees seed 42; XGBoost 300 rounds, depth 6, lr 0.1,
+0.8 row/col subsample, `hist`; IsolationForest 300 trees seed 42, fitted
+on benign training events (score = −`score_samples`). No resampling;
+imbalance retained (§3). RF/IF run single-threaded (`n_jobs=1`) so score
+exports are byte-identical across re-runs; XGBoost `hist` is
+thread-deterministic and keeps `n_jobs=-1` — both verified by re-running
+(e.g. C4 export sha `c28d938d…` reproduced identically; RF at `n_jobs=-1`
+differed at machine epsilon, max 2.2e-16, decisions identical).
+
+**Dev validation (2026-10-18, week-1 partial corpus)**: all six runs execute
+end-to-end in ~30–60 s (46,814 train / 23,137 calibration events; C1
+calibration FP = 5.0 % exactly; the train–calibration gap reflects expected
+learner overfit on the tiny dev corpus). Environment:
+`~/.venvs/vsct-analysis`, pinned in `analysis/requirements.txt`.
+
+## Step 5 — paired evaluation (`analysis/evaluate.py`)
+
+Loads two per-event score exports (from `analysis/baseline.py --save-scores`
+→ `analysis/out/scores-<cond>-<tag>.ndjson.gz`; fields: doc_id, split, y,
+stratum, tech, agent, session_id, score, alert) and evaluates a base/treat
+pair on the **identical event stream** (pre-registration §8):
+
+- **Primary endpoint** — Δ = 1 − FNR_treat(low) / FNR_base(low) at the
+  nominal matched 5 % FP budget each condition was calibrated to (thresholds
+  stay exactly as calibrated — no post-hoc tuning, §7; achieved FP rates are
+  reported alongside). Significance: one-sided exact McNemar test on
+  discordant pairs (b = base misses & treat detects; c = treat misses &
+  base detects; `scipy.stats.binomtest`, alternative `greater`) + 95 %
+  event-level bootstrap CI (percentile, B = 2,000, seed 42).
+- **Verdict** (§8 constants, not CLI-adjustable): success when Δ ≥ 50 % and
+  p < 0.05; partial when 25 % ≤ Δ < 50 % and p < 0.05; otherwise not
+  achieved.
+- **Secondary** — per-stratum Δ/FNR/FP with bootstrap CIs, per-technique
+  Δ + p + CI, achieved FP vs the τ = 5 % ceiling (coverage, deviation),
+  precision/recall/F1 and PR-AUC per condition.
+
+**Pairing**: exports list events in deterministic split/collection order, so
+streams pair positionally after a doc_id-by-doc_id verification; a doc_id
+join with reported unmatched counts is the fallback when the orders differ.
+Label/stratum mismatches abort; technique mismatches are counted. Condition
+names come from the export filenames (`scores-<cond>-…`).
+
+Reports: `analysis/out/stats-<treat>-vs-<base>-<split>.report.json`
+(`"dev": true` off the test split — mechanics checks, not results).
+
+Dev validation (2026-10-18): C4 vs C1 on the week-1 calibration slice —
+23,137 paired events, positional pairing, C4 low FNR 0.960 vs C1 0.643
+(Δ = −0.494; expected on the tiny dev corpus — RF/XGB overfit), achieved FP
+5.0 % both; numbers reconcile with the C1/C4 dev reports. The doc_id-join
+fallback was verified with a deliberately shuffled export (identical
+metrics).
+
 ## Data notes (observed, 2026-10-18)
 
 - **Linux audit dual ingest.** Kernel audit records arrive via two paths:
@@ -172,4 +296,16 @@ primary endpoint).
 ```bash
 python3 analysis/parser.py                    # all days under data/raw/
 python3 analysis/parser.py --day 2026-10-18   # single day
+python3 analysis/dataset.py                   # labeled days (all)
+python3 analysis/features.py                  # features for all dataset days
+python3 analysis/features.py --build-vocab    # rebuild vocab first
+~/.venvs/vsct-analysis/bin/python analysis/baseline.py   # C1 (defaults)
+~/.venvs/vsct-analysis/bin/python analysis/baseline.py \
+    --features all --threshold stratum --learner xgb --save-scores  # C4
+~/.venvs/vsct-analysis/bin/python analysis/evaluate.py \
+    --base analysis/out/scores-C1-<tag>.ndjson.gz \
+    --treat analysis/out/scores-C4-<tag>.ndjson.gz --split test
 ```
+
+The learner/calibration/evaluation runs (Steps 4–5) use the pinned venv
+(`analysis/requirements.txt`); Steps 1–3 are stdlib-only.

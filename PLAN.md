@@ -392,3 +392,58 @@ Keep the Windows VM stopped during Linux-only work if RAM gets tight.
   hash-locked, no idx≥100 rows); E3 pull-failure FAIL gap documented as an
   intentional hash-lock trade-off with same-day idempotent repair via
   `pull-archives.py --date`. E4 (push to origin) decision pending user.
+
+- **2026-10-18 — Step 4 harness built + dev-validated; analysis env pinned; E4 closed.**
+  `analysis/baseline.py` implements the condition harness (C1–C5 + the
+  IsolationForest comparator): session-level disjoint splits (calibration
+  reserved first; `last-per-cell` selection with printed per-regime fallback
+  until cells fill up), finite-sample split-conformal thresholds at the 5 %
+  FP ceiling (Mondrian strata; N_min = 40 pooled shrink + flags; strict `>`
+  with the tie-block conservativeness documented), event-level FNR/FP per
+  volume stratum and technique, results to
+  `analysis/out/<cond>-<tag>.report.json` (`"dev": true` until a test split
+  exists). All six runs smoke-tested on the week-1 partial corpus (~30–60 s;
+  46,814 train / 23,137 calibration events; C1 calibration FP = 5.0 %
+  exactly; train–calibration gap = expected learner overfit on the tiny dev
+  corpus — harness checks only). Environment: `~/.venvs/vsct-analysis`
+  pinned in `analysis/requirements.txt`. E4 resolved: **local-only, no
+  pushes** (user decision) — GitHub remote stays configured but unused.
+  Contract documented in `docs/analysis-schema.md` (Steps 3–4). Next:
+  Step 5 evaluation harness (per-event score export + paired
+  McNemar/permutation + bootstrap CIs), then freeze prep (A6).
+
+- **2026-10-18 — Step 5 evaluation harness built + dev-validated.** Per-event
+  score export (`analysis/baseline.py --save-scores` →
+  `scores-<cond>-<tag>.ndjson.gz`) + paired evaluation
+  (`analysis/evaluate.py`): Δ = 1 − FNR_treat(low)/FNR_base(low) with the
+  one-sided exact McNemar test (discordant pairs b/c) and 95 % event-level
+  bootstrap CIs, per-stratum/per-technique comparisons, achieved FP vs the
+  5 % ceiling, precision/recall/F1 + PR-AUC; conditions pair on the identical
+  event stream (doc_id-verified positional alignment, doc_id-join fallback —
+  fallback path verified with a shuffled export). Smoke-tested C4 vs C1 on
+  the week-1 calibration slice (23,137 paired events): numbers reconcile
+  with the C1/C4 dev reports; verdict thresholds (50 %/25 %, p < 0.05) are
+  the pre-registered §8 constants. Nothing confirmatory until the freeze.
+  Contract: `docs/analysis-schema.md` (Step 5). Next: nightly collection
+  verification (B1/B2 — first unattended cron tonight, rows 8–10), then
+  A5/A6 after week 2 closes the training corpus.
+
+- **2026-10-18 — Steps 3–5 pipeline committed + independently cross-verified; env pinned.**
+  `analysis/features.py` (Step 3), `analysis/baseline.py` (Step 4 condition
+  harness C1–C5 + IF comparator), `analysis/evaluate.py` (Step 5 paired
+  evaluation) committed as `b63c93f`, with the pinned venv
+  (`analysis/requirements.txt`: numpy 2.5.4 / scikit-learn 1.9.1 /
+  xgboost 3.4.1 / scipy 1.18.1; env `~/.venvs/vsct-analysis`). Independent
+  cross-verification (analysis session, fresh runs): 6/6 conditions
+  reproduce identical metric snapshots; identical inputs/vocab/params
+  hashes; C4-vs-C1 stats reproduce exactly (low FNR 0.643 → 0.960,
+  Δ = −0.494, CI [−0.644, −0.368], McNemar b=3 c=82, p=1.0). Determinism
+  audit: sklearn RF at `n_jobs=-1` varied at machine epsilon (max 2.2e-16,
+  zero decision changes) → RF/IF pinned to `n_jobs=1`; byte-identical
+  re-runs verified for C1 (`1239621d…`), C2 (`0c478c77…`), IF
+  (`6dd0db1e…`); XGBoost `hist` byte-identical at `n_jobs=-1` (C4
+  `c28d938d…`). `docs/analysis-schema.md` carries the Step 3–5 contracts;
+  `docs/remaining-work.md` gains the A6 freeze-review checklist
+  (calibration-slice rule, idle-benign scope, benign-only calibration
+  note, official run recipe, hash set). Next: B1 (first unattended cron
+  tonight — rows 8–10), then A5/A6 once week 2 closes the training corpus.
