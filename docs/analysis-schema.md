@@ -82,6 +82,54 @@ raw_lines = kept + skipped_non_endpoint + duplicates + malformed
 `parser.py` aborts if the identity fails; `report.json` records every term,
 plus per-agent/platform breakdowns and `missing_timestamp` count.
 
+## Step 2 — labeled dataset (`analysis/dataset.py`)
+
+Inputs: canonical events (Step 1) + `labels/collections.jsonl` (sessions),
+`labels/executions.jsonl` (executions; `labels/fixups.jsonl` applied at load
+when present) and `labels/exclusions.jsonl` (human-audit cross-check only).
+
+**Included session rule** (machine-checkable, `collection-plan.md`): note
+starts with `official collection` **and** `qc.stratum_ok == true` **and** no
+`phase=rehearsal`. All other sessions' windows are dropped **with a guard**
+(`[start − 10 s, end + 180 s]`) so excluded sessions cannot leak events into
+benign pools.
+
+**Classification priority per event:**
+
+1. `pre_collection` — ts before the first included session start
+   (pre-registration §3: pre-M4 calibration / pre-approval smokes excluded).
+2. `malicious` — ts inside `[t0 − 10 s, t1 + 30 s]` of an included,
+   `capture_verified` execution (same geometry as `collection/verify-day.py`);
+   annotated `exec_ids`, `techniques`, `session_id`, `week`.
+3. `excluded_session` — inside a non-included session's guarded window.
+4. `benign` — everything else after collection start (attributed to its
+   included session when inside one).
+
+**Volume stratum**: trailing 5-minute rate of the event's own endpoint,
+`count(ts ∈ (ts − 300 s, ts]) / 300` — literal reading of pre-registration §2
+("measured, not requested"): **all archived events count, including the
+attack's own churn**. Bands: low < 2, moderate 2–50, high ≥ 50 eps. Rates are
+seeded across day boundaries from the previous day's last 5 minutes (exact,
+deterministic; same-millisecond ties counted exactly).
+
+**Fields added per record**: `status`, `stratum`, `eps_5m`, `exec_ids`,
+`techniques`, `session_id`, `week`, `dual_audit` (Linux dual-ingest flag,
+secondary sensitivity analyses only).
+
+**Outputs**: `dataset-<day>.ndjson.gz` + `.report.json` per day and
+`dataset.summary.json` (global accounting incl. per-execution event counts,
+zero-event executions, label-input hashes). Counts identity
+`sum(counts) == events_in` is enforced (abort otherwise).
+
+**Validation (2026-10-18 build)**: 7 included sessions, 31 included
+executions, **0 zero-event executions**; Oct 18: 18,698 malicious
+(2,228 low / 16,470 moderate), 53,124 benign, 6,777 excluded-session, 2,132
+pre-collection, 0 no-ts; Oct 17 fully pre-collection (252,695 events; the
+2,132 pre-collection events on Oct 18 are the idle 00:00–02:39Z stretch
+before session W1 #1). Label spot-check: all marker-bearing events of a t1068
+execution fall inside its labeled window (verifier's query modes reconciled
+against ours).
+
 ## Data notes (observed, 2026-10-18)
 
 - **Linux audit dual ingest.** Kernel audit records arrive via two paths:
@@ -100,6 +148,18 @@ plus per-agent/platform breakdowns and `missing_timestamp` count.
 - **Decoder anomalies** are preserved as observed (e.g. journald audit lines
   decoded as `solaris_bsm`, many journald docs with no decoder). Downstream
   features consume decoder/location as-is.
+- **Trailing-rate behavior (measured, not requested).** Because the event
+  stratum is the *measured* trailing rate: (a) medium sessions show a
+  low-stratum lead-in ramp (~first 26 s) and ramp-classified early attack
+  windows (≈6–10 eps at +90 s, steady ≈23 eps after ~5 min); (b) the Windows
+  low-session execution's own ~400-event churn partially self-elevates the
+  local rate — the first moderate event appears at +29 s of the window as the
+  trailing rate crosses 2.0 eps (249 low / 146 moderate of 395 window events).
+  Both are faithful to §2, identical for every condition (paired design), and
+  reported as measurement characteristics (thesis limitations material).
+- **Dual-ingest flag scope.** `dual_audit` is signature-based within a single
+  day; journald records without a `type/pid/ses` signature and pairs split
+  across midnight are not flagged (rare; secondary analysis only).
 
 ## Change policy
 

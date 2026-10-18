@@ -341,6 +341,19 @@ Keep the Windows VM stopped during Linux-only work if RAM gets tight.
   (00:30 UTC). No open collection issues; next critical-path item is the
   analysis-pipeline build + freeze before session #31.
 
+- **2026-10-18 — alert-level baseline observation (feeds thesis motivation).**
+  Why the dashboard shows no High/Critical for the attacks — by design: the
+  manager runs the **stock ruleset** (empty `local_rules.xml`, no custom rules).
+  Measured from the alerts index: Oct 18 = 12,007 alerts, 98.8 % level 3; day
+  max = 7 (FIM); all-time max = 9 (SCA / app-error noise). In every labeled
+  attack window the only alerts are ambient L3s (Linux rules 5402/5501/5502
+  sudo+PAM; Windows 67027/67028 "process created"); the malicious artifacts
+  themselves (`vsct_*` audit keys, fodhelper chain) produce **zero alerts** —
+  they exist only in the archives. This is the pre-registration's FN premise
+  (end-to-end FNR = "no alert produced anywhere in the pipeline, including
+  Wazuh rule-engine misses"). No rules to be added during collection; per-stratum
+  quantification belongs to the pipeline stage.
+
 - **2026-10-18 — analysis pipeline started; Step 1 (parser + schema) done.**
   `analysis/parser.py` + `docs/analysis-schema.md`: reads the frozen
   `data/raw/*/archives.ndjson.gz` exports, endpoint-only filter, dedupe by
@@ -355,3 +368,17 @@ Keep the Windows VM stopped during Linux-only work if RAM gets tight.
   pre-registration §2 (unit = document), duplicate flag reserved for
   secondary sensitivity analyses only. Next: Step 2 — dataset builder
   (execution-window labels, strata, machine-checkable exclusions).
+
+- **2026-10-18 — analysis Step 2 (dataset builder) done.** `analysis/dataset.py`
+  produces the labeled event stream: execution windows `[t0−10 s, t1+30 s]`
+  (same geometry as `verify-day.py`), trailing-5-min volume strata (measured,
+  not requested; exact cross-day seeding), inclusion rule = official ∩ QC-pass
+  ∩ non-rehearsal, guarded drop of excluded windows (+180 s drain guard).
+  Validation: 7 included sessions / 31 executions / **0 zero-event
+  executions**; Oct 18: 18,698 malicious (2,228 low / 16,470 moderate),
+  53,124 benign, 6,777 excluded-session, 2,132 pre-collection; counts
+  identity enforced in code. Observed (documented, paired design unaffected):
+  win-low execution churn partially self-elevates its local stratum
+  (249 low / 146 moderate), medium sessions have a low-stratum lead-in ramp.
+  A same-ms tie bug in the rate counter was found during validation and fixed
+  before commit.
