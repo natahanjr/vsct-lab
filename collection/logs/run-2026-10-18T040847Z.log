@@ -1,0 +1,3 @@
+[04:08:47Z] run starting: runs_done=1 next_index=4 total=45 n=3 dry=0
+[04:08:47Z] session #4 W1: win-ep-1 low t1548_002 K=1 -> start
+session lock acquired (labels/.session.lock)

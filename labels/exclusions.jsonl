@@ -1,0 +1,4 @@
+{"session_id": "20261018T023730-low-ep1-t1548_003", "phase": "rehearsal", "reason": "M4 rehearsal day (collect-day.py --phase rehearsal); excluded by design (pre-reg §3).", "recorded_utc": "2026-10-18T04:12:00Z"}
+{"session_id": "20261018T025432-low-ep2-t1548_003", "phase": "rehearsal", "reason": "M4 rehearsal day; excluded by design; also QC 2.39 (mutual overlap with official run #1).", "recorded_utc": "2026-10-18T04:12:00Z"}
+{"session_id": "20261018T031537-low-win1-t1548_002", "phase": "rehearsal", "reason": "M4 rehearsal day; excluded by design; also QC 2.61 (K=4).", "recorded_utc": "2026-10-18T04:12:00Z"}
+{"session_id": "20261018T030132-low-ep2-t1068", "phase": "confirmatory", "reason": "QC out-of-stratum 2.51 eps (concurrent rehearsal load on ubuntu-ep-2); excluded and repeated the same day — replacement collected 03:50-04:06Z (--note 'official collection W1 #2-repeat', reps r6-r10, QC 1.21 OK).", "recorded_utc": "2026-10-18T04:12:00Z"}
