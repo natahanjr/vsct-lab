@@ -382,3 +382,13 @@ Keep the Windows VM stopped during Linux-only work if RAM gets tight.
   (249 low / 146 moderate), medium sessions have a low-stratum lead-in ramp.
   A same-ms tie bug in the rate counter was found during validation and fixed
   before commit.
+
+- **2026-10-18 — leftover tracker saved; loose ends E1–E3 closed.**
+  `docs/remaining-work.md` now tracks every remaining item (pipeline A1–A6,
+  clock duties B1–B2, confirmatory C1–C2, write-up D1–D2). Loose ends:
+  E1 stray `run-2026-10-18T070307Z.log` identified as a dry-run scheduler
+  verification (rows 8–10) and archived; E2 replacement convention settled
+  (manual `collect.py` replacement + exclusion record; `week-plan.tsv` stays
+  hash-locked, no idx≥100 rows); E3 pull-failure FAIL gap documented as an
+  intentional hash-lock trade-off with same-day idempotent repair via
+  `pull-archives.py --date`. E4 (push to origin) decision pending user.
