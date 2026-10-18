@@ -1,0 +1,22 @@
+# Large / downloaded artifacts (kept local — see README.md)
+images/*.img
+isos/*.iso
+data/
+
+# Vendored upstream clone (fetched by 01-wazuh-single-node.sh;
+# lab config change preserved in compose/lab-overrides/)
+compose/wazuh-docker/
+
+# Secrets / local environment files
+**/.env
+**/.env.*
+
+# Runtime locks & caches
+labels/.session.lock
+labels/.collect-day.lock
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
