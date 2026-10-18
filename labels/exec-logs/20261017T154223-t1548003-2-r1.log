@@ -1,0 +1,7 @@
+# exec_id: 20261017T154223-t1548003-2-r1
+# playbook: t1548_003 target: 192.168.122.12
+# rc: 255  window: 2026-10-17T15:42:23Z .. 2026-10-17T15:42:23Z
+# --- stdout ---
+# --- stderr ---
+Warning: Permanently added '192.168.122.12' (ED25519) to the list of known hosts.
+labuser@192.168.122.12: Permission denied (publickey).

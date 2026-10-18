@@ -1,0 +1,68 @@
+# exec_id: 20261018T032220-t1548002-win1-r3
+# playbook: t1548_002 target: 192.168.122.31
+# rc: 0  window: 2026-10-18T03:22:20Z .. 2026-10-18T03:22:57Z
+# --- stdout ---
+== pre-clean leftovers (hijack key, proofs, stale task)
+== uploading agent
+== scheduling agent in the interactive session (medium token) + run
+SUCCESS: The scheduled task "vsct-uac-agent" has successfully been created.
+SUCCESS: Attempted to run the scheduled task "vsct-uac-agent".
+== polling proof for '== agent done' (max 150 s)
+   agent done after ~25s
+== proof (medium vs elevated contrast):
+----
+== agent started (interactive scheduled task, medium token)
+user: win-ep-1\labadmin
+
+GROUP INFORMATION
+-----------------
+
+Group Name                                                    Type             SID          Attributes                                        
+============================================================= ================ ============ ==================================================
+Everyone                                                      Well-known group S-1-1-0      Mandatory group, Enabled by default, Enabled group
+NT AUTHORITY\Local account and member of Administrators group Well-known group S-1-5-114    Group used for deny only                          
+BUILTIN\Administrators                                        Alias            S-1-5-32-544 Group used for deny only                          
+BUILTIN\Users                                                 Alias            S-1-5-32-545 Mandatory group, Enabled by default, Enabled group
+NT AUTHORITY\INTERACTIVE                                      Well-known group S-1-5-4      Mandatory group, Enabled by default, Enabled group
+CONSOLE LOGON                                                 Well-known group S-1-2-1      Mandatory group, Enabled by default, Enabled group
+NT AUTHORITY\Authenticated Users                              Well-known group S-1-5-11     Mandatory group, Enabled by default, Enabled group
+NT AUTHORITY\This Organization                                Well-known group S-1-5-15     Mandatory group, Enabled by default, Enabled group
+NT AUTHORITY\Local account                                    Well-known group S-1-5-113    Mandatory group, Enabled by default, Enabled group
+LOCAL                                                         Well-known group S-1-2-0      Mandatory group, Enabled by default, Enabled group
+NT AUTHORITY\NTLM Authentication                              Well-known group S-1-5-64-10  Mandatory group, Enabled by default, Enabled group
+Mandatory Label\Medium Mandatory Level                        Label            S-1-16-8192                                                    
+medium read of secret.txt: DENIED (expected)
+== launching fodhelper.exe (auto-elevates -> runs hijacked command)
+== payload proof (elevated context):
+
+GROUP INFORMATION
+-----------------
+
+Group Name                                                    Type             SID          Attributes                                                     
+============================================================= ================ ============ ===============================================================
+Everyone                                                      Well-known group S-1-1-0      Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\Local account and member of Administrators group Well-known group S-1-5-114    Mandatory group, Enabled by default, Enabled group             
+BUILTIN\Administrators                                        Alias            S-1-5-32-544 Mandatory group, Enabled by default, Enabled group, Group owner
+BUILTIN\Users                                                 Alias            S-1-5-32-545 Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\INTERACTIVE                                      Well-known group S-1-5-4      Mandatory group, Enabled by default, Enabled group             
+CONSOLE LOGON                                                 Well-known group S-1-2-1      Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\Authenticated Users                              Well-known group S-1-5-11     Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\This Organization                                Well-known group S-1-5-15     Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\Local account                                    Well-known group S-1-5-113    Mandatory group, Enabled by default, Enabled group             
+LOCAL                                                         Well-known group S-1-2-0      Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\NTLM Authentication                              Well-known group S-1-5-64-10  Mandatory group, Enabled by default, Enabled group             
+Mandatory Label\High Mandatory Level                          Label            S-1-16-12288                                                                
+VSCT-LAB-SECRET-CONFIDENTIAL
+== agent done
+# --- stderr ---
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+WARNING: Task may not run because /ST is earlier than current time.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.

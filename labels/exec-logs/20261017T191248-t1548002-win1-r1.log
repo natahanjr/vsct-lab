@@ -1,0 +1,43 @@
+# exec_id: 20261017T191248-t1548002-win1-r1
+# playbook: t1548_002 target: 192.168.122.31
+# rc: 0  window: 2026-10-17T19:12:48Z .. 2026-10-17T19:13:34Z
+# --- stdout ---
+== uploading agent + launcher
+== running launcher (agent injects, triggers fodhelper, waits)
+launcher: agent finished
+== proof (medium vs elevated contrast):
+----
+== context of this agent (secondary logon: expect Medium + deny-only admin):
+
+GROUP INFORMATION
+-----------------
+
+Group Name                                                    Type             SID          Attributes                                        
+============================================================= ================ ============ ==================================================
+Everyone                                                      Well-known group S-1-1-0      Mandatory group, Enabled by default, Enabled group
+NT AUTHORITY\Local account and member of Administrators group Well-known group S-1-5-114    Group used for deny only                          
+BUILTIN\Users                                                 Alias            S-1-5-32-545 Mandatory group, Enabled by default, Enabled group
+BUILTIN\Administrators                                        Alias            S-1-5-32-544 Group used for deny only                          
+NT AUTHORITY\INTERACTIVE                                      Well-known group S-1-5-4      Mandatory group, Enabled by default, Enabled group
+CONSOLE LOGON                                                 Well-known group S-1-2-1      Mandatory group, Enabled by default, Enabled group
+NT AUTHORITY\Authenticated Users                              Well-known group S-1-5-11     Mandatory group, Enabled by default, Enabled group
+NT AUTHORITY\This Organization                                Well-known group S-1-5-15     Mandatory group, Enabled by default, Enabled group
+NT AUTHORITY\Local account                                    Well-known group S-1-5-113    Mandatory group, Enabled by default, Enabled group
+LOCAL                                                         Well-known group S-1-2-0      Mandatory group, Enabled by default, Enabled group
+NT AUTHORITY\NTLM Authentication                              Well-known group S-1-5-64-10  Mandatory group, Enabled by default, Enabled group
+Mandatory Label\Medium Mandatory Level                        Label            S-1-16-8192                                                    
+medium read of secret.txt: DENIED (expected)
+# --- stderr ---
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Start-Process : This command cannot be run due to the error: This operation requires an 
+interactive window station.
+At C:\Users\labadmin\vsct-agent.ps1:25 char:1
++ Start-Process 'C:\Windows\System32\fodhelper.exe'
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [Start-Process], InvalidOperationException
+    + FullyQualifiedErrorId : InvalidOperationException,Microsoft.PowerShell.Commands.StartProces 
+   sCommand
+ 
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
