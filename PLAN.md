@@ -1,0 +1,342 @@
+# VSCT Lab — 3-Month Execution Plan
+
+Start: **Mon 20 Oct 2026** · Practical work done: **~11 Jan 2027** (+1 week buffer to 18 Jan)
+
+## What this lab must produce
+
+1. ~3 weeks of controlled telemetry from 3 endpoints (2× Linux, 1× Windows) with:
+   - benign volume in regimes: **quiet / low (<2 eps) / medium (2–50) / high (≥50)**
+   - stealthy privilege-escalation executions, target ≥12 per technique per regime
+2. Ground-truth labels for every malicious execution (schema in `docs/labels_schema.md`).
+3. Head-to-head: **C1 baseline** (global-threshold RF) vs **C3+ VSCT** (volume-stratified, adaptive
+   threshold) on a held-out final week. Primary metric: pooled low-volume ML-layer FNR reduction
+   (target ≥50%, pre-registered guardrail "partial" otherwise).
+
+## Architecture
+
+```
+host (Linux Mint, 23 GB RAM, 8 threads)
+ ├── Wazuh single-node (docker)
+ │     manager 1514/1515/55000 · indexer 9200 · dashboard 443
+ ├── libvirt NAT network 192.168.122.0/24
+ │    ├── ubuntu-ep-1     .11   2 GB   auditd + nginx/logger workload
+ │    ├── ubuntu-ep-2     .12   2 GB   auditd + nginx/logger workload
+ │    ├── attack-runner   .20   2 GB   orchestrator + attack playbooks
+ │    └── win-ep-1        .31   4 GB   Win11 Ent eval + Wazuh agent (ISO downloading)
+ └── data/ labels/ pipeline/  (this folder)
+```
+
+RAM budget: VMs ~10 GB + Wazuh ~5 GB + host ~4 GB ≈ 19/23 GB.
+Keep the Windows VM stopped during Linux-only work if RAM gets tight.
+
+## Weeks
+
+| Week | Dates | Main thread | Parallel |
+|------|-------|-------------|----------|
+| W1 | Oct 20–26 | Prereqs; Wazuh up; default network; first base VM | document runbook |
+| W2 | Oct 27–Nov 2 | Endpoints enrolled (2×Linux + Windows); telemetry verified | benign volume generator v0 |
+| W3 | Nov 3–9 | Attack playbooks (4 techniques) + orchestrator + labels; pilot 10–20 execs | **pre-registration v1** |
+| W4 | Nov 10–16 | **COLLECTION RUN 1** (3-week run starts, unattended dailies) | parser + canonical event schema |
+| W5 | Nov 17–23 | Collection | baseline C1 (global RF) end-to-end |
+| W6 | Nov 24–30 | Collection | temporal/behavioral features + VSCT scorer |
+| W7 | Dec 1–7 | Collection CLOSED (Nov 30) | Wazuh integration (scorer write-back); calibration |
+| W8 | Dec 8–14 | Final-week test: C1 vs C3 (+C4/C5 if smooth); McNemar + bootstrap CIs; latency/throughput | |
+| W9 | Dec 15–21 | Results lock: figures, tables, deployment guide | |
+| W10 | Dec 22–28 | Writing: Results + Discussion draft | |
+| W11 | Dec 29–Jan 4 | Full draft; supervisor review | |
+| W12 | Jan 5–11 | Revisions; submission package | |
+| Buffer | Jan 12–18 | final fixes | |
+
+## Milestones (go/no-go)
+
+- **M1** end W1 — Wazuh dashboard shows manager; first VM boots headless
+- **M2** end W2 — all agents "Active" in dashboard; one full benign regime captured
+- **M3** end W3 — one labeled malicious exec found end-to-end in the Wazuh archive
+  — **GATE: do not start collection until M3 passes**
+- **M4** end W4 — collection runs unattended (daily scheduled batch, daily archive)
+- **M5** end W6 — collection complete: all executions archived, label files complete
+- **M6** end W7 — C1 reproduced; VSCT integrated in the live pipeline
+- **M7** end W8 — PRIMARY RESULT computed
+- **M8** end W12 — full thesis draft
+
+## Rules
+
+- Everything scripted; no undocumented manual console steps.
+- Raw logs are immutable: pulled daily into `data/raw/YYYY-MM-DD/`.
+- Labels are never hand-edited after a collection day closes; corrections go to `labels/fixups.jsonl`.
+- Pre-registration freezes analysis choices **before** the final test week is touched.
+
+## Open decisions
+
+1. ~~Windows edition: Win10 Enterprise eval vs Server 2022 eval — decide at W2.~~
+   Resolved 2026-10-17: **Windows 11 Enterprise eval 26H2** (Win10 eval retired/EOL;
+   Server not needed for the chosen technique).
+2. Start date confirmed: **Oct 20**.
+
+## Progress log
+
+- **2026-10-17 — M1 effectively closed early.** Wazuh v4.14.9 single-node deployed and healthy
+  (manager / indexer / dashboard Up); `ubuntu-ep-1` + `ubuntu-ep-2` agents Active; alerts **and**
+  raw archives verified end-to-end (endpoint log → manager → `archives.json` → filebeat →
+  indexer `wazuh-archives-4.x-*`). Root cause of the filebeat TLS failure found and fixed
+  (filebeat.yml bind-mount vs image startup script; see README notes + `04-enable-archives.sh`).
+
+- **2026-10-17 — dashboard verified live**: admin login OK, Wazuh app live with 2 agents monitored,
+  `.kibana` bootstrapped. Learned: the manager image's filebeat has an s6 `finish` hook that tears
+  down all services when filebeat exits — `04-enable-archives.sh` therefore restarts the whole
+  manager container (brief agent reconnect blip).
+
+- **2026-10-17 — M2 started early (Linux side)**: `05-endpoint-workload.sh` deployed to both
+  endpoints (nginx + web-log telemetry); `measure.py` added (actual eps from archives);
+  first calibration smoke on ubuntu-ep-1 — medium (req 10 eps) → **22.9 eps measured**,
+  low (req 0.5 eps) → **~2.9 eps measured** (sudo cascade ≈12–15 docs/invocation; no
+  filebeat duplication — verified). Findings in `benign/README.md` → Calibration log.
+
+- **2026-10-17 — M3 build-out started early (Linux side).** Provisioning scripts
+  (`attacks/provision-target-linux.sh`, `attacks/provision-runner.sh`), three Linux
+  playbooks + `attacks/orchestrate.py` (labels → `labels/executions.jsonl`).
+  First three pilot executions — T1548.003, T1068, T1078 — all rc=0 and
+  **capture_verified** in the Wazuh archive (`attacks/pilot-log.md`). Two fixes
+  codified: cloud-image sshd defaults block password auth (00-vsct-lab.conf wins
+  because sshd takes the first value seen), and `query_string` does not search
+  `full_log` (verification uses `match_phrase` on `full_log`). A repeat series
+  (r2) re-verified capture under the final targeted-watch policy — 6/6 executions
+  verified; lesson: pad verification windows by a few seconds (audit docs land
+  1–2 s after the orchestrator-recorded window).
+
+- **2026-10-17 — telemetry-policy experiment (feeds thesis).** Blanket
+  auid-filtered execve auditing inflated the *same* low-regime burst ~14×
+  (1.30 → 18.3 eps; every benign exec = ~12–15 audit lines across two
+  destinations). Policy reverted to targeted watches (`vsct_suid` /
+  `vsct_finance` / `vsct_conf`); the final mapping is the `cal4` series.
+  Deployment lesson: removing a rules file does not unload the runtime rule —
+  the provisioner now flushes with `auditctl -D` before `augenrules --load`
+  (a re-run contaminated by the stale rule measured 3.45 eps and was discarded).
+  Final mapping (`cal4`): low 1.35 / low-nosudo 0.34 (1:1, no cascade) /
+  medium 23.5 / high 136.1 eps — unchanged from the pre-provisioning series.
+
+- **2026-10-17 — Windows endpoint preparation.** Win11 Enterprise eval 26H2 ISO
+  downloading (resumable; ~46% as of this entry). Unattended-install assets ready:
+  `vms/win-autounattend.xml` (TPM/SecureBoot bypass + labadmin + FirstLogonCommands),
+  `vms/win-setup.ps1` (static .31, UTC, 4688 cmdline auditing, OpenSSH, Wazuh agent),
+  `06-create-windows-vm.sh` (SATA disk / e1000e NIC for in-box drivers; VNC console).
+  T1548.002 playbook written (fodhelper UAC bypass via embedded PowerShell).
+
+- **2026-10-17 — M4 tooling started early.** `collect.py` session driver
+  (loadgen + scheduled attacks + self-QC `measure.py`) validated end-to-end on
+  ubuntu-ep-2: 2 executions, markers verified, QC path exercised (low mix ran at
+  1.98 eps → boundary lesson → low/quiet sessions now default to the no-sudo
+  clean mix). `docs/pre-registration.md` drafted: C1–C5 matrix, VSCT procedure,
+  primary endpoint + decision rule, prospective power analysis — stays pending
+  supervisor approval before any confirmatory scoring.
+
+- **2026-10-17 — win-ep-1 installed; first Administrator desktop up.** The
+  unattended install completed; the WinPE/oobe screens (partition gate, region,
+  keyboard) still required interaction on 26H2 — driven entirely over
+  `virsh send-key` + QMP mouse because the OOBE shell steals keyboard focus
+  (a single-batch QMP click even left the guest button stuck down; fix: send
+  move / press / release as separate calls — see `vms/send-keys.py`,
+  `vms/click.py`). After the OOBE screens, the oobeSystem pass applied cleanly:
+  **labadmin created (Administrators, `LabAdmin#2026`), Administrator auto-logon
+  (`VSCTadm#2026`), FirstLogonCommands ran `win-setup.ps1` from the unattend CD**
+  (drive `E:`; `C:\vsct\setup.log` transcript confirms). Run 1 failed only on the
+  network-dependent steps because the NIC had been deliberately disconnected
+  during OOBE to force the offline account path (OpenSSH install + Wazuh MSI
+  download: DNS failures). Re-ran with the NIC up: OpenSSH.Server installing via
+  Windows Update (slow on the shared link), Wazuh agent next. Known script bug
+  fixed for the next rebuild: `win-setup.ps1` auditpol line uses the invalid
+  subcategory name "Account Management" (a category, not a subcategory) → use
+  `"User Account Management"`. `vms/loadgen.ps1` (Windows benign volume
+  generator, mirrors the Linux design) drafted; calibration to follow once SSH
+  is up.
+
+- **2026-10-17 — win-ep-1 fully operational; T1548.002 completed end-to-end (r3 verified).**
+  OpenSSH server installed/serving, static `.31` + DHCP reservation stable, Wazuh
+  agent **003** Active and shipping channels (Security/System/Application/OpenSSH/
+  Schtasks/Defender), audit policy fixed (`User Account Management` success+failure).
+  Three iterations to get the Windows attack chain right:
+  (1) **Defender censors attacks** — the behavior engine killed every launch at the
+  ms-settings hijack write (`Behavior:Win32/UACBypassExp.T!gen`) and later the
+  elevated payload by cmdline (`VirTool:Win32/UACBypassExp.gen!B`); path/process
+  exclusions proved insufficient. Lab control adopted: Tamper Protection off (UI)
+  + RTP/behavior/script/IOAV engines disabled via `Set-MpPreference`
+  (`vms/win-defender-disable.ps1`) — endpoint AV auto-remediation is out of scope
+  for a Wazuh-detection study.
+  (2) **Auto-elevation needs an interactive window station** — SSH/secondary-logon
+  processes are non-interactive; the UAC broker cannot silently elevate there, so
+  fodhelper must be launched from a medium-integrity *interactive* context.
+  (3) Final pattern: autologon switched to **labadmin** (medium-integrity console
+  session) and the playbook positions the agent in that session via a scheduled
+  task created as labadmin for itself (interactive token → medium, `WinSta0`,
+  adds a genuine T1053.005 observable) → fodhelper auto-elevates → high-integrity
+  payload reads the admin-only file. r3 (`20261017T200254-t1548002-win1-r3`) full
+  chain verified in the archives (medium agent `%%1938` → fodhelper medium →
+  fodhelper HIGH by `WIN-EP-1$` → `cmd.exe` HIGH child running the payload) and
+  marked `capture_verified`. Vehicle survey (embedded-manifest audit): fodhelper/
+  computerdefaults still autoElevate and fire; wsreset/AppX hijack dead on this
+  build; sdclt/infdefaultinstall/DevicePairingWizard lost autoElevate. Details:
+  `attacks/pilot-log.md` → "Windows pilot (T1548.002)".
+  **Note for collection runs:** the technique depends on the labadmin console
+  session (autologon provides it after reboots).
+
+- **2026-10-17 — controlled reboot #1: endpoint survive-and-repair, hardening.**
+  Rebooted win-ep-1 deliberately (CBS `RebootPending=True` + Store updates +
+  the long-stuck `Add-WindowsCapability OpenSSH.Server` from bring-up). What
+  came back by itself: labadmin autologon (console session Active), WazuhSvc
+  (Running/Automatic), the network (same IP/MAC). What broke and was repaired:
+  (1) **sshd service vanished** — the capability's finalization deleted the
+  pre-existing service ("marked for deletion") and never registered its own;
+  sshd.exe (System32, 9.5.6.2) was already `Installed` as a capability. Repair
+  on the console (elevated PS via UAC click): `New-Service sshd … -StartupType
+  Automatic`, start, `netsh` firewall rule for :22, network profile → Private.
+  (2) **Defender re-enabled itself** — `Set-MpPreference` disables do not
+  persist across reboots; added persistent **policy registry keys**
+  (`…\Windows Defender\Real-Time Protection` = 1, honored with Tamper
+  Protection off) and a **boot keepalive task** (SYSTEM, onstart) that re-runs
+  `win-defender-disable.ps1` + starts sshd/WazuhSvc. (3) host SSH keys changed
+  with the new sshd → `known_hosts` refresh + key auth re-verified
+  (`~/.ssh/config` alias `win1` now works headless, needed by `collect.py`).
+  All repaired state + post-boot checklist recorded in
+  **`vms/win-ep-1-runbook.md`**. Host key installed for labadmin via
+  `administrators_authorized_keys` (ACL-corrected).
+  Note: WU/store servicing bursts (few hundred docs) appear on first boots —
+  documented in the runbook (do not calibrate during a burst).
+  Windows loadgen (`vms/loadgen.ps1` + `win-loadgen-run/status.ps1` helpers)
+  deployed; **calibration series low/medium/high (310 s each) running**; results
+  to be recorded in `benign/README.md`. `collect.py` extended for `win-ep-1`
+  sessions (helper deploy, detached spawn, RUNNING/DONE polling, CSV+log pull —
+  dry-runs verified). SCA note: the earlier `Resending scan results` checksum
+  loop is **gone** (0 hits / 6 h manager log; the big archive bursts were
+  syscollector inventory + WU servicing, not SCA) — SCA stays enabled on all
+  endpoints.
+  **First calibration attempt exposed two `loadgen.ps1` bugs** (fixed the same
+  hour — always test the tool before trusting the series): (1) `-Regime` was
+  silently ignored — `[double]$Rate = $null` coerces `$null` to `0` *before* the
+  null-check, so the preset lookup never ran (fixed with
+  `$PSBoundParameters.ContainsKey('Rate')`); (2) `-ArgumentList @()`-style empty
+  argument lists raise a parameter-binding error — ~80% of `whoami`/`hostname`
+  emissions silently counted as failures (fixed with a count-guarded call).
+  Post-fix verification: `-Regime low` (8 s) → "requesting 0.5 eps", emitted 3,
+  **fail=0**; `-Rate 2` (8 s) → 11 emitted, fail=0. Series restarted.
+  Same block: `win-setup.ps1` hardened to the known-good end state (idempotent
+  sshd-service creation with the capability gotcha, Private network profile,
+  labadmin autologon), `win-preflight.ps1` extended (autologon), and a rebuild
+  checklist added to `vms/win-ep-1-runbook.md`. New tool `pull-archives.py`:
+  daily frozen export of `wazuh-archives-4.x-*` → `data/raw/YYYY-MM-DD/`
+  (NDJSON.gz + manifest with sha256; scroll-based, smoke-tested).
+
+- **2026-10-17 — Windows loadgen v2 + endpoint pipeline ceiling (pre-calibration
+  deep-dive).** The first valid calibration series exposed a structural problem:
+  the Start-Process-based emitter topped out at ~2.2–2.4 emissions/s at
+  medium/high (692/756 emissions over 310 s; `Start-Process -WindowStyle Hidden`
+  costs ~60 ms/call for proc children, ~0.6 s for powershell children, and a
+  `powershell -NoProfile` child costs ~3.6 s end-to-end on this VM). v2 replaces
+  the emitter with an Add-Type C# class (`VsctEmitter`): 1–4 proc threads spawning
+  via `ProcessStartInfo{UseShellExecute=$false, CreateNoWindow=$true}` + a
+  rate-capped ps thread (`-PsCap`, default 0.1/s). Four empirical facts, all
+  documented in `benign/README.md`:
+  (1) **conhost is spawned anyway** (444 conhost vs 446 app 4688s in a probe
+  slice) — each emission = 2 Security events ≈ 2 archived docs on this build;
+  (2) the agent's eventchannel ingest **saturates ~20–25 archived events/s**
+  (probes generating 50–60 events/s: Security log grew ~38/s, archives accepted
+  ~25/s) — and it **lags but does not lose events** (idle drain 1998 docs/133 s =
+  15 eps; full-period accounting 4573 ≈ generated 4136 + baseline);
+  (3) **OpenSSH kills detached children** when the session closes (sshd job
+  object — the original "silent" run helper was this, and v2 was caught by it);
+  the run helper now creates the child via `Win32_Process.Create` (WmiPrvSE
+  parent, outside the job), verifies startup by waiting for the CSV, and passes a
+  RUNNING/DONE + kill test; (4) CIM queries can take 30–60 s under load —
+  status/kill helpers retry and answer UNKNOWN instead of a false DONE.
+  **Design consequence (pre-registration §3):** win-ep-1 runs low (0.5) and
+  medium (8 requested → ~16 measured); the **high stratum is not produced on
+  Windows** (above ~20–25 eps the measured volume would be ingestion-limited).
+  T1548.002 thus covers low+moderate; high-stratum characterization rests on the
+  Linux techniques. `collect.py` implements the policy (WIN_REGIME_RATE; hard
+  refusal for win+high). Final Windows calibration series (`calib2`, v2 emitter):
+  low 0.5 → **1.05 eps** (338 docs / 323 s), medium 8 → **15.49 eps** (5003
+  docs / 323 s, 1:1 accounting), 60-s saturation probe at 30 eps → 5.39 eps
+  in-window / 2591 docs drained over ~5 min (emitter ceiling 21.3/s). CSVs
+  archived as `benign/calib2-*.csv`; numbers recorded in `benign/README.md` and
+  pre-registration §3.
+
+- **2026-10-17 — Windows smoke session (v2 pipeline, end-to-end).** First full
+  `collect.py` run on the new path: loadgen v2 spawned via the WMI-detached
+  helper (LG-STARTED, 152 emissions/300 s, clean exit, CSV+log pulled), attack
+  executed by the runner (rc=0, T1548.002), chain confirmed in the archives
+  (schtasks pre-clean/create/run → medium agent `%%1938` → fodhelper medium
+  `%%1938` → fodhelper HIGH `%%1937` + consent.exe → HIGH cmd payload → dllhost
+  UAC host → cleanup), `capture_verified` set and labels synced (12 records;
+  W4 in pilot-log). Two findings: (1) **T1548.002's in-window count is
+  churn-dominated** — 360 events in the 34-s exec window (407 padded) vs the
+  pilot-era "≈15–20" estimate, because every playbook SSH call to Windows emits
+  a full logon chain plus several processes; labels are window-based per schema,
+  so this enlarges the labeled set (power only grows; Appendix A updated).
+  (2) **The 300-s geometry fails the low-stratum QC** (2.38 eps): ~500 fixed
+  per-session events (control-plane + exec) amortize over the session window;
+  at the standard 900-s duration the projection is ≈1.5 eps. Validated: the
+  900-s low smoke measured **1.71 eps, in-stratum** (session
+  `20261017T222726-low-win1-t1548_002`; exec `20261017T223352-…-r2` verified,
+  W5 in pilot-log, loadgen 451 emissions fail=0). 900 s is the reference
+  geometry for confirmatory sessions. Same geometry validated on the Linux
+  path: medium T1078 session `20261017T224548-medium-ep1-t1078` QC **22.31 eps
+  in-stratum** (2–50) against cal4's 23.50; exec `20261017T225418-t1078-ep1-r1`
+  verified (14 `svc-backup` auth docs, pilot-log row 7); loadgen 8978
+  events/900 s (syslog 6291 · web 1809 · sudo 878), fail=0. All three smoke
+  sessions are pre-approval pilots, excluded from the confirmatory corpus;
+  `labels/rep-counts.json` resets before confirmatory start.
+
+- **2026-10-18 — PRE-REGISTRATION APPROVED & FROZEN (v1.0); COLLECTION STARTED.**
+  [name withheld] approved the pre-registration as-is; frozen as v1.0 on
+  2026-10-18 02:37:45Z (SHA-256
+  `b4dae188aefecbd4f675c87db9c3cf53748bafadcff2fb102c9656ad1c273c1a`, sidecar
+  `docs/pre-registration.sha256`). `labels/rep-counts.json` reset (reps restart
+  at r1). Pre-flight green: all 3 agents Active, containers up, clocks ≤7 s
+  skew, both Linux endpoints provisioned, Defender off + console session alive
+  + WU idle on win-ep-1. Official collection launched: 45 sessions / ~21 runs
+  (~3 weeks, 2–3 sessions per daily run); week blocks = session rows 1–15 /
+  16–30 / **31–45 (test week)**; driver `collection/run-day.sh` +
+  `collection/week-plan.tsv` + `collection/state.json`; daily raw pulls via
+  `pull-archives.py`; cron 20:30 UTC. Run #1 (rows 1–3: T1548.003/T1068 low on
+  ubuntu-ep-2, T1078 low on ubuntu-ep-1) started 02:41Z. Operational detail:
+  `docs/collection-plan.md`. Analysis-code freeze deadline: before session #31.
+
+- **2026-10-18 — lab hygiene note:** `virsh list --all` under `sg libvirt`
+  shows no domains (clones resolve to the wrong default URI) — use
+  `virsh -c qemu:///system …`; all four VMs (ubuntu-ep-1/2, attack-runner,
+  win-ep-1) confirmed running under that URI.
+
+- **2026-10-18 — run #1 done; rehearsal collision handled.** Run #1 (rows 1–3)
+  finished: sessions #1/#3 in-stratum (1.37/1.16 eps) → 10 clean official
+  executions; session #2 (T1068 low, ep2) QC-failed (2.51 eps) because a
+  user-run M4 rehearsal (`collect-day.py --phase rehearsal`, 3 sessions
+  02:37–03:32Z) overlapped it on ubuntu-ep-2 (mutual volume inflation). Per
+  pre-reg §3: failed official session excluded + repeated (same-day
+  replacement `official collection W1 #2-repeat`, reps r6–r10, QC 1.21 OK);
+  the three rehearsal sessions excluded by design
+  (`labels/exclusions.jsonl`); rep counters voided accordingly
+  (`ubuntu-ep-2|t1548_003|low`→5, `win-ep-1|t1548_002|low`→0,
+  `ubuntu-ep-2|t1068|low`→0). Hardening: `collect.py` single-session lock
+  (`labels/.session.lock`); `collect-day.py --phase confirmatory` refuses
+  (official driver stays `collection/run-day.sh`); runbook annotated
+  superseded. Ops note: cron `30 20 * * *` = server-local 20:30 (= 00:30 UTC
+  here); docs corrected. M4 exit criterion (unattended daily batch)
+  effectively validated by the rehearsal run.
+
+- **2026-10-18 — agent-server restart mid-run; recovered without data loss.** The
+  interactive agent server (not the host) restarted at ~04:14Z, killing the run #2
+  orchestrator (`run-day.sh`); the in-flight win low session #4 survived as an
+  orphan and wrote a clean record (exec rc=0, **QC 1.55 eps OK**, verified against
+  the archives). Verification batch closed for sessions #1, #3, #4: 11 execs
+  marked; `labels/executions.jsonl` 47 records / 28 verified, runner+host SHA
+  match. State reconciled (`runs_done=2, next_index=5`); batch resumed the same
+  day for rows 5–7, launched detached (`setsid`) for restart immunity. Contingency
+  note added to `docs/collection-plan.md`; details in `collection/CHANGELOG.md`.
+
+- **2026-10-18 — collection day 1 complete: plan rows 1–7 valid (+`#2-repeat`).**
+  All seven official sessions in-stratum (low 1.16–1.55; medium 22.83–23.0 eps);
+  **31 official executions** so far, all rc=0, all archive-verified and
+  `capture_verified` (labels: 62 records / 43 verified, runner+host SHA match).
+  Oct 18 archive frozen (81,856 docs, sha `95abfe66…`). State
+  `{runs_done: 3, next_index: 8}`; nightly cron continues with rows 8–10
+  (00:30 UTC). No open collection issues; next critical-path item is the
+  analysis-pipeline build + freeze before session #31.
