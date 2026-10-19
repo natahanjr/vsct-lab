@@ -1,0 +1,91 @@
+[00:30:01Z] run starting: runs_done=3 next_index=8 total=45 n=3 dry=0
+[00:30:01Z] session #8 W1: win-ep-1 low t1548_002 K=1 -> start
+session lock acquired (labels/.session.lock)
+loadgen started on win-ep-1 (0.5 eps)
+session 20261019T003001-low-win1-t1548_002: window 2026-10-19T00:30:01Z .. +900s, 1 x t1548_002 at offsets [364]
+  [1/1] +364s rep=2 20261019T003606-t1548002-win1-r2 rc=1 FAILED
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 2.13 eps  (target stratum [0.0, 2.0)) OUT OF STRATUM
+session 20261019T003001-low-win1-t1548_002 done: 0/1 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[00:47:26Z] session #8 rc=0
+[00:47:56Z] session #9 W1: ubuntu-ep-2 high t1548_003 K=5 -> start
+session lock acquired (labels/.session.lock)
+loadgen started on ubuntu-ep-2 (60.0 eps, sudo-share 0.1)
+session 20261019T004756-high-ep2-t1548_003: window 2026-10-19T00:47:56Z .. +900s, 5 x t1548_003 at offsets [95, 192, 387, 520, 636]
+  [1/5] +95s rep=1 20261019T004932-t1548003-ep2-r1 rc=0 ok
+  [2/5] +192s rep=2 20261019T005109-t1548003-ep2-r2 rc=0 ok
+  [3/5] +387s rep=3 20261019T005424-t1548003-ep2-r3 rc=0 ok
+  [4/5] +520s rep=4 20261019T005637-t1548003-ep2-r4 rc=0 ok
+  [5/5] +636s rep=5 20261019T005833-t1548003-ep2-r5 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 67.32 eps  (target stratum [50.0, 1000000000.0)) OK
+session 20261019T004756-high-ep2-t1548_003 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[01:05:08Z] session #9 rc=0
+[01:05:38Z] session #10 W1: ubuntu-ep-2 high t1068 K=5 -> start
+session lock acquired (labels/.session.lock)
+loadgen started on ubuntu-ep-2 (60.0 eps, sudo-share 0.1)
+session 20261019T010539-high-ep2-t1068: window 2026-10-19T01:05:39Z .. +900s, 5 x t1068 at offsets [134, 309, 403, 532, 656]
+  [1/5] +134s rep=1 20261019T010754-t1068-ep2-r1 rc=0 ok
+  [2/5] +309s rep=2 20261019T011049-t1068-ep2-r2 rc=0 ok
+  [3/5] +403s rep=3 20261019T011223-t1068-ep2-r3 rc=0 ok
+  [4/5] +532s rep=4 20261019T011432-t1068-ep2-r4 rc=0 ok
+  [5/5] +656s rep=5 20261019T011636-t1068-ep2-r5 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 67.47 eps  (target stratum [50.0, 1000000000.0)) OK
+session 20261019T010539-high-ep2-t1068 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[01:22:51Z] session #10 rc=0
+[01:23:21Z] pulling raw archives (yesterday catch-up + today) ...
+wazuh-archives-4.x-2026.10.18: 99610 docs -> /home/haaraphel/vsct-lab/data/raw/2026-10-18/archives.ndjson.gz
+  … 5000/99610
+  … 10000/99610
+  … 15000/99610
+  … 20000/99610
+  … 25000/99610
+  … 30000/99610
+  … 35000/99610
+  … 40000/99610
+  … 45000/99610
+  … 50000/99610
+  … 55000/99610
+  … 60000/99610
+  … 65000/99610
+  … 70000/99610
+  … 75000/99610
+  … 80000/99610
+  … 85000/99610
+  … 90000/99610
+  … 95000/99610
+  … 99610/99610
+  … 99610/99610
+done: 99610 docs, 7884626 bytes, sha256 5502db7127777a78…
+wazuh-archives-4.x-2026.10.19: 132290 docs -> /home/haaraphel/vsct-lab/data/raw/2026-10-19/archives.ndjson.gz
+  … 5000/132290
+  … 10000/132290
+  … 15000/132290
+  … 20000/132290
+  … 25000/132290
+  … 30000/132290
+  … 35000/132290
+  … 40000/132290
+  … 45000/132290
+  … 50000/132290
+  … 55000/132290
+  … 60000/132290
+  … 65000/132290
+  … 70000/132290
+  … 75000/132290
+  … 80000/132290
+  … 85000/132290
+  … 90000/132290
+  … 95000/132290
+  … 100000/132290
+  … 105000/132290
+  … 110000/132290
+  … 115000/132290
+  … 120000/132290
+  … 125000/132290
+  … 130000/132290
+  … 132290/132290
+  … 132290/132290
+done: 132290 docs, 4046743 bytes, sha256 87ed4f60e853fdb0…
+[01:23:44Z] run complete: runs_done=4 next_index=11 fail=0
