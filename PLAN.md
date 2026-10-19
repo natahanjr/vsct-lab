@@ -485,3 +485,51 @@ Keep the Windows VM stopped during Linux-only work if RAM gets tight.
   Day-1 data (rows 1–7) unaffected. No analysis-side changes; QC gains an
   expected-rate sanity note (high ≈136 eps). Next: B3 remediation (Oct 19),
   then A5 once week 2 closes.
+
+- **2026-10-19 — A6 prep pack + D2 limitations inventory drafted; workspace
+  hygiene.** `docs/run-recipe.md` fixes the exact A5 / A6 / test-week
+  commands + tags + hash steps — including the leakage guard: test-week runs
+  must pin `--calib-rule ids:<frozen calib sessions>` + `--test-rule
+  ids:<15 test sessions>` (re-applying `last-per-cell` to the grown weeks 1–3
+  corpus could pull test-week sessions into calibration). New tools (both
+  smoke-tested): `analysis/calib_check.py` (benign calibration points per
+  stratum on the real corpus vs N_min; prints the freeze `ids:` string; exit
+  code gates) and `analysis/freeze_manifest.py` (hashes analysis code +
+  requirements + vocab + the six A5 reports + score exports [embedded hashes
+  cross-verified; aborts on mismatch, test-split reports, or calib-id
+  disagreement] + raw manifests → `docs/analysis-code.sha256`; verified with
+  `grep -v '^#' … | sha256sum -c -`). `docs/limitations-inventory.md`
+  compiles the documented limitations (measurement / design / operational /
+  reproducibility / scope) for D2. Workspace check: no stray/tmp files, disk
+  766 GB free, venv pins load, no analysis processes; the collection side was
+  mid-B3 (two ep2-high replacements executing — untouched). Cross-boundary
+  note recorded in remaining-work B3: rows #9/#10 need a machine-visible
+  exclusion hook (note/`qc.stratum_ok`), since `exclusions.jsonl` alone is
+  human-audit only. Next: B3 completion (Windows diagnosis first), B2 daily,
+  then A5 when week 2 closes.
+
+- **2026-10-19 — Thesis-alignment review filed (objective / gap /
+  contributions).** Compared the final thesis document (2026-10-18;
+  §1.2–1.6, §2.8, §3.1–3.10) with the frozen pre-registration and the repo
+  state → `docs/thesis-alignment.md` + tracker section F. Verdict: the confirmatory
+  core (SO1/SO3, RQ1/RQ2, contributions 1–3) is fully instrumented and on
+  track; sizing exceeds targets (15 executions planned per technique×regime
+  vs ≥12; ~165 total vs ~100; corpus target exceeded on week-1 slices).
+  Open thesis obligations, now tracked: **F1** reconcile §3.8 secondaries
+  before the freeze (execution-level + cluster-robust bootstrap; end-to-end
+  FNR / rule-stage misses; alert-volume vs rules); **F2** live Wazuh
+  integration (§3.7) — minimal demo vs descope; **F3** operational
+  feasibility (latency/throughput) + deployment guide; **F4** deviation
+  table (level refinement, custom playbooks vs Caldera/ART, no Sysmon,
+  marker-verified windows, external validation omitted); **F5** release/DOI;
+  **F6** publication + EDU report. Per user decision: file + track only
+  (no analysis changes; F1 decision due before A6).
+
+- **2026-10-19 (later) — GitHub push resumed (E4 reversed).** User asked to
+  publish the local work: yesterday's pending changes committed in the repo's
+  atomic style (A6 prep pack — `run-recipe`, `calib_check`, `freeze_manifest`;
+  D2 limitations inventory; thesis alignment review; tracker/schema/PLAN
+  updates) and the full local history pushed to the private remote
+  `natahanjr/vsct-lab` in one go. Credential scrub (inline lab passwords in
+  `playbooks/`, `vms/`, `measure.py`, PLAN.md logs) remains a pre-publication
+  task; repo stays private.
