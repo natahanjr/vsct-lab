@@ -1,0 +1,161 @@
+{
+  "audits": {
+    "excluded_overlaps_included": [
+      [
+        "20261018T025432-low-ep2-t1548_003",
+        "20261018T023957-low-ep2-t1548_003"
+      ]
+    ],
+    "exclusions_file_only": [],
+    "fixups_applied": 0,
+    "fixups_unapplied": 0,
+    "machine_only_vs_file": [
+      "20261017T170457-low-ep2-t1068",
+      "20261017T221719-low-win1-t1548_002",
+      "20261017T222726-low-win1-t1548_002",
+      "20261017T224548-medium-ep1-t1078"
+    ],
+    "unverified_included_execs": []
+  },
+  "dataset_version": "step2-v1",
+  "days": [
+    {
+      "counts": {
+        "benign": 0,
+        "excluded_session": 0,
+        "malicious": 0,
+        "no_ts": 0,
+        "pre_collection": 252695
+      },
+      "day": "2026-10-17",
+      "dual_audit_records": 100012,
+      "events_in": 252695,
+      "malicious_by_technique": {},
+      "output_sha256": "dbda381c80be0e8402df9a31000a86f2995413ad65fe455b76025a66f6855fcc"
+    },
+    {
+      "counts": {
+        "benign": 53124,
+        "excluded_session": 6777,
+        "malicious": 18698,
+        "no_ts": 0,
+        "pre_collection": 2132
+      },
+      "day": "2026-10-18",
+      "dual_audit_records": 34650,
+      "events_in": 80731,
+      "malicious_by_technique": {
+        "T1068": 5989,
+        "T1078": 5975,
+        "T1548.002": 395,
+        "T1548.003": 6339
+      },
+      "output_sha256": "312553c5225abd07758353847bb9d7521086302eb0a64d0b5ebf624695174c5f"
+    }
+  ],
+  "events_per_exec": {
+    "20261018T024238-t1548003-ep2-r1": 148,
+    "20261018T024455-t1548003-ep2-r2": 141,
+    "20261018T024648-t1548003-ep2-r3": 140,
+    "20261018T025015-t1548003-ep2-r4": 141,
+    "20261018T025258-t1548003-ep2-r5": 141,
+    "20261018T032025-t1078-ep1-r1": 122,
+    "20261018T032510-t1078-ep1-r2": 123,
+    "20261018T032842-t1078-ep1-r3": 123,
+    "20261018T033111-t1078-ep1-r4": 124,
+    "20261018T033256-t1078-ep1-r5": 123,
+    "20261018T035158-t1068-ep2-r6": 131,
+    "20261018T035332-t1068-ep2-r7": 131,
+    "20261018T035636-t1068-ep2-r8": 131,
+    "20261018T040127-t1068-ep2-r9": 130,
+    "20261018T040312-t1068-ep2-r10": 130,
+    "20261018T041955-t1548002-win1-r1": 395,
+    "20261018T043005-t1548003-ep2-r1": 1122,
+    "20261018T043226-t1548003-ep2-r2": 1111,
+    "20261018T043416-t1548003-ep2-r3": 1170,
+    "20261018T043601-t1548003-ep2-r4": 1077,
+    "20261018T043814-t1548003-ep2-r5": 1148,
+    "20261018T044835-t1068-ep2-r1": 1226,
+    "20261018T045223-t1068-ep2-r2": 971,
+    "20261018T045454-t1068-ep2-r3": 986,
+    "20261018T045707-t1068-ep2-r4": 1013,
+    "20261018T045959-t1068-ep2-r5": 1140,
+    "20261018T050558-t1078-ep1-r1": 1119,
+    "20261018T050752-t1078-ep1-r2": 1110,
+    "20261018T051048-t1078-ep1-r3": 1092,
+    "20261018T051404-t1078-ep1-r4": 1076,
+    "20261018T051712-t1078-ep1-r5": 963
+  },
+  "excluded_sessions": [
+    {
+      "note": "driver validation (excluded from confirmatory corpus)",
+      "reason": "not_official",
+      "session_id": "20261017T170457-low-ep2-t1068"
+    },
+    {
+      "note": "pre-approval smoke test (excluded from confirmatory corpus)",
+      "reason": "not_official",
+      "session_id": "20261017T221719-low-win1-t1548_002"
+    },
+    {
+      "note": "pre-approval smoke test #2 (900s geometry; excluded from confirmatory corpus)",
+      "reason": "not_official",
+      "session_id": "20261017T222726-low-win1-t1548_002"
+    },
+    {
+      "note": "pre-approval smoke test #3 (Linux 900s geometry; excluded from confirmatory corpus)",
+      "reason": "not_official",
+      "session_id": "20261017T224548-medium-ep1-t1078"
+    },
+    {
+      "note": "phase=rehearsal day=2026-10-18 m4",
+      "reason": "rehearsal",
+      "session_id": "20261018T023730-low-ep1-t1548_003"
+    },
+    {
+      "note": "phase=rehearsal day=2026-10-18 m4",
+      "reason": "rehearsal",
+      "session_id": "20261018T025432-low-ep2-t1548_003"
+    },
+    {
+      "note": "official collection W1 #2",
+      "reason": "qc_fail",
+      "session_id": "20261018T030132-low-ep2-t1068"
+    },
+    {
+      "note": "phase=rehearsal day=2026-10-18 m4",
+      "reason": "rehearsal",
+      "session_id": "20261018T031537-low-win1-t1548_002"
+    }
+  ],
+  "included_execs": 31,
+  "included_sessions": [
+    "20261018T023957-low-ep2-t1548_003",
+    "20261018T031914-low-ep1-t1078",
+    "20261018T035020-low-ep2-t1068",
+    "20261018T040847-low-win1-t1548_002",
+    "20261018T042833-medium-ep2-t1548_003",
+    "20261018T044616-medium-ep2-t1068",
+    "20261018T050400-medium-ep1-t1078"
+  ],
+  "label_inputs": {
+    "collections_sha256": "c1bee27b83e375c5dafd2c777c1e60acc902949ef993679e78fbf97621c51d5f",
+    "executions_sha256": "3bc69e5f6d22e1fd9b12394e6a8f09155ce8602496386f2ad6331c18c0ed5d0d",
+    "fixups_sha256": null
+  },
+  "malicious_by_technique": {
+    "T1068": 5989,
+    "T1078": 5975,
+    "T1548.002": 395,
+    "T1548.003": 6339
+  },
+  "official_start_utc": "2026-10-18T02:39:57.000Z",
+  "total_counts": {
+    "benign": 53124,
+    "excluded_session": 6777,
+    "malicious": 18698,
+    "no_ts": 0,
+    "pre_collection": 254827
+  },
+  "zero_event_execs": []
+}
