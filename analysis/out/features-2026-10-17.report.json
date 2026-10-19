@@ -1,0 +1,31 @@
+{
+  "buckets": 1639,
+  "day": "2026-10-17",
+  "entities": 299,
+  "events": 252695,
+  "features_version": "step3-v1",
+  "input_file": "analysis/out/dataset-2026-10-17.ndjson.gz",
+  "input_sha256": "dbda381c80be0e8402df9a31000a86f2995413ad65fe455b76025a66f6855fcc",
+  "output_bytes": 16768383,
+  "output_file": "analysis/out/features-2026-10-17.ndjson.gz",
+  "output_sha256": "a9f7bb8bfd7c06447c2999c592fe383c911effaf6c6342812624a5f7621a2649",
+  "pattern_buckets": {
+    "EF": 45,
+    "SE": 75,
+    "SEF": 19,
+    "SF": 25
+  },
+  "pattern_events": {
+    "EF": 21423,
+    "SE": 34726,
+    "SEF": 18748,
+    "SF": 19693
+  },
+  "token_events": {
+    "E": 42376,
+    "F": 393,
+    "S": 111404
+  },
+  "vocab_file": "analysis/out/features.vocab.json",
+  "vocab_sha256": "f4f953ea3698b654c062855b8f1b9d401533fce1d888ed2512f03562fc69641c"
+}
