@@ -326,3 +326,9 @@ python3 analysis/features.py --build-vocab    # rebuild vocab first
 
 The learner/calibration/evaluation runs (Steps 4–5) use the pinned venv
 (`analysis/requirements.txt`); Steps 1–3 are stdlib-only.
+
+The official A5 regeneration, A6 freeze, and post-freeze test-week recipe
+(exact commands, tags, and hash steps — incl. pinning the calibration slice
+with `ids:`) is `docs/run-recipe.md`; the A6 freeze record is
+`docs/analysis-code.sha256`, produced by `analysis/freeze_manifest.py`
+(calibration adequacy: `analysis/calib_check.py`).
