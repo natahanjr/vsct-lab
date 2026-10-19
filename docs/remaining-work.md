@@ -128,7 +128,7 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   `collection/logs/audit-guard.log`), single driver, hash-lock check
   (`plan.sha256`), `data/raw` manifests for expected dates, grep run log for
   pull errors (see E3); confirm the 20:15 audit guard ran with status=0.
-- [ ] **B3 — remediate rows 8–10** (Oct 19, before the 20:30 cron; rows 12–13
+- [x] **B3 — remediate rows 8–10** (Oct 19, before the 20:30 cron; rows 12–13
   that night are Windows — the fix must land): (i) Windows root cause FOUND
   (Oct 19 triage): servicing restarts 18:59–19:06Z Oct 18 cleared autologon
   (`AutoAdminLogon` 1→0, `DefaultPassword` removed) → no interactive labadmin
@@ -151,6 +151,24 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   (e.g. `qc.stratum_ok: false` with the reason in the note/exclusion entry),
   or they stay in the corpus and trip the `exclusions_file_only` audit.
   Row #8 is already machine-excluded (QC 2.13 / stratum_ok false).*
+  *2026-10-19 05:25Z (collection session): B3 close-out part 1 — (i) Windows
+  fix validated (attack chain rc=0). (ii) row-8 replacement 1 excluded on
+  volume (3.89 eps, post-servicing churn; evidence ran clean); **repeat 2 in
+  flight** (launched 05:04:41Z). (iv) exclusion entries for #8/#9/#10
+  originals + repl-1 written (`labels/exclusions.jsonl`; mirror updated in
+  `docs/collection-plan.md`); rep bookkeeping resolved as monotonic
+  continuation, no reset (void ranges in CHANGELOG) — the machine-visible
+  hook for #9/#10 is analysis-side and unblocked by the now-complete
+  exclusions list. Open: repl-2 outcome → verify/mark/sync; Windows pre-run
+  guard extension (step v).*
+  *2026-10-19 05:26Z: **repeat 2 PASSED** — `20261019T050441-low-win1-t1548_002`
+  (r4) QC 1.56 eps OK; exec rc=0, evidence verified (8/1/3); mark-verified
+  1/1 + sync SHA match; **row 8 covered — rows 1–10 complete and verified**.
+  (v) closed too: Windows guard branch landed + tested green
+  (`2026-10-19T04:42:44Z guard done status=0`), committed in the B3
+  close-out commit; WU-freeze script + runbook included. B3
+  collection-side **complete**; open remains: #9/#10 machine hook
+  (analysis side).*
 
 ## C. Confirmatory phase (gated on test week)
 

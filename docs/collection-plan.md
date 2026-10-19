@@ -98,3 +98,7 @@ Known exclusions (human-audit list: `labels/exclusions.jsonl`):
 | 20261018T025432-low-ep2-t1548_003 | rehearsal | excluded by design; also QC 2.39 (overlap) |
 | 20261018T031537-low-win1-t1548_002 | rehearsal | excluded by design; also QC 2.61 |
 | 20261018T030132-low-ep2-t1068 | confirmatory | QC 2.51 out-of-stratum — concurrent rehearsal load; repeated same day — replacement `official collection W1 #2-repeat` (03:50–04:06Z, reps r6–r10, QC 1.21 OK) |
+| 20261019T003001-low-win1-t1548_002 | confirmatory | no interactive session at run time (servicing cleared autologon; rc=1; QC 2.13) — repeated: replacement 1 excluded on volume (3.89), repeat 2 launched 2026-10-19T05:04:41Z |
+| 20261019T004756-high-ep2-t1548_003 | confirmatory | zero archive evidence (kernel auditing cleared by auto-upgrade); QC 67.32 half-rate — replacement verified 134.08 eps (5/5 execs) |
+| 20261019T010539-high-ep2-t1068 | confirmatory | zero archive evidence (same audit outage); QC 67.47 — replacement verified 134.04 eps (5/5 execs) |
+| 20261019T044126-low-win1-t1548_002 | confirmatory | attack execution rc=0 (chain fired) but QC 3.89 out-of-stratum (post-reboot churn) — repeat 2 `20261019T050441` passed (QC 1.56, evidence verified) |

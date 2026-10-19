@@ -93,6 +93,11 @@ After a boot, verify with `query user` (see above); if the session is missing,
 log on from the console (click the labadmin tile / enter the password) — or
 check that autologon did not get reset by a servicing update.
 
+**Update 2026-10-19:** labadmin autologon was cleared by an unattended
+servicing cycle (this exact failure, session #8). WU is now frozen (see §5)
+and the host guard (`collection/audit-guard.sh`, cron 20:15) re-arms autologon
+and verifies the console session daily — self-healing.
+
 ### 5. Windows Update noise
 
 First boots run Store-app updates + servicing (BITS/TrustedInstaller/TiWorker,
@@ -100,6 +105,13 @@ First boots run Store-app updates + servicing (BITS/TrustedInstaller/TiWorker,
 burst to the archives. Do not calibrate or start sessions during a WU burst;
 wait until the Services are back to Stopped (TrustedInstaller, BITS) and the
 `eventID 44` bursts quiet down.
+
+**Update 2026-10-19 — WU frozen:** `vms/win-freeze-wu.ps1` sets
+wuauserv/bits/UsoSvc/WaaSMedicSvc + TrustedInstaller to **Disabled** and
+`NoAutoUpdate=1` (persists across reboots; update tasks are ACL-protected but
+neutered by the disabled services). Known quirk: **BITS reverts to Automatic
+across a reboot** — the host guard re-freezes it each evening. Restore after
+collection ends.
 
 ## Rebuild from scratch (checklist)
 

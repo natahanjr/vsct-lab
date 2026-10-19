@@ -125,3 +125,43 @@
   First run over 2026-10-17..19: 486,760 events → 57,338 attack-evidenced
   rows (997 marker rows, incl. the 8 `vsct-uac-agent` wrapper traces of the
   failed #8 attempt; the rest window rows).
+
+- 2026-10-19T05:21:00Z — **B3 close-out, part 1 (rows 8–10 bookkeeping + row-8 repeat 2):**
+  (a) Windows replacement 1 (`20261019T044126-low-win1-t1548_002`, rep r3) finished
+  04:57Z: the attack chain FIRED after the autologon repair (exec
+  `20261019T044334-t1548002-win1-r3`, rc=0) — but the session QC came in at
+  **3.89 eps, out-of-stratum** (low gate < 2; post-reboot servicing churn)
+  → excluded per §3 and recorded in `labels/exclusions.jsonl`.
+  (b) Pre-repeat check 05:03Z: win1 ambient Security-event rate ≈ 0.24/s
+  (churn settled) → **replacement 2 launched 05:04:41Z** (`collect.py`,
+  `--note "official collection W1 replacement 2 …"`, rep r4, detached; log
+  `collection/logs/win-repl2-20261019T050441Z.log`). Outcome + verification
+  in the next entry.
+  (c) Exclusion entries written for rows #8/#9/#10 originals + replacement 1
+  (`labels/exclusions.jsonl`; human-audit mirror in `docs/collection-plan.md`
+  updated). Rows #9/#10 originals are QC-ok with zero evidence — the
+  machine-visible exclusion hook remains an analysis-side item
+  (exclusions.jsonl is now complete for it).
+  (d) Rep bookkeeping — handles the tracker's "rep-counter voiding" item as
+  **monotonic continuation, no reset** (consistent with the #2-repeat
+  precedent "next T1068-low continues at r11"; a rehearsal-style void would
+  force number reuse). Void/burned ranges: `ubuntu-ep-2|t1548_003|high` r1–r5,
+  `ubuntu-ep-2|t1068|high` r1–r5 (accepted replacements r6–r10 and
+  r6–r10), `win-ep-1|t1548_002|low` r2–r3 (+r4 iff repeat 2 fails).
+  `rep-counts.json` untouched.
+
+- 2026-10-19T05:26:00Z — **row-8 repeat 2: PASSED — B3 (i)–(iii) closed.**
+  Session `20261019T050441-low-win1-t1548_002` (rep r4, 05:04:41–05:19:41Z):
+  QC **1.56 eps OK** (healthy low band); loadgen clean; exec
+  `20261019T051019-t1548002-win1-r4` rc=0 with evidence verified —
+  `vsct-uac-agent`×8, `vsct-payload.cmd`×1, `fodhelper.exe`×3 (expected
+  magnitudes). `mark-verified` 1/1 on the runner → `sync-labels.sh` →
+  runner/host `executions.jsonl` SHA-256 match (`dbb7f7df…`); ledger now
+  84 exec records / 54 capture-verified; accepted official executions = 42.
+  **Rows 1–10 covered.** B3 collection-side complete — (v) Windows pre-run
+  guard extension **landed**: `collection/audit-guard.sh` Windows branch
+  (interactive session / autologon / Wazuh+sshd services / Defender /
+  WU-freeze state) tested green (`2026-10-19T04:42:44Z guard done
+  status=0`), cron 20:15 wired; `vms/win-freeze-wu.ps1` + runbook
+  committed with this close-out. Remaining from B3: #9/#10
+  machine-visible hook (analysis side).
