@@ -1,0 +1,11 @@
+{
+  "date": "2026-10-17",
+  "index": "wazuh-archives-4.x-2026.10.17",
+  "docs": 254860,
+  "total_in_index": 254860,
+  "file": "archives.ndjson.gz",
+  "bytes": 17344309,
+  "sha256": "482dcfdffe0a410b7f7e8e93a197232edfd3925856ff44fbe98ca56726e0ad0f",
+  "pulled_at": "2026-10-18T05:22:20.771606+00:00",
+  "limit_applied": null
+}
