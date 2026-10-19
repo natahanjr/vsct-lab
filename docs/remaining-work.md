@@ -192,9 +192,50 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   `./pull-archives.py --date YYYY-MM-DD` (no locked file touched).
   *If the project ever decides to patch: one-line rc check + documented
   `plan.sha256` bump + CHANGELOG entry — requires explicit user approval.*
-- [x] **E4 — push decision**: user decided 2026-10-18 — **stay local only**
-  ("forget about push"). No pushes to `origin`; the GitHub remote stays
-  configured but unused. (Disk-redundancy risk accepted by the user.)
+- [x] **E4 — push decision**: 2026-10-18 — local-only ("forget about
+  push"). **Reversed 2026-10-19**: GitHub pushes resumed to the private
+  remote `natahanjr/vsct-lab`; pending work is committed in atomic style and
+  pushed at session close. Credential scrub before any public flip remains a
+  pre-publication task (inline lab passwords in `playbooks/`, `vms/`,
+  `measure.py`, and PLAN.md log lines).
+
+## F. Thesis alignment / scope completion (surfaced 2026-10-19)
+
+Full review: `docs/thesis-alignment.md` — based on the final thesis document
+(2026-10-18; objective scorecard, gap mapping, contributions, deviation-table
+seed). The confirmatory core (SO1/SO3, RQ1/RQ2, contributions 1–3) is on
+track; the following thesis obligations still need a decision or delivery:
+
+- [ ] **F1 — Reconcile evaluation secondaries with thesis §3.8** (decide
+  **before** the A6 freeze): the thesis tests at *execution* level with
+  cluster-robust bootstrap CIs (event-level descriptive); pre-reg v1.0 froze
+  the *event-level* test (supervisor-approved). Recommended: add
+  execution-level descriptive + cluster-robust bootstrap **and** the
+  outstanding §8 secondaries (end-to-end FNR / rule-stage misses;
+  alert-volume reduction vs rule-based Wazuh — dataset already carries
+  `rule_level`/`rule_id` and `exec_ids`) via a §10 entry — primary endpoint
+  untouched. Otherwise: document the refinement in the deviation table.
+- [ ] **F2 — Live Wazuh integration (SO2; thesis §3.7)**: alert
+  ingestion → scoring → calibrated decision → enriched alert (broker +
+  Python microservice + API write-back with ATT&CK annotations). Not built
+  (`pipeline/` empty; old PLAN W7). Supervisor decision: minimal write-back
+  demo vs descope (offline reference implementation + integration guide).
+- [ ] **F3 — Operational feasibility + deployment guide (SO4)**: end-to-end
+  latency p95 < 100 ms, sustained ≥ 500 eps, CPU/memory overhead on the
+  reference machine (pre-reg §8 acceptance; detection and write-back paths
+  measured separately — thesis Table 3.2); EDU deployment & integration
+  guide. Decision tied to F2; measurement runs **post-freeze** (cannot alter
+  the frozen analysis).
+- [ ] **F4 — Deviation table** (defense-ready; feeds D1/D2): primary-test
+  level; custom ATT&CK playbooks vs Caldera/ART; no Sysmon on Windows;
+  marker-verified windows vs lineage-first labeling; integration/feasibility
+  status; Windows low+medium only / K=1; external validation omitted; benign
+  scope wording. Items in `docs/thesis-alignment.md` §4.
+- [ ] **F5 — Release package** (post-thesis): reference implementation,
+  testbed automation, labeled data (institutional approval), docs; DOI
+  (e.g. Zenodo). Gated by the local-only decision (E4) until publication.
+- [ ] **F6 — Publication + EDU recommendation report** (thesis §1.5):
+  ≥ 1 peer-reviewed publication; practical report for EDU's SOC environment.
 
 ---
 Last updated: 2026-10-19 (analysis session) — A6 prep pack done: official run
@@ -205,4 +246,8 @@ inventory drafted (`docs/limitations-inventory.md`). Freeze-review checklist:
 4/6 settled (idle-benign scope; benign-only calibration §10 note; run recipe;
 hash set) — calibration-slice rule and the row 30/31 pacing decision remain
 for the A5 window (~Oct 25). B2 continues daily; B3 replacements were live
-during this check (analysis side untouched).
+during this check (analysis side untouched). Thesis-alignment review filed:
+`docs/thesis-alignment.md` + new tracker section F (F1 §3.8 secondaries
+reconciliation before the freeze; F2 live integration decision; F3 feasibility
++ guide; F4 deviation table; F5/F6 release & publication). Push resumed
+2026-10-19 (E4 reversed — repo remains private).
