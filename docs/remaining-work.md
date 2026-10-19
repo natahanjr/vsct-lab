@@ -96,15 +96,29 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
 
 ## B. Collection (clock-driven; verification only)
 
-- [ ] **B1 — first unattended cron run** (tonight 20:30 EDT = 00:30 UTC,
-  rows 8–10: win-low t1548_002 K=1, ep2-high t1548_003 K=5, ep2-high
-  t1068 K=5): verify `collection/logs/cron.log` created, `state.json` →
-  `runs_done:4 / next_index:11`, `data/raw/2026-10-19` manifests, QC pass.
-  (Scheduler dry-run verified 2026-10-18T07:03Z — picks rows 8–10 correctly.)
+- [x] **B1 — first unattended cron run** (2026-10-19 00:30Z, rows 8–10):
+  **machinery verified end-to-end** — `cron.log` created by the scheduler,
+  state → `runs_done:4 / next_index:11`, `data/raw/2026-10-19` pulled (132,290
+  docs), hash-lock + pull clean, three sessions ran unattended. **Content
+  incident found and repaired** (kernel auditing had been cleared on both
+  Linux VMs by systemd-journald during an auto-upgrade + systemd re-exec on
+  2026-10-18 ~06:36Z): sessions #9/#10 have zero archive evidence and #8
+  failed on the Windows side → all three need replacement (B3). Repair +
+  prevention done 03:11–03:15Z; full write-up in `collection/CHANGELOG.md`.
 - [ ] **B2 — daily cron verification** (~15 min/day until collection ends
-  ~Oct 31): QC gates 1.1–1.6 (low) / 22–24 (moderate), single driver,
-  hash-lock check (`plan.sha256`), `data/raw` manifests for expected dates,
-  grep run log for pull errors (see E3).
+  ~Oct 31): QC gates 1.1–1.6 (low) / 22–24 (moderate) **+ expected-rate
+  sanity** (high ≈136 eps, medium ≈23, low ≈1.3 — a "passing" stratum value
+  at half the expected rate means a missing audit cascade: check
+  `collection/logs/audit-guard.log`), single driver, hash-lock check
+  (`plan.sha256`), `data/raw` manifests for expected dates, grep run log for
+  pull errors (see E3); confirm the 20:15 audit guard ran with status=0.
+- [ ] **B3 — remediate rows 8–10** (planned 2026-10-19, before the 20:30
+  cron): (i) diagnose the Windows elevation failure on win-ep-1 (runbook
+  checks + live UAC-play test; also check Windows Update churn); (ii) run
+  three replacement sessions manually via `collect.py` (E2 convention) —
+  win-low t1548_002 K=1, ep2-high t1548_003 K=5, ep2-high t1068 K=5;
+  (iii) verify evidence → `mark-verified` → sync; (iv) exclusion entries +
+  rep-counter voiding for the three failed cells.
 
 ## C. Confirmatory phase (gated on test week)
 

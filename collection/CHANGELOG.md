@@ -68,3 +68,29 @@
   `data/raw/2026-10-18` = 81,856 docs (sha `95abfe66…`), 2026-10-17 catch-up
   refreshed. State `{runs_done: 3, next_index: 8}`; next cron run 00:30 UTC
   takes rows 8–10.
+
+- 2026-10-19T03:14Z — **INCIDENT + repair: kernel auditing disabled on both
+  Linux endpoints since 2026-10-18 ~06:36Z.** Root cause: the unattended
+  daily upgrade (apt history 06:35–06:38Z) triggered a systemd re-exec;
+  systemd-journald cleared the kernel audit flag on each VM
+  (`CONFIG_CHANGE op=set audit_enabled=0`, proctitle
+  `/lib/systemd/systemd-journald`; lab2 06:36Z, lab1 06:54Z). Effect: run slot
+  4 (rows 8–10, 00:30Z Oct 19) collected with **no audit telemetry on Linux**
+  — sessions #9 (`20261019T004756-high-ep2-t1548_003`) and #10
+  (`20261019T010539-high-ep2-t1068`) show 10/10 execs rc=0 but **zero archive
+  evidence** → unverifiable; session #8 (`20261019T003001-low-win1-t1548_002`)
+  is a separate failure (UAC agent ran, fodhelper never fired, rc=1) with QC
+  2.13 eps out-of-stratum. All three sessions will be excluded and repeated.
+  No earlier data affected (day-1 close 05:25Z verified rows 1–7 before the
+  disable; last audit doc 06:54Z). Repair 03:11Z: `auditctl -e 1` on lab1 +
+  lab2 (rules intact, 3/3), benign `sudo -n true` probe → +12 audit lines
+  each; end-to-end confirmed in the indexer (92 fresh auditd docs).
+  Prevention: `apt-daily.timer`, `apt-daily-upgrade.timer`,
+  `unattended-upgrades.service` disabled + masked on lab1/lab2/runner
+  (restore after collection ends), and new `collection/audit-guard.sh`
+  (host crontab 20:15 daily) re-enables auditing / refills vsct rules /
+  benign-probes production, logging to `collection/logs/audit-guard.log`.
+  QC note: the stratum-only gate passed the high sessions at ~67 eps vs
+  healthy ~136 (missing audit cascade) — daily review now includes an
+  expected-rate sanity check. Replacements for rows 8–10 planned for Oct 19
+  (Windows diagnosis first), per E2 convention.

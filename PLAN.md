@@ -467,3 +467,21 @@ Keep the Windows VM stopped during Linux-only work if RAM gets tight.
   integrity → limitations inventory), mapped to frozen sources; pure writing
   from approved materials. Next: B1 tonight; then D2 limitations inventory
   pre-draft / A5 after week 2.
+
+- **2026-10-19 — B1 incident + repair: Linux evidence pipeline restored,
+  auto-upgrades frozen, pre-run guard added.** The first unattended cron run
+  executed flawlessly end-to-end (state {3,8}→{4,11}, manifests, hash-lock,
+  pull) — but verification found the entire Linux audit stream dead since
+  Oct 18 ~06:36Z: unattended upgrades → systemd re-exec → systemd-journald
+  cleared the kernel audit flag on both Linux VMs (`audit_enabled=0`;
+  journald named in the audit log's own CONFIG_CHANGE record). Consequences:
+  rows 8–10 unverifiable (10 Linux execs rc=0 with zero markers; Windows exec
+  failed mid-way + QC 2.13) → replacements planned for Oct 19 (per E2), after
+  Windows diagnosis. Repairs: `auditctl -e 1` on both VMs (end-to-end
+  verified: 92 fresh auditd docs in the indexer), apt-daily timers +
+  unattended-upgrades masked on lab1/lab2/runner (restore after collection
+  ends), new `collection/audit-guard.sh` in the host crontab (20:15 daily;
+  restores auditing, refills vsct rules, benign-probes production, logs).
+  Day-1 data (rows 1–7) unaffected. No analysis-side changes; QC gains an
+  expected-rate sanity note (high ≈136 eps). Next: B3 remediation (Oct 19),
+  then A5 once week 2 closes.
