@@ -1,0 +1,27 @@
+{
+  "day": "2026-10-17",
+  "duplicate_doc_ids": 0,
+  "input_file": "data/raw/2026-10-17/archives.ndjson.gz",
+  "input_sha256": "482dcfdffe0a410b7f7e8e93a197232edfd3925856ff44fbe98ca56726e0ad0f",
+  "kept": 252695,
+  "kept_by_agent": {
+    "ubuntu-ep-1": 158335,
+    "ubuntu-ep-2": 58414,
+    "win-ep-1": 35946
+  },
+  "kept_by_platform": {
+    "linux": 216749,
+    "windows": 35946
+  },
+  "malformed_lines": 0,
+  "missing_timestamp": 0,
+  "output_bytes": 16744363,
+  "output_file": "analysis/out/events-2026-10-17.ndjson.gz",
+  "output_sha256": "b52b534ef968d2b438a51e71e6d45cd9508f9177efcea0e6bd67af326cc0e060",
+  "parser_version": "step1-v1",
+  "raw_lines": 254860,
+  "skipped_by_agent": {
+    "wazuh.manager": 2165
+  },
+  "skipped_non_endpoint_total": 2165
+}
