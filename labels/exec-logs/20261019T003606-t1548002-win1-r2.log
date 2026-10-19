@@ -1,0 +1,57 @@
+# exec_id: 20261019T003606-t1548002-win1-r2
+# playbook: t1548_002 target: 192.168.122.31
+# rc: 1  window: 2026-10-19T00:36:06Z .. 2026-10-19T00:38:56Z
+# --- stdout ---
+== pre-clean leftovers (hijack key, proofs, stale task)
+== uploading agent
+== scheduling agent in the interactive session (medium token) + run
+SUCCESS: The scheduled task "vsct-uac-agent" has successfully been created.
+SUCCESS: Attempted to run the scheduled task "vsct-uac-agent".
+== polling proof for '== agent done' (max 150 s)
+== proof (medium vs elevated contrast):
+----
+# --- stderr ---
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+WARNING: Task may not run because /ST is earlier than current time.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.31' (ED25519) to the list of known hosts.
+Get-Content : Cannot find path 'C:\Users\labadmin\uac-bypass-proof.txt' because it does not exist.
+At line:1 char:1
++ Get-Content C:\Users\labadmin\uac-bypass-proof.txt -Encoding ascii
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\labadmin\uac-bypass-proof.txt:String) [Get-Content], ItemNotFo 
+   undException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand
+ 
