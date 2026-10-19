@@ -64,6 +64,12 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   over (technique, regime, agent) on the full weeks 1–2 corpus — every
   stratum (incl. high) needs ≥ 40 benign calibration points, or an accepted
   shrinkage+flag rationale; freeze the exact `--calib-rule` string used.
+  *2026-10-19: checker ready — `analysis/calib_check.py` (benign points per
+  stratum on the real corpus; prints the exact freeze string
+  `--calib-rule ids:<...>`; exit 0/1 gates). Leakage note (important):
+  test-week runs must pin `ids:<frozen list>` — re-applying `last-per-cell`
+  to the grown weeks 1–3 corpus could pull test-week sessions into
+  calibration. See `docs/run-recipe.md` §4.*
 - [x] **Idle-benign scope** — *decided 2026-10-18: keep excluded.* Faithful
   to §3 (corpus = attack windows + stratified benign samples) and §7 (test
   stream = sessions); primary endpoint unaffected by benign scope → no §10
@@ -77,9 +83,13 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   conformal quantiles enforce it directly; pooled calibration exceeds τ on
   benign events exactly when the malicious alert rate at the threshold < τ.
   No endpoint change (pre-test-week, no outcome data used).
-- [ ] **Official run recipe**: fix the exact commands/tags for the A5
-  full-corpus runs and the post-freeze test-week scoring (one tag; report +
-  score exports + stats all hashed in the freeze record).
+- [x] **Official run recipe** — *drafted 2026-10-19: `docs/run-recipe.md`* —
+  exact A5 commands (parser → dataset → `features.py --build-vocab` →
+  calib_check → six runs, tag `w12` → paired stats), the A6 freeze step, and
+  the post-freeze test-week scoring (tag `test`; pinned `--calib-rule
+  ids:<frozen>` + `--test-rule ids:<15 test sessions>`; hash check first;
+  weeks 1–2 feature-hash spot-check). Reports + score exports + stats all
+  covered by the freeze manifest (see hash-set item).
 - [ ] **Freeze vs. pacing boundary (row 30/31)**: per current pacing the last
   week-2 session (row 30) and the first test session (row 31) fall in the
   *same* nightly batch (~Oct 28 if no night is missed — re-check after any
@@ -91,8 +101,14 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   freeze with weeks 1–2 through row 29, log the difference (row 30 still
   joins training at run time; the calibration-rule confirmation is then
   approximate).
-- [ ] **Hash set**: `analysis/*.py` + `requirements.txt` + `features.vocab.json`
-  + calibration-rule string + learner params → `docs/analysis-code.sha256`.
+- [x] **Hash set** — *tool ready 2026-10-19: `analysis/freeze_manifest.py`* —
+  hashes `analysis/*.py` + `requirements.txt` + `features.vocab.json` + the
+  six A5 run reports + their score exports (embedded `scores_file.sha256`
+  cross-verified; aborts on mismatch, on reports with a test split, and on
+  `--calib-ids` ≠ the reports' own calibration sessions) + `data/raw/*/manifest.json`;
+  records calibration rule/ids and learner params as comments; output is
+  `sha256sum -c`-compatible (`grep -v '^#' docs/analysis-code.sha256 |
+  sha256sum -c -`). Executed once, at A6.
 
 ## B. Collection (clock-driven; verification only)
 
@@ -112,13 +128,29 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   `collection/logs/audit-guard.log`), single driver, hash-lock check
   (`plan.sha256`), `data/raw` manifests for expected dates, grep run log for
   pull errors (see E3); confirm the 20:15 audit guard ran with status=0.
-- [ ] **B3 — remediate rows 8–10** (planned 2026-10-19, before the 20:30
-  cron): (i) diagnose the Windows elevation failure on win-ep-1 (runbook
-  checks + live UAC-play test; also check Windows Update churn); (ii) run
-  three replacement sessions manually via `collect.py` (E2 convention) —
-  win-low t1548_002 K=1, ep2-high t1548_003 K=5, ep2-high t1068 K=5;
-  (iii) verify evidence → `mark-verified` → sync; (iv) exclusion entries +
-  rep-counter voiding for the three failed cells.
+- [ ] **B3 — remediate rows 8–10** (Oct 19, before the 20:30 cron; rows 12–13
+  that night are Windows — the fix must land): (i) Windows root cause FOUND
+  (Oct 19 triage): servicing restarts 18:59–19:06Z Oct 18 cleared autologon
+  (`AutoAdminLogon` 1→0, `DefaultPassword` removed) → no interactive labadmin
+  session → the agent never ran (only `schtasks` wrappers in telemetry, no
+  proof file, rc=1). Fix: restore autologon + password, freeze Windows
+  Update, reboot + post-boot health check, mechanism repro
+  (`vms/win-fodhelper-repro.ps1`), live UAC test. (ii) Linux replacements
+  (ep2-high t1548_003, ep2-high t1068) run 2026-10-19 ~03:2xZ — verify
+  evidence on completion; run the win replacement (win-low t1548_002 K=1)
+  after the fix. (iii) verify evidence → `mark-verified` → sync;
+  (iv) exclusion entries + rep-counter voiding for the three failed cells;
+  (v) extend the pre-run guard to cover Windows session state
+  (autologon / `query user` Active / Defender off).
+  *2026-10-19 03:30Z (analysis session; the two ep2-high replacements were
+  live at check time): cross-boundary note for step (iv) — the machine
+  inclusion rule (`analysis/dataset.py`) reads only
+  `labels/collections.jsonl` (note prefix / `qc.stratum_ok` /
+  `phase=rehearsal`); `labels/exclusions.jsonl` is human-audit only. Rows
+  #9/#10 (QC-ok, zero evidence) need a machine-visible exclusion hook
+  (e.g. `qc.stratum_ok: false` with the reason in the note/exclusion entry),
+  or they stay in the corpus and trip the `exclusions_file_only` audit.
+  Row #8 is already machine-excluded (QC 2.13 / stratum_ok false).*
 
 ## C. Confirmatory phase (gated on test week)
 
@@ -135,6 +167,9 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   dual-ingest document counting, instrumentation-key exclusion, Windows
   OpenSSH `sshd_<pid>` virtual users, uncapped exec-token family, etc.
   (all already documented in `analysis-schema.md` / this file).
+  *2026-10-19: first inventory drafted — `docs/limitations-inventory.md`
+  (measurement / design-statistics / operational / reproducibility / scope,
+  each source-referenced; updated post-A5 and post-test-week).*
 
 ## E. Loose ends — RESOLVED (dispositions documented)
 
@@ -162,12 +197,12 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   configured but unused. (Disk-redundancy risk accepted by the user.)
 
 ---
-Last updated: 2026-10-18 (analysis session) — A1 done; A2 done; Steps 4–5
-built + dev-validated (parallel session) and independently cross-verified
-(this session: 6/6 conditions + stats reproduced; RF/IF pinned
-`n_jobs=1` for bitwise determinism); freeze-review checklist under A6:
-2/5 settled (idle-benign scope documented; benign-only calibration
-clarification in pre-registration §10) — calibration-slice rule, official
-run recipe, hash set remain; **D1 method-chapter outline drafted**
-(`docs/method-chapter-outline.md`); E1–E4 closed; no push (local-only, user
-decision).
+Last updated: 2026-10-19 (analysis session) — A6 prep pack done: official run
+recipe drafted (`docs/run-recipe.md`; incl. the calibration-pinning leakage
+guard), calib checker (`analysis/calib_check.py`) and freeze-manifest tool
+(`analysis/freeze_manifest.py`) built + smoke-tested; D2 limitations
+inventory drafted (`docs/limitations-inventory.md`). Freeze-review checklist:
+4/6 settled (idle-benign scope; benign-only calibration §10 note; run recipe;
+hash set) — calibration-slice rule and the row 30/31 pacing decision remain
+for the A5 window (~Oct 25). B2 continues daily; B3 replacements were live
+during this check (analysis side untouched).

@@ -94,3 +94,19 @@
   healthy ~136 (missing audit cascade) — daily review now includes an
   expected-rate sanity check. Replacements for rows 8–10 planned for Oct 19
   (Windows diagnosis first), per E2 convention.
+
+- 2026-10-19T03:45Z — **follow-up triage of session #8 (win-low t1548_002):
+  root cause FOUND.** The VM performed a servicing restart cycle at
+  18:59–19:06Z Oct 18 (System 1074/6006/6005 ×2; ~15:00–15:06 EDT) and the
+  servicing **cleared the autologon configuration** (`AutoAdminLogon` 1→0,
+  `DefaultPassword` removed; `DefaultUserName`/`DefaultDomainName` retained).
+  With autologon dead, no interactive labadmin session existed at run time
+  (`query user` empty) — the play's medium-token desktop context never
+  materialized: telemetry shows only the `schtasks` create/delete wrappers
+  (no agent process, no proof file) → rc=1. The elevated QC reading
+  (2.13 eps) is consistent with servicing-aftermath churn. Repair plan
+  (Oct 19, before the 20:30 run — **rows 12–13 that night are Windows**, so
+  the fix must land): restore autologon (+password), freeze Windows Update,
+  reboot + full post-boot health check, mechanism repro
+  (`vms/win-fodhelper-repro.ps1`), live UAC play test, then the replacement
+  session; extend the pre-run guard to cover Windows session state.
