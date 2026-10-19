@@ -110,3 +110,18 @@
   reboot + full post-boot health check, mechanism repro
   (`vms/win-fodhelper-repro.ps1`), live UAC play test, then the replacement
   session; extend the pre-run guard to cover Windows session state.
+
+- 2026-10-19T04:25Z — **data export utility (user request):** added
+  `export-dataset.py` (repo root) — derived browsable CSVs under
+  `data/exports/`: `events-YYYY-MM-DD.csv` (one row per event; non-attack
+  logs truncated to 300 chars) and `attacks-YYYY-MM-DD.csv` (attack-evidenced
+  rows, full logs). Each row carries `attack` 0/1 plus an `evidence` column
+  with two signals: `marker:<m>` = direct attack-evidence marker (mirrors
+  `collection/verify-day.py` MARKERS, plus the `vsct_conf` t1068-chain key;
+  `vsct_exec` intentionally excluded — broad pilot-phase exec meter) and
+  `window:<t>` = event inside an rc=0 execution window (−10 s/+30 s
+  pre-registered verify padding). Raw archives untouched; exports are
+  derived, regenerable (`./export-dataset.py`), gitignored under `data/`.
+  First run over 2026-10-17..19: 486,760 events → 57,338 attack-evidenced
+  rows (997 marker rows, incl. the 8 `vsct-uac-agent` wrapper traces of the
+  failed #8 attempt; the rest window rows).
