@@ -368,7 +368,7 @@ track; the following thesis obligations still need a decision or delivery:
   Python microservice + API write-back with ATT&CK annotations). Not built
   (`pipeline/` empty; old PLAN W7). Supervisor decision: minimal write-back
   demo vs descope (offline reference implementation + integration guide).
-  *2026-10-20 12:45 EAT — **options memo drafted**
+  *2026-10-20 13:2x EAT — **the analysis session has pre-supplemented F1**: the §10 append of 2026-10-20 (entries 1–4, hash chain updated) already supplies the execution-level lens, execution-clustered CI, end-to-end/rule-stage FNR and alert-volume secondaries, the per-stratum-matched co-reported reading, and the feature-set change — i.e. the substance of the F1 draft. **Remaining for F1: the supervisor's sign-off of the §10 text** (the F1 plan's proposed row is superseded by those entries). F2 remains open. Previous note: **options memo drafted**
   (`docs/f2-options-memo.md`): A = descope to an offline reference
   implementation + integration guide (~1 day, floor, always done);
   **B = minimal live write-back demo, one technique path + one endpoint

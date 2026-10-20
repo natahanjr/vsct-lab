@@ -1,0 +1,4 @@
+[09:39:38Z] run starting: runs_done=5 next_index=14 total=45 n=2 dry=0
+[09:39:39Z] preflight: win-ep-1 (win1) reachable
+[09:39:40Z] preflight: attack runner reachable
+[09:39:41Z] preflight: win-ep-1 interactive session active

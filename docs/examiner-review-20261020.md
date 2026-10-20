@@ -226,3 +226,30 @@ deficiencies → theoretical lenses → gap → objectives → RQs/H → signifi
 expected outcome → delimitation) is correct, and the problem statement is
 specific, sourced and falsifiable. The single most valuable addition is (a),
 which closes the only genuine logical seam in the chapter.
+
+---
+
+## H. Closure status (updated 2026-10-20, after the parallel analysis session's
+## §10 append and the thesis-document revision)
+
+Three findings from this review were **closed the same day** by the analysis
+session, in code, in the hash-chained pre-registration, and in the thesis
+document itself. Recording them so the review is not read as an open list:
+
+| Finding | Closed by | Evidence |
+|---|---|---|
+| **X1 — unit-of-analysis contradiction** (thesis §3.8 vs pre-reg §8) | Pre-registration §10 entry (2026-10-20): the **event-level** exact McNemar remains the primary; the execution-level paired test and execution-clustered bootstrap CI are supplied as **pre-specified secondaries** — "this entry reconciles the two documents without changing the primary test". The thesis document was revised the same day to state the event-level primary with the *reason* (an execution's labeled footprint varies by two orders of magnitude, ~6–10 / ~30+ / ~300–400 events across techniques, so an execution-level primary would be dominated by the largest cell) and to report the two additional lenses on the same frozen stream. | pre-reg §10 (hash chain updated) · `analysis/evaluate.py` report keys `execution_level`, `cluster_robust_primary` · thesis §3.8 revised in the live document (245 paragraphs, 2026-10-20 13:10) |
+| **X3 — temporal model does not transfer across sessions** (train FNR 0.007 vs held-out 0.891) | Diagnosed as a **session-fingerprint feature**: the continuous hour-of-day encoding let the ensemble separate training sessions perfectly and transfer nothing (measured on the week-1 training/calibration corpus: static + hour-of-day → train 0.0000 / held-out 0.8836, gap +0.88; static only → +0.09; static + behavioural groups → 0.7460 / **0.8384**). Fixed by **step3-v1 → step3-v2** (coarse four-level day-part replaces continuous hour) plus a new **session-grouped feature-admission screen** (`analysis/feature_admission.py`) that rejects any group which lowers only training FNR and is an A6 freeze gate. | pre-reg §10 entries 2–4 · commits `2a40487` (step3-v2 + screen) and `57fd12a` (evaluate.py secondaries) · `docs/analysis-schema.md` §Step 3 · `docs/limitations-inventory.md` |
+| **X4 — budget matching granularity** (baseline at 49.9 % FP in the low stratum vs VSCT 4.9 %, both meeting the aggregate 5 %) | Pre-registration §10 entry 1: the **aggregate reading stays primary** (as the proposal §3.8 states) and a **per-stratum-matched reading is a mandatory co-reported secondary** (baseline re-derived at the global threshold honouring the per-stratum ceiling, computed from calibration-split benign events only — no test-stream tuning). The per-stratum allocation profile is promoted to a **first-class reported result**: the global baseline reaches the aggregate budget by placing ≈ 50 % of its error budget in the low-volume stratum (the alert-fatigue pattern the study targets), whereas the stratified method holds every stratum at the ceiling. | pre-reg §10 entry 1 · `analysis/evaluate.py --budget {aggregate, matched}` · deviation-table row 15 |
+| **X2 — Chapter 3 describes a system not built** | **Partly closed** in the live thesis document (2026-10-20): §3.5's static feature set now names the implemented rule identifiers/groups and the deliberate exclusion of time-of-day; §3.8 states the event-level primary with the two additional lenses; §3.4.1 states the test-week execution minimum and the power handling ("any shortfall against the planned power is reported as a limitation"). **Still open:** the Caldera/ART vs custom-playbook wording (§3.3), the Sysmon wording (§1.6, §3.2), the labeling method (§3.3, §3.9's "10 % manual verification"), the live microservice (§3.7 — pending the F2 decision), and the MAPIE/crepes library statement (§3.8). | thesis document (live) vs deviation-table rows 5–7 |
+| **X5 — calibration sufficiency** | **Open, and now more precisely framed**: the rehearsal's finding stands (the `last-per-cell` rule skips singleton cells, so the high stratum receives no calibration point until rows 24–26 land). The A5 gate must therefore verify per-stratum calibration **quality**, not only the ≥ 40 count, and record the per-cell census. | `docs/a5-rehearsal-20261020.md` §3 · `docs/a5-a6-runsheet.md` §2.1 |
+
+**Chapter One:** the seven recommended edits (a)–(g) have been applied to the
+live thesis document (2026-10-20), together with the user's own additional
+revisions; the paste-ready reference is `docs/ch1-paste-ready-edits.md`. The
+reference list was verified against the primary sources and three corrections
+were made (Delvin & Rojali pages 542–563 → **243–258**; DOIs added for both
+Chamkar entries and Delvin; Bai et al. now cites the peer-reviewed IEEE ISI
+version alongside the arXiv preprint). The document is now consistent with the
+pre-registration on the unit of analysis, and the *pending* items are F2
+(integration scope) and the residual Chapter 3 wording.
