@@ -1,4 +1,5 @@
 {
+  "ubuntu-ep-1|t1078|high": 10,
   "ubuntu-ep-1|t1078|low": 5,
   "ubuntu-ep-1|t1078|medium": 5,
   "ubuntu-ep-2|t1068|high": 10,
@@ -7,5 +8,6 @@
   "ubuntu-ep-2|t1548_003|high": 10,
   "ubuntu-ep-2|t1548_003|low": 5,
   "ubuntu-ep-2|t1548_003|medium": 5,
-  "win-ep-1|t1548_002|low": 4
+  "win-ep-1|t1548_002|low": 6,
+  "win-ep-1|t1548_002|medium": 5
 }

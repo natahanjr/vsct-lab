@@ -1,0 +1,122 @@
+[00:30:02Z] run starting: runs_done=4 next_index=11 total=45 n=3 dry=0
+[00:30:02Z] session #11 W1: ubuntu-ep-1 high t1078 K=5 -> start
+session lock acquired (labels/.session.lock)
+WARN: loadgen spawn failed: ssh: connect to host 192.168.122.11 port 22: No route to host
+[00:39:11Z] session #11 rc=143
+[00:39:41Z] session #12 W1: win-ep-1 low t1548_002 K=1 -> start
+session lock acquired (labels/.session.lock)
+loadgen started on win-ep-1 (0.5 eps)
+session 20261020T003941-low-win1-t1548_002: window 2026-10-20T00:39:41Z .. +900s, 1 x t1548_002 at offsets [347]
+  [1/1] +347s rep=5 20261020T004530-t1548002-win1-r5 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 3.26 eps  (target stratum [0.0, 2.0)) OUT OF STRATUM
+session 20261020T003941-low-win1-t1548_002 done: 1/1 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[00:56:56Z] session #12 rc=0
+[00:57:26Z] session #13 W1: win-ep-1 medium t1548_002 K=5 -> start
+session lock acquired (labels/.session.lock)
+loadgen started on win-ep-1 (8.0 eps)
+session 20261020T005726-medium-win1-t1548_002: window 2026-10-20T00:57:26Z .. +900s, 5 x t1548_002 at offsets [116, 223, 336, 576, 807]
+  [1/5] +116s rep=1 20261020T005923-t1548002-win1-r1 rc=0 ok
+  [2/5] +223s rep=2 20261020T010110-t1548002-win1-r2 rc=0 ok
+  [3/5] +336s rep=3 20261020T010303-t1548002-win1-r3 rc=0 ok
+  [4/5] +576s rep=4 20261020T010703-t1548002-win1-r4 rc=0 ok
+  [5/5] +807s rep=5 20261020T011054-t1548002-win1-r5 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 16.77 eps  (target stratum [2.0, 50.0)) OK
+session 20261020T005726-medium-win1-t1548_002 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[01:14:51Z] session #13 rc=0
+[01:15:21Z] pulling raw archives (yesterday catch-up + today) ...
+wazuh-archives-4.x-2026.10.19: 406002 docs -> /home/haaraphel/vsct-lab/data/raw/2026-10-19/archives.ndjson.gz
+  … 5000/406002
+  … 10000/406002
+  … 15000/406002
+  … 20000/406002
+  … 25000/406002
+  … 30000/406002
+  … 35000/406002
+  … 40000/406002
+  … 45000/406002
+  … 50000/406002
+  … 55000/406002
+  … 60000/406002
+  … 65000/406002
+  … 70000/406002
+  … 75000/406002
+  … 80000/406002
+  … 85000/406002
+  … 90000/406002
+  … 95000/406002
+  … 100000/406002
+  … 105000/406002
+  … 110000/406002
+  … 115000/406002
+  … 120000/406002
+  … 125000/406002
+  … 130000/406002
+  … 135000/406002
+  … 140000/406002
+  … 145000/406002
+  … 150000/406002
+  … 155000/406002
+  … 160000/406002
+  … 165000/406002
+  … 170000/406002
+  … 175000/406002
+  … 180000/406002
+  … 185000/406002
+  … 190000/406002
+  … 195000/406002
+  … 200000/406002
+  … 205000/406002
+  … 210000/406002
+  … 215000/406002
+  … 220000/406002
+  … 225000/406002
+  … 230000/406002
+  … 235000/406002
+  … 240000/406002
+  … 245000/406002
+  … 250000/406002
+  … 255000/406002
+  … 260000/406002
+  … 265000/406002
+  … 270000/406002
+  … 275000/406002
+  … 280000/406002
+  … 285000/406002
+  … 290000/406002
+  … 295000/406002
+  … 300000/406002
+  … 305000/406002
+  … 310000/406002
+  … 315000/406002
+  … 320000/406002
+  … 325000/406002
+  … 330000/406002
+  … 335000/406002
+  … 340000/406002
+  … 345000/406002
+  … 350000/406002
+  … 355000/406002
+  … 360000/406002
+  … 365000/406002
+  … 370000/406002
+  … 375000/406002
+  … 380000/406002
+  … 385000/406002
+  … 390000/406002
+  … 395000/406002
+  … 400000/406002
+  … 405000/406002
+  … 406002/406002
+  … 406002/406002
+done: 406002 docs, 15868820 bytes, sha256 7e13288417c74bb5…
+wazuh-archives-4.x-2026.10.20: 21777 docs -> /home/haaraphel/vsct-lab/data/raw/2026-10-20/archives.ndjson.gz
+  … 5000/21777
+  … 10000/21777
+  … 15000/21777
+  … 20000/21777
+  … 21777/21777
+  … 21777/21777
+done: 21777 docs, 4336240 bytes, sha256 15507b30f92298f8…
+[01:16:03Z] run complete: runs_done=5 next_index=14 fail=1

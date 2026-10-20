@@ -39,6 +39,48 @@ N=$(( (REMAIN + LEFT - 1) / LEFT )); [ "$N" -lt 1 ] && N=1
 log() { echo "[$(date -u +%H:%M:%SZ)] $*" | tee -a "$LOG"; }
 
 log "run starting: runs_done=$RUNS next_index=$NEXT total=$TOTAL n=$N dry=$DRY"
+
+# Preflight (real runs only): every endpoint this batch needs must be reachable,
+# and win-ep-1 must have an active desktop session (win loadgen needs it).
+# Abort the whole batch instead of burning sessions on dead VMs.
+# (2026-10-20: host rebooted with VMs off; #11 launched against nothing.)
+if [ "$DRY" = 0 ]; then
+  NEEDED=$(awk -F'\t' -v a="$NEXT" -v b=$((NEXT + N - 1)) \
+    'NR>1 && $1>=a && $1<=b {print $3}' "$PLAN" | sort -u)
+  PF=0
+  for ep in $NEEDED; do
+    # win1's ssh lands in cmd.exe, where `true` does not exist -> use echo.
+    case "$ep" in
+      ubuntu-ep-1) h=lab1; probe=true ;;
+      ubuntu-ep-2) h=lab2; probe=true ;;
+      win-ep-1)    h=win1; probe='echo ok' ;;
+      *)           log "PREFLIGHT: unknown endpoint $ep"; PF=1; continue ;;
+    esac
+    if timeout 8 ssh -o ConnectTimeout=5 -o BatchMode=yes "$h" "$probe" 2>/dev/null; then
+      log "preflight: $ep ($h) reachable"
+    else
+      log "PREFLIGHT: $ep ($h) unreachable"; PF=1
+    fi
+  done
+  if timeout 8 ssh -o ConnectTimeout=5 -o BatchMode=yes attack true 2>/dev/null; then
+    log "preflight: attack runner reachable"
+  else
+    log "PREFLIGHT: attack runner unreachable"; PF=1
+  fi
+  case " $NEEDED " in
+    *" win-ep-1 "*)
+      if timeout 8 ssh -o ConnectTimeout=5 -o BatchMode=yes win1 'query user' 2>/dev/null | grep -q Active; then
+        log "preflight: win-ep-1 interactive session active"
+      else
+        log "PREFLIGHT: win-ep-1 has no active interactive session"; PF=1
+      fi ;;
+  esac
+  if [ "$PF" -ne 0 ]; then
+    log "PREFLIGHT FAILED - aborting batch (no sessions attempted, state untouched)"
+    exit 4
+  fi
+fi
+
 FAIL=0
 for i in $(seq "$NEXT" $((NEXT + N - 1))); do
   row=$(awk -F'\t' -v idx="$i" 'NR>1 && $1==idx {print; exit}' "$PLAN")

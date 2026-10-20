@@ -165,3 +165,29 @@
   status=0`), cron 20:15 wired; `vms/win-freeze-wu.ps1` + runbook
   committed with this close-out. Remaining from B3: #9/#10
   machine-visible hook (analysis side).
+
+- 2026-10-20T03:30Z — rows 11–13 night: host-reboot outage and full recovery.
+  The host rebooted 2026-10-19T23:18Z (= 19:18 EAT) and the lab VMs did not
+  come back (no autostart flags; libvirt socket-inactive), so the 20:15 EDT
+  guard exited `status=1` and batch session #11 (t1078 high, ubuntu-ep-1)
+  launched against dead endpoints: loadgen spawn failed, attacks unreachable;
+  killed manually at +549 s (rc=143; no session record; stray unverified reps
+  r1–r3 remain `capture_verified=false`). VMs revived manually (4/4 running;
+  win1 autologon intact), guard re-run green (`repaired=wu-refrozen`).
+  #12 (win low r5) executed cleanly (1/1 rc=0, markers 8/1/3) but QC
+  **3.26 eps out-of-stratum** — win1 had only ~4 min of post-boot settle, the
+  known SCA-churn trap. #13 (win medium, first ever) passed: 5/5 rc=0,
+  **QC 16.77 eps OK**. Replacements collected the same night: win low **r6**
+  (QC 1.61 OK, 1/1, markers 8/1/3) and t1078 high reps **r6–r10**
+  (QC 134.16 OK, 5/5). All 11 executions evidence-verified; `mark-verified`
+  11/11 → sync → ledger **99 exec records / 65 capture-verified**.
+  **Rows 11–13 covered.** Hardening so this cannot recur:
+  (i) win1's unattend CD moved from /tmp to the persistent vsct pool
+  (`/var/lib/libvirt/images/vsct/vsct-unattend.iso` — /tmp had wiped it and
+  win1 refused to start); (ii) `virsh autostart` enabled on all 4 VMs;
+  (iii) `collection/vm-autostart.sh` + user-crontab `@reboot` insurance
+  (touches libvirt, starts any down VM; tested); (iv) `run-day.sh` preflight:
+  batch aborts (exit 4, state untouched) unless every endpoint needed by the
+  batch + the runner are reachable and win1 has an active interactive
+  session — simulated green (`PF=0`). Exclusions + plan mirror updated
+  (rows #11/#12).

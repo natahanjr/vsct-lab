@@ -1,0 +1,2 @@
+loadgen: requesting 8 eps for 900s (proc-rate=7.90/s x2 ps-rate=0.10/s) -> C:/Users/labadmin/loadgen-20261020T005726-medium-win1-t1548_002.csv
+loadgen done: emitted 7205 (proc=7114 ps=91 fail=0)

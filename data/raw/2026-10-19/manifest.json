@@ -1,11 +1,11 @@
 {
   "date": "2026-10-19",
   "index": "wazuh-archives-4.x-2026.10.19",
-  "docs": 132290,
-  "total_in_index": 132290,
+  "docs": 406002,
+  "total_in_index": 406002,
   "file": "archives.ndjson.gz",
-  "bytes": 4046743,
-  "sha256": "87ed4f60e853fdb0f0b75c5dd89dfee1ee6f34ac5cedc2481bf5231d373cc4e5",
-  "pulled_at": "2026-10-19T01:23:44.011974+00:00",
+  "bytes": 15868820,
+  "sha256": "7e13288417c74bb5e78cba7790b758469ffb308073b512413a1435217f0a85f7",
+  "pulled_at": "2026-10-20T01:15:56.304127+00:00",
   "limit_applied": null
 }

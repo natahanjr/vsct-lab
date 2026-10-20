@@ -102,3 +102,5 @@ Known exclusions (human-audit list: `labels/exclusions.jsonl`):
 | 20261019T004756-high-ep2-t1548_003 | confirmatory | zero archive evidence (kernel auditing cleared by auto-upgrade); QC 67.32 half-rate — replacement verified 134.08 eps (5/5 execs) |
 | 20261019T010539-high-ep2-t1068 | confirmatory | zero archive evidence (same audit outage); QC 67.47 — replacement verified 134.04 eps (5/5 execs) |
 | 20261019T044126-low-win1-t1548_002 | confirmatory | attack execution rc=0 (chain fired) but QC 3.89 out-of-stratum (post-reboot churn) — repeat 2 `20261019T050441` passed (QC 1.56, evidence verified) |
+| 20261020T003941-low-win1-t1548_002 | confirmatory | QC 3.26 out-of-stratum (post-reboot SCA churn; win1 only ~4 min past boot after the host-reboot rescue) — replacement `20261020T024758` verified (QC 1.61; 1/1 execs, markers 8/1/3) |
+| 20261020T003002-high-ep1-t1078 | confirmatory | aborted at launch — VMs offline after host reboot (no autostart); killed rc=143, no record; stray reps r1–r3 unverified — replacement `20261020T030524` verified (QC 134.16; 5/5 execs, r6–r10) |

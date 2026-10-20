@@ -1,0 +1,18 @@
+session lock acquired (labels/.session.lock)
+loadgen started on win-ep-1 (0.5 eps)
+session 20261020T024758-low-win1-t1548_002: window 2026-10-20T02:47:58Z .. +900s, 1 x t1548_002 at offsets [437]
+  [1/1] +437s rep=6 20261020T025516-t1548002-win1-r6 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 1.61 eps  (target stratum [0.0, 2.0)) OK
+session 20261020T024758-low-win1-t1548_002 done: 1/1 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+session lock acquired (labels/.session.lock)
+loadgen started on ubuntu-ep-1 (60.0 eps, sudo-share 0.1)
+session 20261020T030524-high-ep1-t1078: window 2026-10-20T03:05:24Z .. +900s, 5 x t1078 at offsets [118, 269, 431, 685, 783]
+  [1/5] +118s rep=6 20261020T030723-t1078-ep1-r6 rc=0 ok
+  [2/5] +269s rep=7 20261020T030954-t1078-ep1-r7 rc=0 ok
+  [3/5] +431s rep=8 20261020T031236-t1078-ep1-r8 rc=0 ok
+  [4/5] +685s rep=9 20261020T031650-t1078-ep1-r9 rc=0 ok
+  [5/5] +783s rep=10 20261020T031828-t1078-ep1-r10 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 134.16 eps  (target stratum [50.0, 1000000000.0)) OK
+session 20261020T030524-high-ep1-t1078 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
