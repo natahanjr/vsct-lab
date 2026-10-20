@@ -285,6 +285,18 @@ track; the following thesis obligations still need a decision or delivery:
   Python microservice + API write-back with ATT&CK annotations). Not built
   (`pipeline/` empty; old PLAN W7). Supervisor decision: minimal write-back
   demo vs descope (offline reference implementation + integration guide).
+  *2026-10-20 12:45 EAT — **options memo drafted**
+  (`docs/f2-options-memo.md`): A = descope to an offline reference
+  implementation + integration guide (~1 day, floor, always done);
+  **B = minimal live write-back demo, one technique path + one endpoint
+  (~2–3 days, recommended)**; C = full pipeline + sustained-rate benchmark
+  (~1–2 weeks, not recommended — timeline risk). Decision needed by
+  **2026-10-28 12:00 EAT** so anything to be frozen is in scope; hard
+  fallback trigger: demo not running by that date → revert to A. Option A
+  is the floor either way and the fallback defense position is a *scope*
+  deviation (deviation-table row 3), not a failed claim. Nothing in the
+  demo touches the frozen artifacts (hash check per scoring call) or the
+  collection path (additive only).*
 - [ ] **F3 — Operational feasibility + deployment guide (SO4)**: end-to-end
   latency p95 < 100 ms, sustained ≥ 500 eps, CPU/memory overhead on the
   reference machine (pre-reg §8 acceptance; detection and write-back paths

@@ -7,7 +7,17 @@ A5/A6 chain *before* the 23-hour window on 28 Oct, and re-verify the gates.
 **Run:** `analysis/parser.py` → `dataset.py` → `features.py --build-vocab` →
 `calib_check.py --calib-rule last-per-cell` (recipe §1a–§1c), venv
 `~/.venvs/vsct-analysis`. Artifacts: `analysis/out/` (gitignored, local).
-Backup of the pre-rehearsal `out/`: `analysis/out.bak-20261020T1210` (71 MB).
+
+> **Artifact location (final):** the rehearsal artifacts were parked **out of**
+> `analysis/out/` afterwards to leave the shared analysis workspace exactly as
+> the parallel analysis session left it (its dev reports are built against the
+> Oct-18 vocabulary; the rehearsal rebuilt the vocabulary over 4 days, so mixing
+> the two in one directory would have been inconsistent). Parked copies:
+> `/tmp/opencode/vsct-rehearsal-out/` (Oct 19/20 event + dataset + feature
+> outputs) and `/tmp/opencode/vsct-out-bak-20261020/` (pre-rehearsal `out/`
+> snapshot). Both are **outside the repo and regenerable** — the authoritative
+> record of this rehearsal is this document, and the A5 build on 28 Oct
+> reproduces everything from the immutable raw pulls.
 
 **Corpus:** 4 raw days (17–20 Oct), 915,003 events → 503,482 kept,
 13 included sessions, 53 included execs.
