@@ -39,6 +39,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import math
 import os
 import re
 import sys
@@ -82,16 +83,22 @@ def load_scores(path: str) -> dict:
     """-> {split: {doc_id, y, stratum, tech, score, alert}} arrays."""
     days = ("train", "calib", "test")
     parts = {s: {k: [] for k in
-                 ("doc_id", "y", "stratum", "tech", "score", "alert")}
+                 ("doc_id", "y", "stratum", "tech", "score", "alert",
+                  "exec_id", "rule_level")}
              for s in days}
     with gzip.open(path, "rt") as f:
         for line in f:
             r = json.loads(line)
             p = parts[r["split"]]
             for k in p:
-                p[k].append(r[k])
+                p[k].append(r.get(k))
     out = {}
     for s, p in parts.items():
+        rl = p["rule_level"]
+        # -1 marks "field absent" (score exports built before the 2026-10-20
+        # change); it is never counted as a rule-stage miss.
+        rl = np.asarray([(-1 if v is None else int(v)) for v in rl],
+                        dtype=np.int64)
         out[s] = {
             "doc_id": np.asarray(p["doc_id"], dtype=object),
             "y": np.asarray(p["y"], dtype=np.int8),
@@ -99,6 +106,8 @@ def load_scores(path: str) -> dict:
             "tech": np.asarray(p["tech"], dtype=object),
             "score": np.asarray(p["score"], dtype=np.float64),
             "alert": np.asarray(p["alert"], dtype=bool),
+            "exec_id": np.asarray(p["exec_id"], dtype=object),
+            "rule_level": rl,
         }
     return out
 
@@ -140,6 +149,7 @@ def pair_split(base: dict, treat: dict, split: str) -> tuple[dict, dict]:
         "y": b["y"], "stratum": b["stratum"], "tech": b["tech"],
         "score_base": b["score"], "score_treat": t["score"],
         "alert_base": b["alert"], "alert_treat": t["alert"],
+        "exec_id": b["exec_id"], "rule_level": b["rule_level"],
     }
     return out, note
 
@@ -238,6 +248,170 @@ def verdict(delta, p) -> str:
     return "not_achieved"
 
 
+# ------------------------------------------- budget-matched operating points
+
+def conformal_threshold(scores: np.ndarray, tau: float = TAU_FP):
+    """Finite-sample split-conformal threshold (pre-registration §6 step 3)."""
+    n = len(scores)
+    if n == 0:
+        return None, 0
+    k = math.ceil((n + 1) * (1 - tau))
+    if k > n:
+        return float("inf"), k
+    return float(np.sort(scores)[k - 1]), k
+
+
+def per_stratum_compliant_threshold(base: dict, tau: float = TAU_FP):
+    """The single global threshold that honours the per-stratum FP ceiling.
+
+    Pre-registration §6 gives the *stratified* (Mondrian) conformal
+    thresholds t_s. A single global threshold that satisfies the same
+    per-stratum ceiling in **every** stratum is max_s(t_s) — the most
+    conservative of them.
+
+    This is the like-for-like counterpart to VSCT: the global-threshold
+    baseline is re-derived at an operating point where it carries exactly the
+    same per-stratum false-positive guarantee as the treatment, so that the
+    comparison in the primary stratum measures *detection* rather than *how
+    each method spent a shared aggregate error budget*.
+
+    Derived from the **calibration split's benign events only** (pre-reg §7:
+    "threshold selection for every condition ... is performed exclusively on
+    the calibration split"), so it introduces no test-stream tuning.
+
+    Returns (threshold, per_stratum_thresholds, coverage).
+    """
+    cal = base["calib"]
+    ben = cal["y"] == 0
+    t_s, k_s = {}, {}
+    for s in STRATA:
+        m = ben & (cal["stratum"] == s)
+        if not m.any():
+            continue
+        t, k = conformal_threshold(cal["score"][m], tau)
+        t_s[s] = t
+        k_s[s] = k
+    if not t_s:
+        return None, {}, {}
+    t_global = max(t_s.values())
+    coverage = {}
+    for s, t in t_s.items():
+        m = ben & (cal["stratum"] == s)
+        coverage[s] = {"n_benign": int(m.sum()),
+                        "fp_rate": float((cal["score"][m] > t_global).mean()),
+                        "per_stratum_threshold": t}
+    return t_global, t_s, {"thresholds": coverage, "n_min": None}
+
+
+def cluster_bootstrap_delta(fn_base: np.ndarray, fn_treat: np.ndarray,
+                             clusters: np.ndarray, rng, b_iter: int,
+                             chunk: int = 5_000_000):
+    """95 % CI for Δ with a **cluster (execution) bootstrap**.
+
+    Events inside one execution are not independent (thesis §3.8), so the
+    event-level bootstrap understates the uncertainty. This resamples whole
+    executions with replacement and recomputes Δ on each resample.
+    """
+    n = len(fn_base)
+    if n == 0:
+        return None, None
+    uniq = np.unique(clusters)
+    if len(uniq) < 2:
+        return None, None
+    idx_by_cluster = [np.flatnonzero(clusters == c) for c in uniq]
+    f1 = fn_base.astype(np.float64)
+    f4 = fn_treat.astype(np.float64)
+    out = np.empty(b_iter)
+    i = 0
+    while i < b_iter:
+        c = min(len(uniq), max(1, int(chunk // max(n, 1))))
+        pick = rng.integers(0, len(uniq), size=c)
+        rows = np.concatenate([idx_by_cluster[p] for p in pick])
+        m1 = f1[rows].mean()
+        m4 = f4[rows].mean()
+        out[i] = (1.0 - m4 / m1) if m1 > 0 else np.nan
+        i += 1
+    out = out[~np.isnan(out)]
+    if len(out) == 0:
+        return None, None
+    lo, hi = np.percentile(out, [2.5, 97.5])
+    return float(lo), float(hi)
+
+
+def execution_level(fn_base: np.ndarray, fn_treat: np.ndarray,
+                    exec_ids: np.ndarray, rng, b_iter: int) -> dict:
+    """Execution-level secondary: an execution counts as detected when at
+    least one of its malicious events is alerted (thesis §3.8)."""
+    uniq = np.unique(exec_ids)
+    det_base, det_treat, sizes = [], [], []
+    for e in uniq:
+        m = exec_ids == e
+        if not m.any():
+            continue
+        det_base.append(bool(fn_base[m].any()))
+        det_treat.append(bool(fn_treat[m].any()))
+        sizes.append(int(m.sum()))
+    if not det_base:
+        return {"n_executions": 0}
+    db = np.asarray(det_base)
+    dt = np.asarray(det_treat)
+    miss_b = ~db
+    miss_t = ~dt
+    b = int((miss_b & ~miss_t).sum())
+    c = int((~miss_b & miss_t).sum())
+    p = float(binomtest(b, b + c, 0.5, alternative="greater").pvalue) \
+        if (b + c) else 1.0
+    fnr_b = float(miss_b.mean())
+    fnr_t = float(miss_t.mean())
+    delta = (1.0 - fnr_t / fnr_b) if fnr_b > 0 else (
+        0.0 if fnr_t == 0 else None)
+    return {"n_executions": len(db),
+            "exec_fnr_base": fnr_b, "exec_fnr_treat": fnr_t,
+            "exec_delta": delta,
+            "exec_delta_ci95": boot_delta_ci(miss_b, miss_t, rng, b_iter),
+            "mcnemar_b": b, "mcnemar_c": c, "p_one_sided": p,
+            "both_miss": int((miss_b & miss_t).sum()),
+            "both_detect": int((~miss_b & ~miss_t).sum()),
+            "note": "execution-level secondary (thesis §3.8): an execution "
+                    "counts as detected if >=1 of its malicious events is "
+                    "alerted"}
+
+
+def end_to_end_view(fn_base: np.ndarray, fn_treat: np.ndarray,
+                    rule_level: np.ndarray, y: np.ndarray) -> dict:
+    """End-to-end vs ML-layer view of the false negatives (thesis §3.8).
+
+    * **rule-stage misses** — malicious events on which Wazuh's own rules
+      never fired (rule_level == 0). No ML layer can recover these; they
+      bound the end-to-end false-negative rate from below.
+    * **ML-layer false negatives** — malicious events the rules *did* surface
+      but the ML scoring layer suppressed. This is the quantity the framework
+      can change relative to the baseline.
+    """
+    mal = y == 1
+    known = rule_level >= 0
+    rule_miss = mal & known & (rule_level <= 0)
+    ml_layer = mal & known & (rule_level > 0)
+    unknown = int((mal & ~known).sum())
+    out = {
+        "n_malicious": int(mal.sum()),
+        "n_rule_level_unknown": unknown,
+        "n_rule_stage_misses": int(rule_miss.sum()),
+        "rule_stage_miss_rate": (float(rule_miss.sum()) / int(mal.sum())
+                                 if mal.sum() else None),
+        "n_ml_layer": int(ml_layer.sum()),
+        "ml_layer_fnr_base": (float(fn_base[ml_layer].mean())
+                              if ml_layer.sum() else None),
+        "ml_layer_fnr_treat": (float(fn_treat[ml_layer].mean())
+                               if ml_layer.sum() else None),
+    }
+    out["end_to_end_fnr_base"] = (
+        float((fn_base[mal].sum()) / int(mal.sum())) if mal.sum() else None)
+    out["end_to_end_fnr_treat"] = (
+        float((fn_treat[mal].sum()) / int(mal.sum())) if mal.sum() else None)
+    return out
+
+
 # -------------------------------------------------------------------- main
 
 def main() -> int:
@@ -254,6 +428,16 @@ def main() -> int:
                     default="test")
     ap.add_argument("--primary-stratum", default="low",
                     choices=list(STRATA))
+    ap.add_argument("--budget", choices=["matched", "aggregate"],
+                    default="matched",
+                    help="which false-positive budget the PRIMARY endpoint is "
+                         "read under. 'matched' (default): the global-threshold "
+                         "baseline is re-derived at the per-stratum-compliant "
+                         "threshold, so both arms carry the same per-stratum "
+                         "FP guarantee and the comparison isolates detection. "
+                         "'aggregate': each arm is used at the operating point "
+                         "it was calibrated to (v1.0 reading). Both are always "
+                         "computed and reported.")
     ap.add_argument("--bootstrap", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--name", help="report name (default <treat>-vs-<base>-"
@@ -290,14 +474,32 @@ def main() -> int:
         print(f"  warning: {note['unmatched']} treat-only / "
               f"{note['base_only']} base-only events", file=sys.stderr)
 
+    # ---- budget-matched operating point for the baseline arm -------------
+    # The global-threshold baseline, re-derived at the single threshold that
+    # honours the per-stratum FP ceiling in every stratum (max_s t_s). The
+    # treatment arm already carries that guarantee by construction.
+    t_compliant, t_strata, coverage = per_stratum_compliant_threshold(base)
+    if t_compliant is None:
+        sys.exit("no calibration-split benign events — cannot derive a "
+                 "budget-matched operating point")
+    alert_base_matched = paired["score_base"] > t_compliant
+    fn_base_matched = mal & ~alert_base_matched
+
     # per-stratum (primary = the pre-registered primary stratum) + technique
     by_stratum = {}
     for s in STRATA:
         m = mal & (stratum == s)
         by_stratum[s] = compare_subset(fn_base[m], fn_treat[m], rng,
                                        args.bootstrap)
-    primary = dict(by_stratum[args.primary_stratum])
+    by_stratum_matched = {}
+    for s in STRATA:
+        m = mal & (stratum == s)
+        by_stratum_matched[s] = compare_subset(fn_base_matched[m],
+                                                fn_treat[m], rng, args.bootstrap)
+    primary_pool = by_stratum_matched if args.budget == "matched" else by_stratum
+    primary = dict(primary_pool[args.primary_stratum])
     primary["stratum"] = args.primary_stratum
+    primary["budget"] = args.budget
     primary["verdict"] = verdict(primary["delta"], primary["p_one_sided"])
     by_technique = {}
     for t in sorted({t for t in tech[mal] if t}):
@@ -307,7 +509,8 @@ def main() -> int:
 
     # achieved false-positive rates vs the ceiling (coverage)
     fp = {}
-    for cond, al in ((base_name, alert_base), (treat_name, alert_treat)):
+    for cond, al in ((base_name, alert_base), (treat_name, alert_treat),
+                     (base_name + "@matched-budget", alert_base_matched)):
         entry = {"overall": None, "by_stratum": {}, "tau": TAU_FP}
         n_o = int(ben.sum())
         if n_o:
@@ -346,22 +549,87 @@ def main() -> int:
         prauc[cond] = (float(average_precision_score(y, sc))
                        if len(np.unique(y)) > 1 else None)
 
+    # ---- cluster-robust (execution-level) uncertainty on the primary -----
+    prim_mask = mal & (stratum == args.primary_stratum)
+    base_for_primary = (fn_base_matched if args.budget == "matched" else fn_base)
+    has_exec = np.array([e is not None for e in paired["exec_id"][prim_mask]],
+                         dtype=bool)
+    if has_exec.all():
+        cr_lo, cr_hi = cluster_bootstrap_delta(
+            base_for_primary[prim_mask], fn_treat[prim_mask],
+            paired["exec_id"][prim_mask], rng, args.bootstrap)
+    else:
+        cr_lo, cr_hi = None, None
+
+    # ---- execution-level secondary (thesis §3.8) --------------------------
+    valid_exec = paired["exec_id"][prim_mask]
+    ok = np.array([e is not None for e in valid_exec], dtype=bool)
+    if ok.any():
+        exec_stats = execution_level(
+            base_for_primary[prim_mask][ok], fn_treat[prim_mask][ok],
+            valid_exec[ok], rng, args.bootstrap)
+    else:
+        exec_stats = {"n_executions": 0,
+                      "note": "no execution ids on the exported stream — "
+                              "re-run baseline.py with --save-scores on a "
+                              "build that carries exec_id"}
+
+    # ---- end-to-end vs ML-layer false negatives ---------------------------
+    e2e = end_to_end_view(base_for_primary, fn_treat, paired["rule_level"], y)
+
+    # ---- alert volume vs rule-based Wazuh ---------------------------------
+    # rule-based Wazuh alerts on every event that carries a rule; the ML
+    # layer alerts on the events it surfaces. Volume reduction is the
+    # analyst-burden proxy.
+    rule_alert = paired["rule_level"] > 0
+    n_rule_known = int((paired["rule_level"] >= 0).sum())
+    n_events = int(len(y))
+    alert_volume = {
+        "rule_based_alerts": int(rule_alert.sum()),
+        "rule_based_alert_rate": (float(rule_alert.mean()) if n_events else None),
+        "n_events_with_rule_level": n_rule_known,
+        "ml_layer_alerts_base": int(alert_base.sum()),
+        "ml_layer_alerts_treat": int(alert_treat.sum()),
+        "alert_reduction_base": (float(1.0 - alert_base.sum() / max(rule_alert.sum(), 1))),
+        "alert_reduction_treat": (float(1.0 - alert_treat.sum() / max(rule_alert.sum(), 1))),
+        "note": "rule-based Wazuh = every event carrying a Wazuh rule "
+                "(rule_level > 0); analyst-burden proxy, §8 secondary",
+    }
+
     ps = primary
-    print(f"primary ({ps['stratum']}): FNR base={ps['fnr_base']:.3f} "
-          f"treat={ps['fnr_treat']:.3f} | Δ={ps['delta']:.3f} "
+    print(f"primary ({ps['stratum']}, budget={ps['budget']}): "
+          f"FNR base={ps['fnr_base']:.3f} treat={ps['fnr_treat']:.3f} | "
+          f"Δ={ps['delta']:.3f} "
           f"[{ps['delta_ci95'][0]:.3f}, {ps['delta_ci95'][1]:.3f}] | "
           f"McNemar b={ps['mcnemar_b']} c={ps['mcnemar_c']} "
           f"p={ps['p_one_sided']:.4f} | verdict "
           f"{'(dev) ' if dev else ''}{ps['verdict']}"
           if ps["delta"] is not None else "primary: insufficient data")
+    if cr_lo is not None:
+        print(f"  cluster-robust (execution) CI for Δ: "
+              f"[{cr_lo:.3f}, {cr_hi:.3f}]")
+    other = "aggregate" if args.budget == "matched" else "matched"
+    op = by_stratum if other == "aggregate" else by_stratum_matched
+    o = op[args.primary_stratum]
+    if o["delta"] is not None:
+        print(f"  secondary ({other}-budget reading): FNR base={o['fnr_base']:.3f} "
+              f"treat={o['fnr_treat']:.3f} | Δ={o['delta']:.3f} "
+              f"[{o['delta_ci95'][0]:.3f}, {o['delta_ci95'][1]:.3f}] "
+              f"p={o['p_one_sided']:.4f}")
     for s in STRATA:
-        bs = by_stratum[s]
+        bs = by_stratum_matched[s]
         if bs["n"]:
-            print(f"  stratum {s:9s}: n={bs['n']} Δ="
+            print(f"  stratum {s:9s} (matched): n={bs['n']} Δ="
                   f"{bs['delta']:.3f} p={bs['p_one_sided']:.4f} "
                   f"(FNR {bs['fnr_base']:.3f} -> {bs['fnr_treat']:.3f})"
                   if bs["delta"] is not None else
-                  f"  stratum {s:9s}: n={bs['n']} (Δ n/a)")
+                  f"  stratum {s:9s} (matched): n={bs['n']} (Δ n/a)")
+    if exec_stats.get("n_executions"):
+        print(f"  execution-level: n={exec_stats['n_executions']} "
+              f"exec-FNR {exec_stats['exec_fnr_base']:.3f} -> "
+              f"{exec_stats['exec_fnr_treat']:.3f} "
+              f"Δ={exec_stats['exec_delta']:.3f} "
+              f"p={exec_stats['p_one_sided']:.4f}")
     print(f"achieved FP (τ={TAU_FP:.2f}): {base_name}="
           f"{fp[base_name]['overall']['rate']:.3f} "
           f"{treat_name}={fp[treat_name]['overall']['rate']:.3f}")
@@ -377,15 +645,31 @@ def main() -> int:
                   "sha256": sha256_file(args.treat)},
         "pairing": note,
         "config": {"primary_stratum": args.primary_stratum,
+                   "budget": args.budget,
                    "bootstrap": args.bootstrap, "seed": args.seed,
                    "success_delta": SUCCESS_DELTA,
                    "partial_delta": PARTIAL_DELTA, "alpha": ALPHA,
                    "tau_fp": TAU_FP},
+        "budget_matched_operating_point": {
+            "base_global_threshold_compliant": t_compliant,
+            "per_stratum_thresholds": t_strata,
+            "calib_coverage": coverage,
+            "note": "baseline re-derived at the single global threshold that "
+                    "honours the per-stratum FP ceiling in every stratum "
+                    "(max_s t_s), from calibration-split benign events only",
+        },
         "counts": {"events": paired["n"], "malicious": int(mal.sum()),
                    "benign": int(ben.sum())},
         "primary": primary,
         "by_stratum": by_stratum,
+        "by_stratum_matched_budget": by_stratum_matched,
         "by_technique": by_technique,
+        "cluster_robust_primary": {"delta_ci95": [cr_lo, cr_hi],
+                                   "n_events": int(prim_mask.sum()),
+                                   "note": "execution-clustered bootstrap"},
+        "execution_level": exec_stats,
+        "end_to_end": e2e,
+        "alert_volume": alert_volume,
         "fp": fp,
         "confusion": conf,
         "prauc": prauc,

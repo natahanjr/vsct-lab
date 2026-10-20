@@ -213,6 +213,8 @@ class SplitRows:
         self.agent: list[str | None] = []
         self.sid: list[str | None] = []
         self.doc_id: list[str | None] = []
+        self.exec_id: list[str | None] = []
+        self.rule_level: list[int] = []
         self.unknown_keys = 0
 
     def add(self, rec: dict, col_index: dict[str, int], prefixes: tuple) -> None:
@@ -235,6 +237,15 @@ class SplitRows:
         self.agent.append(rec.get("agent"))
         self.sid.append(rec.get("session_id"))
         self.doc_id.append(rec.get("doc_id"))
+        # primary execution id (events may carry several; the first is the
+        # orchestrator's own execution label) — the clustering unit for the
+        # execution-level secondary of pre-registration §8 / thesis §3.8.
+        ex = rec.get("exec_ids") or []
+        self.exec_id.append(ex[0] if ex else None)
+        # rule severity as emitted by Wazuh: rule_level == 0 means the event
+        # never matched a detection rule (a rule-stage miss) — needed for the
+        # end-to-end false-negative secondary.
+        self.rule_level.append(int(rec.get("rule_level") or 0))
 
     def empty(self) -> bool:
         return not self.counts
@@ -402,7 +413,8 @@ def write_scores(path: str, split_rows: dict, scores: dict,
     """Export per-event scores + decisions for the Step-5 pairing.
 
     One JSON line per scored event, in deterministic split/collection order:
-    doc_id, split, y, stratum, tech, agent, session_id, score, alert.
+    doc_id, split, y, stratum, tech, agent, session_id, exec_id, rule_level,
+    score, alert.
     gzip mtime=0 + sorted keys -> byte-identical on re-run.
     """
     n = 0
@@ -418,6 +430,8 @@ def write_scores(path: str, split_rows: dict, scores: dict,
                            "y": rows.y[i], "stratum": rows.stratum[i],
                            "tech": rows.tech[i], "agent": rows.agent[i],
                            "session_id": rows.sid[i],
+                           "exec_id": rows.exec_id[i],
+                           "rule_level": rows.rule_level[i],
                            "score": float(sc[i]), "alert": int(al[i])}
                     gz.write(json.dumps(rec, sort_keys=True,
                                         separators=(",", ":")).encode() + b"\n")
