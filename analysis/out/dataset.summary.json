@@ -4,7 +4,15 @@
       [
         "20261018T025432-low-ep2-t1548_003",
         "20261018T023957-low-ep2-t1548_003"
+      ],
+      [
+        "20261020T003941-low-win1-t1548_002",
+        "20261020T005726-medium-win1-t1548_002"
       ]
+    ],
+    "exclusions_file_entries": 10,
+    "exclusions_file_no_record": [
+      "20261020T003002-high-ep1-t1078"
     ],
     "exclusions_file_only": [],
     "fixups_applied": 0,
@@ -17,7 +25,7 @@
     ],
     "unverified_included_execs": []
   },
-  "dataset_version": "step2-v1",
+  "dataset_version": "step2-v2",
   "days": [
     {
       "counts": {
@@ -126,9 +134,34 @@
       "note": "phase=rehearsal day=2026-10-18 m4",
       "reason": "rehearsal",
       "session_id": "20261018T031537-low-win1-t1548_002"
+    },
+    {
+      "note": "official collection W1 #8",
+      "reason": "qc_fail",
+      "session_id": "20261019T003001-low-win1-t1548_002"
+    },
+    {
+      "note": "official collection W1 #9",
+      "reason": "exclusions_file",
+      "session_id": "20261019T004756-high-ep2-t1548_003"
+    },
+    {
+      "note": "official collection W1 #10",
+      "reason": "exclusions_file",
+      "session_id": "20261019T010539-high-ep2-t1068"
+    },
+    {
+      "note": "official collection W1 replacement for 20261019T003001-low-win1-t1548_002 (autologon cleared by servicing; rc=1, no interactive session)",
+      "reason": "qc_fail",
+      "session_id": "20261019T044126-low-win1-t1548_002"
+    },
+    {
+      "note": "official collection W1 #12",
+      "reason": "qc_fail",
+      "session_id": "20261020T003941-low-win1-t1548_002"
     }
   ],
-  "included_execs": 31,
+  "included_execs": 53,
   "included_sessions": [
     "20261018T023957-low-ep2-t1548_003",
     "20261018T031914-low-ep1-t1078",
@@ -136,11 +169,18 @@
     "20261018T040847-low-win1-t1548_002",
     "20261018T042833-medium-ep2-t1548_003",
     "20261018T044616-medium-ep2-t1068",
-    "20261018T050400-medium-ep1-t1078"
+    "20261018T050400-medium-ep1-t1078",
+    "20261019T032106-high-ep2-t1548_003",
+    "20261019T033839-high-ep2-t1068",
+    "20261019T050441-low-win1-t1548_002",
+    "20261020T005726-medium-win1-t1548_002",
+    "20261020T024758-low-win1-t1548_002",
+    "20261020T030524-high-ep1-t1078"
   ],
   "label_inputs": {
-    "collections_sha256": "c1bee27b83e375c5dafd2c777c1e60acc902949ef993679e78fbf97621c51d5f",
-    "executions_sha256": "3bc69e5f6d22e1fd9b12394e6a8f09155ce8602496386f2ad6331c18c0ed5d0d",
+    "collections_sha256": "05557b25a24b6f914773e14fe343a50654ea4973d6fd4e11a851275753128c63",
+    "exclusions_sha256": "64641acb1eda51b01e00c393ec181c705987b4bdca29d00cdcf78753dcfb42a0",
+    "executions_sha256": "37f545a4e57e09c76f98137bc1af297dec326d507148580ecb644c0eeb436fcc",
     "fixups_sha256": null
   },
   "malicious_by_technique": {
@@ -157,5 +197,28 @@
     "no_ts": 0,
     "pre_collection": 254827
   },
-  "zero_event_execs": []
+  "zero_event_execs": [
+    "20261019T032253-t1548003-ep2-r6",
+    "20261019T032431-t1548003-ep2-r7",
+    "20261019T032814-t1548003-ep2-r8",
+    "20261019T033255-t1548003-ep2-r9",
+    "20261019T033505-t1548003-ep2-r10",
+    "20261019T033955-t1068-ep2-r6",
+    "20261019T034226-t1068-ep2-r7",
+    "20261019T034449-t1068-ep2-r8",
+    "20261019T034739-t1068-ep2-r9",
+    "20261019T035105-t1068-ep2-r10",
+    "20261019T051019-t1548002-win1-r4",
+    "20261020T005923-t1548002-win1-r1",
+    "20261020T010110-t1548002-win1-r2",
+    "20261020T010303-t1548002-win1-r3",
+    "20261020T010703-t1548002-win1-r4",
+    "20261020T011054-t1548002-win1-r5",
+    "20261020T025516-t1548002-win1-r6",
+    "20261020T030723-t1078-ep1-r6",
+    "20261020T030954-t1078-ep1-r7",
+    "20261020T031236-t1078-ep1-r8",
+    "20261020T031650-t1078-ep1-r9",
+    "20261020T031828-t1078-ep1-r10"
+  ]
 }

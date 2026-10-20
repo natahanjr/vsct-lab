@@ -17,7 +17,8 @@ Classification (priority order):
      execution.
   3. ``excluded_session`` — ts inside the guarded window
      ``[start − 10 s, end + 180 s]`` of a session that is not part of the
-     official collection (rehearsal, QC-fail, smoke). The +180 s guard covers
+     official collection (rehearsal, QC-fail, smoke) **or** that is listed in
+     ``labels/exclusions.jsonl``. The +180 s guard covers
      the QC wait and indexing drain so excluded sessions cannot leak events
      into benign pools (`docs/collection-plan.md` §Exclusions).
   4. ``benign``         — everything else on a lab endpoint after the
@@ -25,7 +26,13 @@ Classification (priority order):
 
 Included session rule (`docs/collection-plan.md`, machine-checkable):
 note starts with ``official collection`` **and** ``qc.stratum_ok == true``
-**and** the note does not carry ``phase=rehearsal``.
+**and** the note does not carry ``phase=rehearsal`` **and** the session id is
+not listed in ``labels/exclusions.jsonl``. The exclusion file is the
+canonical human-audit list and is authoritative for machine inclusion: rows
+#9/#10 were QC-ok but had zero archived evidence and are excluded by id.
+File entries with no collections record (e.g., the aborted row-11 attempt)
+are reported as ``exclusions_file_no_record``; they cannot be dropped from a
+stream that has no session record and are not audit failures.
 
 Volume stratum per event: trailing 5-minute event rate of the event's own
 endpoint, ``count(ts in (ts−300 s, ts]) / 300`` per pre-registration §2;
@@ -60,7 +67,7 @@ EXECUTIONS = os.path.join(LABELS, "executions.jsonl")
 FIXUPS = os.path.join(LABELS, "fixups.jsonl")
 EXCLUSIONS = os.path.join(LABELS, "exclusions.jsonl")
 
-DATASET_VERSION = "step2-v1"
+DATASET_VERSION = "step2-v2"
 
 PAD_PRE_MS = 10_000          # execution window: t0 − 10 s
 PAD_POST_MS = 30_000         # execution window: t1 + 30 s
@@ -163,8 +170,23 @@ def audit_signature(decoder, location, full_log):
 
 # ------------------------------------------------------------------- labels
 
-def load_sessions():
-    """Returns (by_id, included, excluded_summary)."""
+def load_exclusions() -> list[dict]:
+    """Canonical human-audit exclusion list (required Step-2 input)."""
+    if not os.path.exists(EXCLUSIONS):
+        raise SystemExit(f"missing canonical exclusions file: {EXCLUSIONS}")
+    return load_jsonl(EXCLUSIONS)
+
+
+def load_sessions(exclusion_ids: set[str] | None = None):
+    """Returns (by_id, included, excluded_summary).
+
+    ``exclusion_ids`` is loaded from the canonical exclusions file when not
+    supplied, so every call site (dataset, baseline, calib_check) gets the
+    same machine-enforced inclusion rule.
+    """
+    if exclusion_ids is None:
+        exclusion_ids = {r.get("session_id") for r in load_exclusions()
+                         if r.get("session_id")}
     by_id: dict[str, dict] = {}
     included: list[dict] = []
     excluded: list[dict] = []
@@ -174,7 +196,8 @@ def load_sessions():
         ok = (r.get("qc") or {}).get("stratum_ok") is True
         is_official = note.startswith("official collection")
         is_rehearsal = "phase=rehearsal" in note
-        inc = is_official and ok and not is_rehearsal
+        is_listed = sid in exclusion_ids
+        inc = is_official and ok and not is_rehearsal and not is_listed
         r["_included"] = inc
         r["_start_ms"] = parse_utc_ms(r.get("start_utc"))
         r["_end_ms"] = parse_utc_ms(r.get("end_utc"))
@@ -184,9 +207,14 @@ def load_sessions():
         if inc:
             included.append(r)
         else:
-            reason = ("rehearsal" if is_rehearsal
-                      else "qc_fail" if is_official
-                      else "not_official")
+            if is_rehearsal:
+                reason = "rehearsal"
+            elif not is_official:
+                reason = "not_official"
+            elif not ok:
+                reason = "qc_fail"
+            else:
+                reason = "exclusions_file"
             excluded.append({"session_id": sid, "reason": reason, "note": note})
     included.sort(key=lambda r: r["_start_ms"] or 0)
     return by_id, included, excluded
@@ -431,7 +459,9 @@ def main() -> int:
     ap.add_argument("--day", help="build a single day (seedless debug mode)")
     args = ap.parse_args()
 
-    sessions_by_id, included, excluded = load_sessions()
+    excl_file = load_exclusions()
+    file_ids = {r.get("session_id") for r in excl_file if r.get("session_id")}
+    sessions_by_id, included, excluded = load_sessions(file_ids)
     if not included:
         print("no included sessions yet", file=sys.stderr)
         return 1
@@ -464,11 +494,19 @@ def main() -> int:
                 overlaps.append([s["session_id"], s2["session_id"]])
     audits["excluded_overlaps_included"] = overlaps
 
-    excl_file = load_jsonl(EXCLUSIONS) if os.path.exists(EXCLUSIONS) else []
-    file_ids = {r.get("session_id") for r in excl_file if r.get("session_id")}
     machine_ids = {s["session_id"] for s in excluded}
-    audits["exclusions_file_only"] = sorted(file_ids - machine_ids)
+    collection_ids = set(sessions_by_id)
+    audits["exclusions_file_entries"] = len(file_ids)
+    # Listed sessions that exist in the collection log must be machine-excluded.
+    # Entries with no collection record (e.g., the aborted row-11 attempt) cannot
+    # be dropped from a stream that has no session record; report them apart.
+    audits["exclusions_file_only"] = sorted(
+        (file_ids & collection_ids) - machine_ids)
+    audits["exclusions_file_no_record"] = sorted(file_ids - collection_ids)
     audits["machine_only_vs_file"] = sorted(machine_ids - file_ids)
+    if audits["exclusions_file_only"]:
+        print(f"WARNING exclusions file only: {audits['exclusions_file_only']}",
+              file=sys.stderr)
 
     days = sorted(f[len("events-"):-len(".ndjson.gz")]
                   for f in os.listdir(OUT)
@@ -523,6 +561,7 @@ def main() -> int:
         "label_inputs": {
             "collections_sha256": sha256_file(COLLECTIONS),
             "executions_sha256": sha256_file(EXECUTIONS),
+            "exclusions_sha256": sha256_file(EXCLUSIONS),
             "fixups_sha256": sha256_file(FIXUPS) if os.path.exists(FIXUPS) else None,
         },
     }

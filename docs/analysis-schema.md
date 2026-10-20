@@ -86,13 +86,21 @@ plus per-agent/platform breakdowns and `missing_timestamp` count.
 
 Inputs: canonical events (Step 1) + `labels/collections.jsonl` (sessions),
 `labels/executions.jsonl` (executions; `labels/fixups.jsonl` applied at load
-when present) and `labels/exclusions.jsonl` (human-audit cross-check only).
+when present) and `labels/exclusions.jsonl` (**canonical** exclusion list;
+machine-enforced since `step2-v2`, 2026-10-20).
 
 **Included session rule** (machine-checkable, `collection-plan.md`): note
 starts with `official collection` **and** `qc.stratum_ok == true` **and** no
-`phase=rehearsal`. All other sessions' windows are dropped **with a guard**
-(`[start − 10 s, end + 180 s]`) so excluded sessions cannot leak events into
-benign pools.
+`phase=rehearsal` **and** the session id is not listed in
+`labels/exclusions.jsonl`. The file is authoritative for machine inclusion:
+rows #9/#10 were QC-ok but had zero archived evidence and are excluded by id.
+Entries with no collections record (the aborted row-11 attempt) are reported
+as `exclusions_file_no_record`; they cannot be dropped from a stream with no
+session record and are not audit failures. All other sessions' windows are
+dropped **with a guard** (`[start − 10 s, end + 180 s]`) so excluded sessions
+cannot leak events into benign pools. The same `load_sessions()` rule is used
+by `baseline.py` and `calib_check.py`, so the exclusion also applies to the
+split/calibration stages.
 
 **Classification priority per event:**
 
@@ -118,8 +126,15 @@ secondary sensitivity analyses only).
 
 **Outputs**: `dataset-<day>.ndjson.gz` + `.report.json` per day and
 `dataset.summary.json` (global accounting incl. per-execution event counts,
-zero-event executions, label-input hashes). Counts identity
-`sum(counts) == events_in` is enforced (abort otherwise).
+zero-event executions, label-input hashes incl. `exclusions_sha256`). Counts
+identity `sum(counts) == events_in` is enforced (abort otherwise).
+
+**Machine-audit fields** (`dataset.summary.json`): `exclusions_file_only`
+(must be empty — listed sessions with a record that were not dropped),
+`exclusions_file_no_record` (listed ids with no collections record; e.g., the
+aborted row-11 attempt), `machine_only_vs_file` (sessions excluded by another
+rule but absent from the human-audit list), and per-day
+`audit_malicious_in_excluded_window` (must be 0).
 
 **Validation (2026-10-18 build)**: 7 included sessions, 31 included
 executions, **0 zero-event executions**; Oct 18: 18,698 malicious
@@ -129,6 +144,15 @@ pre-collection, 0 no-ts; Oct 17 fully pre-collection (252,695 events; the
 before session W1 #1). Label spot-check: all marker-bearing events of a t1068
 execution fall inside its labeled window (verifier's query modes reconciled
 against ours).
+
+**Validation (2026-10-20, `step2-v2` partial corpus)**: exclusion hook
+verified — `exclusions_file_only = []`; #9/#10 absent from
+`included_sessions`; `exclusions_file_no_record =
+["20261020T003002-high-ep1-t1078"]` (the aborted attempt has no session
+record); Oct 17–18 event files are byte-identical to the previous build. The
+22 zero-event executions belong to rows collected on Oct 19–20, which are not
+parsed in this partial corpus; A5 resolves them with the full weeks 1–2
+rebuild.
 
 ## Step 3 — features (`analysis/features.py`)
 

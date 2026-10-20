@@ -97,7 +97,8 @@ Confirmatory corpus inclusion rules (machine-checkable):
 - the dataset builder must drop an excluded session's executions *and* its
   session window (no benign sampling from excluded windows).
 
-Known exclusions (human-audit list: `labels/exclusions.jsonl`):
+Known exclusions (canonical list, machine-enforced by `analysis/dataset.py`
+since `step2-v2`: `labels/exclusions.jsonl`):
 
 | Session | Kind | Reason |
 |---|---|---|

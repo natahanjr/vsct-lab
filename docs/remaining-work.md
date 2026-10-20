@@ -54,9 +54,13 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   Δ = −0.494, CI [−0.644, −0.368], b=3 c=82, p=1.0, positional pairing).*
 - [ ] **A5 — regenerate at freeze**: vocab + features currently built from
   Oct 18 (only training-status day so far); rebuild from **all** weeks 1–2
-  train days once week 2 collection completes.
-- [ ] **A6 — code freeze before session #31 (~Oct 26)**: sha256 all analysis
-  code + calibration rule into `docs/analysis-code.sha256`.
+  train days once week 2 collection completes. *Timing (2026-10-20): the A5
+  window opens after batch #13 on **Wed 2026-10-28 ~04:30 EAT**; checklist,
+  gates, and commands in `docs/a5-a6-runsheet.md`.*
+- [ ] **A6 — code freeze before session #31 (boundary batch #14, Thu
+  2026-10-29 03:30 EAT)**: sha256 all analysis code + calibration rule into
+  `docs/analysis-code.sha256`. *Hard stop Wed 28 Oct 23:00–03:00 EAT; the
+  earlier "~Oct 26" estimate was superseded by the actual pacing.*
 
 ### A6 freeze-review checklist (surface before hashing)
 
@@ -101,6 +105,12 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   freeze with weeks 1–2 through row 29, log the difference (row 30 still
   joins training at run time; the calibration-rule confirmation is then
   approximate).
+  *2026-10-20: decision drafted — `docs/a5-a6-runsheet.md` §1 recommends
+  option (a): run row 30 manually **after batch #13** (Wed 28 Oct ~04:30
+  EAT), set `next_index = 31` and leave `runs_done = 13`, so the driver still
+  packs 2 rows/night (15 rows over 8 remaining runs) and the test week ends
+  Thu 5 Nov EAT; option (b) remains the fallback if row 30 cannot run. Re-check
+  after any missed night before executing.*
 - [x] **Hash set** — *tool ready 2026-10-19: `analysis/freeze_manifest.py`* —
   hashes `analysis/*.py` + `requirements.txt` + `features.vocab.json` + the
   six A5 run reports + their score exports (embedded `scores_file.sha256`
@@ -182,6 +192,12 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   close-out commit; WU-freeze script + runbook included. B3
   collection-side **complete**; open remains: #9/#10 machine hook
   (analysis side).*
+  *2026-10-20 06:50 EAT: **#9/#10 machine hook CLOSED** — `analysis/dataset.py`
+  (`step2-v2`) now treats `labels/exclusions.jsonl` as authoritative for
+  inclusion. Rebuild audit: `exclusions_file_only = []`; #9/#10 absent from
+  `included_sessions`; aborted row-11 attempt reported separately as
+  `exclusions_file_no_record` (no record); Oct 17–18 event outputs
+  byte-identical. A5 applies the hook to the full weeks 1–2 corpus.*
 
 ## C. Confirmatory phase (gated on test week)
 
@@ -246,6 +262,9 @@ track; the following thesis obligations still need a decision or delivery:
   alert-volume reduction vs rule-based Wazuh — dataset already carries
   `rule_level`/`rule_id` and `exec_ids`) via a §10 entry — primary endpoint
   untouched. Otherwise: document the refinement in the deviation table.
+  *2026-10-20: draft filed — `docs/f1-secondaries-plan.md` (exact §10 row,
+  proposed pre-reg Appendix B definitions, implementation plan, feasibility
+  observation, sign-off block); decision due **2026-10-28 12:00 EAT**.*
 - [ ] **F2 — Live Wazuh integration (SO2; thesis §3.7)**: alert
   ingestion → scoring → calibrated decision → enriched alert (broker +
   Python microservice + API write-back with ATT&CK annotations). Not built
@@ -286,4 +305,9 @@ reconciliation before the freeze; F2 live integration decision; F3 feasibility
 Last updated (2026-10-20, 06:35 EAT): B2 note added for the rows 11–13
 recovery; `run-day.sh` preflight landed and `collection/plan.sha256` bumped
 (documented in `collection/CHANGELOG.md`); repo pushed to the private remote.
+*2026-10-20 07:20 EAT: #9/#10 machine hook closed (`analysis/dataset.py`
+`step2-v2` — `labels/exclusions.jsonl` authoritative for inclusion;
+`exclusions_file_only=[]`, dev event outputs byte-identical); F1 draft filed;
+A5/A6 run sheet filed (`docs/a5-a6-runsheet.md`) with the corrected 28–29 Oct
+freeze window and the row-30 pacing arithmetic.*
 Unchanged: A5/A6 window (~25–28 Oct) and the freeze-before-session-#31 rule.
