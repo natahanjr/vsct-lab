@@ -57,6 +57,21 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   train days once week 2 collection completes. *Timing (2026-10-20): the A5
   window opens after batch #13 on **Wed 2026-10-28 ~04:30 EAT**; checklist,
   gates, and commands in `docs/a5-a6-runsheet.md`.*
+  *2026-10-20 12:40 EAT — **rehearsal run** (`docs/a5-rehearsal-20261020.md`):
+  the whole §1a–§1c chain was executed on the partial corpus (rows 1–13,
+  915k raw events) and the gates pass — parser clean on 4 days, dataset
+  `exclusions_file_only=[]` / `zero_event_execs=[]` /
+  `unverified_included_execs=[]` / per-day
+  `audit_malicious_in_excluded_window=0`, QC strata healthy (low 1.16–1.61,
+  medium 22.8–23.0, high 134.0–134.2, no half-rate values), vocab rebuilt
+  over 502,862 events with caps identical to the dev vocab. Runtime ~25 min
+  (estimate confirmed). **One blocker found:** `calib_check` FAILs on the
+  partial corpus because `last-per-cell` skips singleton cells (high stratum
+  = 0 calibration points); expected to PASS on the full plan, but it makes
+  the gate depend on rows 16–28 landing — load-bearing rows per stratum
+  documented in the run sheet + rehearsal note. Also: the Oct-18 raw archive
+  was superseded by the 19 Oct catch-up pull, so the A5 "identity check" must
+  be a re-run identity, not a comparison with the Oct-18 hashes.*
 - [ ] **A6 — code freeze before session #31 (boundary batch #14, Thu
   2026-10-29 03:30 EAT)**: sha256 all analysis code + calibration rule into
   `docs/analysis-code.sha256`. *Hard stop Wed 28 Oct 23:00–03:00 EAT; the
@@ -276,11 +291,18 @@ track; the following thesis obligations still need a decision or delivery:
   measured separately — thesis Table 3.2); EDU deployment & integration
   guide. Decision tied to F2; measurement runs **post-freeze** (cannot alter
   the frozen analysis).
-- [ ] **F4 — Deviation table** (defense-ready; feeds D1/D2): primary-test
-  level; custom ATT&CK playbooks vs Caldera/ART; no Sysmon on Windows;
-  marker-verified windows vs lineage-first labeling; integration/feasibility
-  status; Windows low+medium only / K=1; external validation omitted; benign
-  scope wording. Items in `docs/thesis-alignment.md` §4.
+- [x] **F4 — Deviation table** (defense-ready; feeds D1/D2): **drafted
+  2026-10-20 12:40 EAT** — `docs/deviation-table.md` (12 rows, each with the
+  thesis/pre-reg reference, what was done instead, rationale, impact on the
+  primary endpoint, and a `declared` / `pending` status). Seed rows:
+  `docs/thesis-alignment.md` §4. Cross-check rules are in the file itself
+  (every `pending` row must be closed or moved into a D2 limitation; every
+  `declared` row must appear in both the D1 section and the D2 limitations
+  inventory; the table is append-only after the A6 freeze). Rows 1–2 (the
+  pre-reg ↔ thesis statistical-level reconciliation) tie to F1; rows 3–4 tie
+  to F2/F3; row 12 (credential scrub) is a post-test-week pre-publication task.
+  *Remaining: supervisor review + the two sign-offs (F1 by 28 Oct 12:00 EAT,
+  F2 scope).*
 - [ ] **F5 — Release package** (post-thesis): reference implementation,
   testbed automation, labeled data (institutional approval), docs; DOI
   (e.g. Zenodo). Gated by the local-only decision (E4) until publication.

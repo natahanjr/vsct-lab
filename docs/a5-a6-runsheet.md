@@ -156,6 +156,25 @@ $PY analysis/calib_check.py --calib-rule last-per-cell | tee analysis/out/a5-cal
 - [ ] `calib_check`: PASS; **≥ 40 benign calibration points per stratum**.
   Save the printed `freeze string: --calib-rule ids:…`; the exact id list is
   used for every test-week run (never re-apply `last-per-cell` at test time).
+  - **Rehearsal note (2026-10-20, `docs/a5-rehearsal-20261020.md`):** the rule
+    `last-per-cell` puts the *last* session of each `(technique, regime, agent)`
+    cell into calibration but **skips singleton cells** (cells with only 1
+    session). On the partial corpus (rows 1–13) only the win-low cell had ≥ 2
+    members ⇒ `high` stratum got **0** calibration points ⇒ FAIL. On the full
+    plan every cell reaches n ≥ 2 (load-bearing rows: low 16/17/18, moderate
+    20/21/22/28, **high 24/25/26**) ⇒ expected PASS.
+    - Do **not** skip this step; if it FAILs, the decision (pre-freeze code
+      change vs. documented pooled-shrinkage rationale) must be made *before*
+      the freeze, never during it.
+    - Record the per-cell census (which cell contributed which calibration
+      session) in the freeze record so the ≥ 40-per-stratum claim is auditable.
+    - If any of rows 16–28 is skipped entirely (not merely failed-and-replaced),
+      that cell stays a singleton and its stratum loses its calibration session.
+- [ ] **Parser identity**: re-run identity only (same raw ⇒ same bytes). Do
+  **not** compare against the Oct-18 committed output hashes — the 19 Oct
+  catch-up pull superseded the Oct-18 raw archive (81,856 → 99,610 docs), so
+  those hashes are stale by construction. The freeze manifest hashes the
+  *current* raw + rebuilt outputs.
 
 ### 2.2 A5 full-corpus condition runs (tag `w12`)
 
