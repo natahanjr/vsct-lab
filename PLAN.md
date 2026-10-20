@@ -533,3 +533,17 @@ Keep the Windows VM stopped during Linux-only work if RAM gets tight.
   `natahanjr/vsct-lab` in one go. Credential scrub (inline lab passwords in
   `playbooks/`, `vms/`, `measure.py`, PLAN.md logs) remains a pre-publication
   task; repo stays private.
+
+- **2026-10-20 — rows 11–13 night: host-reboot outage, full recovery,
+  hardening.** Host rebooted 2026-10-19T16:18Z (19:18 EAT) with VM autostart
+  off; the 03:15 EAT guard exited `status=1` and batch #11 (t1078 high)
+  launched against dead endpoints (rc=143; no session record; stray reps
+  r1–r3 unverified). #12 win-low r5 QC **3.26 eps** out-of-stratum (post-boot
+  SCA churn); #13 win-medium (first) passed **16.77 eps**. Same-night
+  replacements: win-low **r6** QC 1.61 (markers 8/1/3), t1078-high **r6–r10**
+  QC **134.16** (svc-backup 33/34/33/33/33); `mark-verified` 11/11 → ledger
+  **99 exec / 65 verified**; exclusions 10; **rows 11–13 covered**.
+  Hardening: autostart on all 4 VMs + `vm-autostart.sh` `@reboot` +
+  `run-day.sh` preflight (reachability + win1 interactive session; abort
+  exit 4, state untouched; `plan.sha256` bumped). Next: rows 14–15 at
+  03:30 EAT (00:30Z) on 21 Oct.

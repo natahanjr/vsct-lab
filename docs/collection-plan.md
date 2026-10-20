@@ -57,6 +57,13 @@ in-stratum).
   both locks are free (`labels/.session.lock`, `/tmp/vsct-collection.lock`),
   check `state.json`, and reconcile `next_index` to the first uncollected row
   (worked example: CHANGELOG 2026-10-18T04:30Z).
+- Endpoint availability / batch preflight (2026-10-20): all four VMs are
+  `virsh autostart`-enabled and `collection/vm-autostart.sh` runs on host
+  `@reboot`; `run-day.sh` now checks, before any session, that every endpoint
+  needed by the batch plus the attack runner are SSH-reachable and that win1
+  has an active interactive session. On failure it aborts the batch (exit 4)
+  and leaves `state.json` untouched. `collection/plan.sha256` was bumped for
+  this patch (CHANGELOG 2026-10-20).
 - Windows Update bursts: check `TrustedInstaller` before Windows sessions (see
   runbook); no session during a servicing burst.
 - No collection-side change at the W2→W3 boundary (pre-registration §9).

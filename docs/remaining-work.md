@@ -128,6 +128,19 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   `collection/logs/audit-guard.log`), single driver, hash-lock check
   (`plan.sha256`), `data/raw` manifests for expected dates, grep run log for
   pull errors (see E3); confirm the 20:15 audit guard ran with status=0.
+  *2026-10-20 06:30 EAT (03:30Z) — rows 11–13 night recovered (full write-up:
+  `collection/CHANGELOG.md` 2026-10-20T03:30Z): host reboot 19:18 EAT left VMs
+  off (autostart disabled) → #11 aborted rc=143 (stray r1–r3 unverified);
+  #12 win-low r5 QC 3.26 out-of-stratum (post-boot SCA churn); #13 win-medium
+  accepted (16.77 eps). Replacements verified: win-low r6 QC 1.61 (markers
+  8/1/3), t1078-high r6–r10 QC 134.16 (svc-backup 33/34/33/33/33);
+  mark-verified 11/11 → ledger 99 exec / 65 verified; exclusions 10;
+  **rows 11–13 covered**. Hardening: `virsh autostart` on all 4 VMs +
+  `collection/vm-autostart.sh` (@reboot) + `run-day.sh` preflight (aborts
+  exit 4 if endpoints/runner unreachable or win1 has no active session;
+  `plan.sha256` bumped). Watch: `win-freeze-wu.ps1` logs
+  `Disable-ScheduledTask ... Access denied` for some tasks while the final
+  state is `wusvc=ok`. Next: rows 14–15 at 03:30 EAT (00:30Z) on 21 Oct.*
 - [x] **B3 — remediate rows 8–10** (Oct 19, before the 20:30 cron; rows 12–13
   that night are Windows — the fix must land): (i) Windows root cause FOUND
   (Oct 19 triage): servicing restarts 18:59–19:06Z Oct 18 cleared autologon
@@ -269,3 +282,8 @@ during this check (analysis side untouched). Thesis-alignment review filed:
 reconciliation before the freeze; F2 live integration decision; F3 feasibility
 + guide; F4 deviation table; F5/F6 release & publication). Push resumed
 2026-10-19 (E4 reversed — repo remains private).
+
+Last updated (2026-10-20, 06:35 EAT): B2 note added for the rows 11–13
+recovery; `run-day.sh` preflight landed and `collection/plan.sha256` bumped
+(documented in `collection/CHANGELOG.md`); repo pushed to the private remote.
+Unchanged: A5/A6 window (~25–28 Oct) and the freeze-before-session-#31 rule.

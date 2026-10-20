@@ -167,7 +167,7 @@
   machine-visible hook (analysis side).
 
 - 2026-10-20T03:30Z — rows 11–13 night: host-reboot outage and full recovery.
-  The host rebooted 2026-10-19T23:18Z (= 19:18 EAT) and the lab VMs did not
+  The host rebooted 2026-10-19T16:18Z (= 19:18 EAT) and the lab VMs did not
   come back (no autostart flags; libvirt socket-inactive), so the 20:15 EDT
   guard exited `status=1` and batch session #11 (t1078 high, ubuntu-ep-1)
   launched against dead endpoints: loadgen spawn failed, attacks unreachable;
@@ -190,4 +190,6 @@
   batch aborts (exit 4, state untouched) unless every endpoint needed by the
   batch + the runner are reachable and win1 has an active interactive
   session — simulated green (`PF=0`). Exclusions + plan mirror updated
-  (rows #11/#12).
+  (rows #11/#12). `collection/plan.sha256` bumped for the preflight patch
+  (`run-day.sh` `4783fb7a…`; `sha256sum -c` green); the preflight runs on
+  real batches only (dry runs unaffected).
