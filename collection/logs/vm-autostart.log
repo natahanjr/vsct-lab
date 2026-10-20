@@ -10,3 +10,28 @@ win-ep-1: already running
  3    ubuntu-ep-2     running
  5    win-ep-1        running
 
+[2026-10-20T08:51:54Z] vm-autostart starting (uptime: up 0 minutes)
+attack-runner: starting -> error: failed to get domain 'attack-runner'
+
+ubuntu-ep-1: starting -> error: failed to get domain 'ubuntu-ep-1'
+
+ubuntu-ep-2: starting -> error: failed to get domain 'ubuntu-ep-2'
+
+win-ep-1: starting -> error: failed to get domain 'win-ep-1'
+
+ Id   Name   State
+--------------------
+
+[2026-10-20T09:22:09Z] vm-autostart starting (uptime: up 31 minutes)
+libvirt ready after ~10s
+attack-runner: already running
+ubuntu-ep-1: already running
+ubuntu-ep-2: already running
+win-ep-1: already running
+ Id   Name            State
+-------------------------------
+ 1    win-ep-1        running
+ 2    attack-runner   running
+ 3    ubuntu-ep-2     running
+ 4    ubuntu-ep-1     running
+
