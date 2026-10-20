@@ -170,17 +170,41 @@ Per event, a **sparse** feature dict with two namespaces:
 - `temp.*` — temporal/behavioral features: per-entity 60 s event count,
   EWMA deviation z-scores (volume, gap), bounded behavioral sequences
   (sudo → exec → sensitive-file pattern buckets `SE`/`EF`/`SF`/`SEF` plus
-  token counts), source/group family counts, hour-of-day cyclical encodings.
+  token counts), source/group family counts, and a coarse four-level UTC
+  day-part (`night` / `morning` / `afternoon` / `evening`).
+
+**Feature-resolution restriction (step3-v2, 2026-10-20).** Every collection
+session occupies a narrow, non-overlapping time window, so a feature that
+resolves time at *sub-session* resolution identifies the **session** rather
+than the behaviour. step3-v1 carried a continuous hour-of-day encoding
+(`temp.hour_sin` / `temp.hour_cos`) with millisecond resolution; a session-
+grouped screen on the week-1 dev corpus measured that this feature alone
+produced a perfect training fit with no transfer:
+
+| feature set | train FNR | held-out FNR | gap |
+|---|---|---|---|
+| `static.*` + `temp.hour_*` | 0.0000 | 0.8836 | **+0.8836** |
+| `static.*` only | 0.7943 | 0.8827 | +0.0884 |
+| `static.*` + all other `temp.*` | 0.7460 | **0.8384** | +0.0924 |
+
+The feature was therefore **removed** and replaced by the coarse day-part
+category, which keeps the legitimate time-of-day context and cannot resolve a
+single session. This is recorded in the pre-registration §10 log (entry 3)
+and in the thesis deviation table. `analysis/feature_admission.py` is the
+standing guard: every candidate feature group is screened with a
+**session-grouped** protocol, a group is admitted only if it improves
+*held-out* FNR, and the tool exits non-zero if a rejected group is still
+active in the feature set.
 
 Categorical vocabularies are capped (top-N by frequency, tie-broken by
 name); unseen values map to `other`. Keys are emitted only when active
-(flag features emit explicit `0.0`). Feature space at the 2026-10-18 vocab:
-154 keys (121 static + 33 temp). Output is deterministic (sorted JSON keys,
-fixed separators, gzip `mtime=0`).
+(flag features emit explicit `0.0`). Feature space at the 2026-10-20 vocab
+(`FEATURES_VERSION = "step3-v2"`): 156 keys (121 static + 35 temp). Output is
+deterministic (sorted JSON keys, fixed separators, gzip `mtime=0`).
 
 Validation (2026-10-18 build): Oct 17 = 252,695 events; Oct 18 = 80,731;
 vocab from 71,822 events across both days; peak RSS 77 MB; byte-identical
-re-run verified.
+re-run verified. (Re-validated on the step3-v2 feature space 2026-10-20.)
 
 ## Step 4 — condition harness (`analysis/baseline.py`)
 
@@ -262,22 +286,47 @@ learner overfit on the tiny dev corpus). Environment:
 
 Loads two per-event score exports (from `analysis/baseline.py --save-scores`
 → `analysis/out/scores-<cond>-<tag>.ndjson.gz`; fields: doc_id, split, y,
-stratum, tech, agent, session_id, score, alert) and evaluates a base/treat
-pair on the **identical event stream** (pre-registration §8):
+stratum, tech, agent, session_id, **exec_id**, **rule_level**, score, alert)
+and evaluates a base/treat pair on the **identical event stream**
+(pre-registration §8, as amended by the §10 entries of 2026-10-20):
 
-- **Primary endpoint** — Δ = 1 − FNR_treat(low) / FNR_base(low) at the
-  nominal matched 5 % FP budget each condition was calibrated to (thresholds
-  stay exactly as calibrated — no post-hoc tuning, §7; achieved FP rates are
-  reported alongside). Significance: one-sided exact McNemar test on
-  discordant pairs (b = base misses & treat detects; c = treat misses &
-  base detects; `scipy.stats.binomtest`, alternative `greater`) + 95 %
+- **Primary endpoint** — Δ = 1 − FNR_treat(low) / FNR_base(low), read at the
+  **per-stratum-matched** operating point (`--budget matched`, the default).
+  The global-threshold baseline is re-derived at the single global threshold
+  that honours the per-stratum FP ceiling in every stratum (max over strata
+  of the §6 conformal thresholds, computed from the **calibration split's
+  benign events only**, so no test-stream tuning enters), which places both
+  arms under the same per-stratum FP guarantee. Significance: one-sided exact
+  McNemar test on discordant pairs (b = base misses & treat detects; c = treat
+  misses & base detects; `scipy.stats.binomtest`, alternative `greater`) + 95 %
   event-level bootstrap CI (percentile, B = 2,000, seed 42).
+- **Aggregate-budget reading** (`--budget aggregate`) — each arm at the
+  operating point it was calibrated to. **Mandatory co-reported secondary**,
+  always computed; never selected on test-week outcomes. It answers the
+  operational question of how each thresholding strategy spends a shared
+  aggregate error budget, which the per-stratum reading deliberately does not
+  measure.
 - **Verdict** (§8 constants, not CLI-adjustable): success when Δ ≥ 50 % and
   p < 0.05; partial when 25 % ≤ Δ < 50 % and p < 0.05; otherwise not
   achieved.
-- **Secondary** — per-stratum Δ/FNR/FP with bootstrap CIs, per-technique
-  Δ + p + CI, achieved FP vs the τ = 5 % ceiling (coverage, deviation),
-  precision/recall/F1 and PR-AUC per condition.
+- **Secondary** — per-stratum Δ/FNR/FP with bootstrap CIs **under both budget
+  readings**, per-technique Δ + p + CI, achieved FP vs the τ = 5 % ceiling
+  (coverage, deviation) for every condition including the budget-matched
+  baseline, precision/recall/F1 and PR-AUC per condition.
+- **Execution-level secondary** (`execution_level`) — an execution counts as
+  detected when ≥ 1 of its malicious events is alerted; paired exact McNemar
+  on the execution-level outcomes + 95 % bootstrap CI on Δ.
+- **Cluster-robust CI** (`cluster_robust_primary`) — the primary Δ with an
+  **execution-clustered** bootstrap (whole executions resampled), because
+  events within an execution are not independent and the event-level interval
+  alone understates the uncertainty.
+- **End-to-end vs ML-layer** (`end_to_end`) — rule-stage misses (malicious
+  events on which Wazuh's own rules never fired, `rule_level == 0`, which no
+  ML layer can recover) versus ML-layer false negatives (malicious events the
+  rules surfaced but the scoring layer suppressed), and the end-to-end FNR of
+  each arm.
+- **Alert volume** (`alert_volume`) — alerts raised by each arm against the
+  rule-based Wazuh alert count (`rule_level > 0`), the analyst-burden proxy.
 
 **Pairing**: exports list events in deterministic split/collection order, so
 streams pair positionally after a doc_id-by-doc_id verification; a doc_id
@@ -294,6 +343,16 @@ Dev validation (2026-10-18): C4 vs C1 on the week-1 calibration slice —
 5.0 % both; numbers reconcile with the C1/C4 dev reports. The doc_id-join
 fallback was verified with a deliberately shuffled export (identical
 metrics).
+
+**Re-validated 2026-10-20 on the step3-v2 feature space.** The −0.494 figure
+above is the *aggregate-budget* reading and is retained in the report as
+`by_stratum`; the per-stratum-matched reading of the same run gives
+C1 low FNR **1.0000** at 0.2 % achieved low-stratum FP versus C4 low FNR
+0.9598 at 4.9 % — i.e. at equal per-stratum false-positive cost the global
+threshold misses **every** low-volume malicious event, while the global
+threshold's apparent advantage in the aggregate reading comes entirely from
+placing 49.9 % of its error budget in the low stratum. See the pre-registration
+§10 entries of 2026-10-20 for the amendment and its rationale.
 
 ## Data notes (observed, 2026-10-18)
 

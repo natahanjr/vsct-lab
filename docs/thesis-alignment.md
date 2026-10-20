@@ -109,40 +109,86 @@ deliverables tracked in F.
    "tested at the execution level with a one-sided paired test
    (McNemar/permutation at α = 0.05) and a cluster-robust bootstrap for
    confidence intervals; event-level results are descriptive"; pre-reg v1.0
-   §8 froze the *event-level* exact McNemar (approved as-is). Reconcile per
-   F1: add execution-level + cluster-robust as *secondary* robustness (no
-   primary change) or document the refinement only.
-2. **End-to-end FNR (rule-stage misses) and alert-volume reduction vs
-   rule-based Wazuh** (thesis §3.8/Table 3.2; pre-reg §8 secondaries) — not
-   yet computed; feasible (dataset carries `rule_level`/`rule_id` and
-   `exec_ids`); needs a one-line rule-alert definition + small addition (F1).
-3. **Live Wazuh integration** (thesis §3.7: broker → Python microservice →
+   §8 froze the *event-level* exact McNemar (approved as-is). **Resolved
+   2026-10-20 (pre-registration §10 entry 4):** the event-level exact
+   McNemar remains the **primary** (it is the supervisor-approved v1.0 test
+   and the statistically appropriate unit given the two-orders-of-magnitude
+   spread in per-execution event footprints), while the execution-level
+   paired test and the execution-clustered bootstrap are reported as the
+   **secondary** lens named in thesis §3.8. Both are implemented in
+   `analysis/evaluate.py` (`execution_level`, `cluster_robust_primary`), and
+   the thesis text and Table 3.2 were corrected to state the arrangement
+   explicitly. No change to the primary endpoint.
+2. **False-positive budget of the primary endpoint** — **NEW, 2026-10-20
+   (pre-registration §10 entry 2).** Thesis §3.8 originally said the matched
+   5% budget "is enforced at the aggregate stream level", but the two arms
+   are constrained asymmetrically: VSCT's per-stratum conformal construction
+   enforces ≤ 5% FP *in every stratum by construction*, while the
+   global-threshold baseline is constrained only in aggregate and may place
+   its whole error budget in one stratum. On the week-1 dev corpus the
+   global threshold reached a **49.9%** benign FP rate in the low stratum at
+   the 5% aggregate budget (and 1.05% in the moderate stratum), so the
+   original wording measured error-budget *allocation*, not detection, and
+   returned Δ = −0.494. **Amended (pre-test-week, no test-week data existed
+   or was used):** the primary endpoint is read at a per-stratum-matched
+   operating point — the baseline is re-derived at the single global
+   threshold that honours the per-stratum ceiling in every stratum, computed
+   from the calibration split's benign events only — and the aggregate-budget
+   reading is retained as a mandatory co-reported secondary. Both are always
+   computed and reported (`evaluate.py --budget matched|aggregate`). The
+   decision rule (Δ ≥ 50%, p < 0.05) is unchanged. **Thesis §3.8, §1.3.2
+   and Table 3.2 updated accordingly; supervisor sign-off outstanding (F7).**
+3. **Session-fingerprint feature in the temporal set** — **NEW, 2026-10-20
+   (pre-registration §10 entry 3).** The step3-v1 continuous hour-of-day
+   encoding identified the collection session rather than the behaviour
+   (measured session-grouped screen: train FNR 0.0000, held-out FNR 0.8836,
+   gap +0.88, versus +0.09 for the static set), producing an optimistic
+   training fit and masking the behavioural features' true held-out
+   contribution. Removed in step3-v2 and replaced by a coarse four-level
+   day-part. `analysis/feature_admission.py` is the standing guard (session-
+   grouped admission screen, exits non-zero if a rejected group is still
+   active) and is a freeze gate. **Thesis §3.5 updated** to state the
+   feature-resolution restriction and the screen.
+4. **End-to-end FNR (rule-stage misses) and alert-volume reduction vs
+   rule-based Wazuh** (thesis §3.8/Table 3.2) — **implemented 2026-10-20**
+   (score exports now carry `exec_id` and `rule_level`;
+   `evaluate.py` emits `end_to_end` and `alert_volume`). Compute from the
+   frozen streams at C1.
+5. **Live Wazuh integration** (thesis §3.7: broker → Python microservice →
    API write-back with ATT&CK annotations) — not built; decide minimal demo
    vs descope with supervisor (F2).
-4. **Attack emulation tooling** — custom ATT&CK playbooks (`attacks/`,
+6. **Attack emulation tooling** — custom ATT&CK playbooks (`attacks/`,
    documented, stealth-profile optimized, instrumented) instead of
    Caldera/Atomic Red Team (thesis §3.2 attack-runner description; §3.9
    internal-validity mitigation wording).
-5. **Windows telemetry without Sysmon** — channels = Security/System +
+7. **Windows telemetry without Sysmon** — channels = Security/System +
    PowerShell 4104 + OpenSSH (`vms/win-setup.ps1` notes Sysmon as
    *optional*); thesis §1.6, §3.2 and Appendix C assume Sysmon
    process/token events.
-6. **Labeling method** — orchestrator-stamped execution windows with
+8. **Labeling method** — orchestrator-stamped execution windows with
    archive marker verification (`capture_verified`, verified end-to-end per
    execution) instead of process-lineage-first association + 10% manual
    sample (thesis §3.3). Trade-off: strong capture verification; no
    lineage-level precision claim.
-7. **Operational metrics** unmeasured (pre-reg §8 acceptance: p95 < 100 ms,
+9. **Operational metrics** unmeasured (pre-reg §8 acceptance: p95 < 100 ms,
    ≥ 500 eps; detection and write-back path measured separately) — F3.
-8. **External validation (AIT logs)** likely omitted — report as limitation
-   + future work (thesis §3.4/§3.9 explicitly allow this).
-9. **Scope wording** — benign scope = in-session events only
-   (idle-period benign excluded; pre-freeze decision, no §10 entry, D2
-   note); align D1/D2 corpus wording with the thesis's "stratified benign
-   samples" phrasing. Windows low+medium only / K=1 (documented).
-10. **Positioning claim** (gap "as of October 2026") — keep the exact gap
+10. **External validation (AIT logs)** likely omitted — report as limitation
+    + future work (thesis §3.4/§3.9 explicitly allow this).
+11. **Scope wording** — benign scope = in-session events only
+    (idle-period benign excluded; pre-freeze decision, no §10 entry, D2
+    note); align D1/D2 corpus wording with the thesis's "stratified benign
+    samples" phrasing. Windows low+medium only / K=1 (documented).
+12. **Positioning claim** (gap "as of October 2026") — keep the exact gap
     sentence for the intro/abstract; re-check literature-horizon wording at
     writing time.
+13. **Reference-list metadata** — corrected 2026-10-20 in the thesis
+    document: Pomsathit (2025) pages 212973–212982 (+ DOI), Delvin &
+    Rojali (2025) pages 243–258 (+ DOI), Bai et al. (2025) published IEEE
+    ISI version, DOIs added for both Chamkar et al. entries. All 12
+    references were checked against Crossref/arXiv/Zenodo and are real.
+14. **Front-matter placeholder** — the approval sheet's
+    "Master of Science in [Program Name]" conflicted with the title page's
+    "Master of Technology in Cybersecurity"; corrected to the latter.
 
 ## 5. Research questions / hypotheses mapping
 

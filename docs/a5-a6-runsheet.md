@@ -153,6 +153,31 @@ $PY analysis/calib_check.py --calib-rule last-per-cell | tee analysis/out/a5-cal
   value signals a missing audit cascade — investigate before freezing).
 - [ ] Features: vocabulary rebuilt from the full corpus; no test split in any
   report.
+- [ ] **Feature admission screen (new, 2026-10-20 — examiner X3 guard):**
+  `analysis/feature_admission.py` must exit **0** on the full weeks 1–2 corpus:
+  every candidate feature group either improves *held-out* FNR or has been
+  removed from the feature set. The report
+  (`analysis/out/feature_admission.json`) goes into the freeze hash set. This
+  gate is the structural fix for the step3-v1 session-fingerprint defect
+  (continuous hour-of-day), which passed every earlier check because no
+  session-grouped validation existed.
+- [ ] **Freeze gates (new, 2026-10-20 — examiner X3 + X5):** after the six
+  condition runs of §2, run
+  `analysis/freeze_gates.py --reports analysis/out/C?-w12.report.json --scores analysis/out/scores-C?-w12.ndjson.gz --json analysis/out/a5-gates.json`
+  and require **exit 0**. It enforces two gates:
+  - **G1 generalization** — every condition's train→held-out FNR gap ≤ 0.25.
+    The step3-v1 signature was train 0.007 vs held-out 0.891 (gap **+0.88**);
+    after the feature fix the dev corpus shows **+0.09 … +0.12** for all five
+    conditions. A per-stratum gap is gated only when the training and
+    held-out splits cover the same `(regime, technique)` cells *and* the
+    stratum carries ≥ 200 malicious events on both sides; otherwise it is
+    reported but not gated, because a difference in split composition
+    confounds generalisation with composition.
+  - **G2 calibration stability** — the bootstrap spread (5th–95th percentile
+    of the conformal threshold over benign calibration resamples) ≤ 0.25 per
+    stratum, so a stratum cannot pass on the point count alone.
+  - A failure at either gate is a **method decision for the supervisor**, never
+    a silent pass (examiner review, condition 3).
 - [ ] `calib_check`: PASS; **≥ 40 benign calibration points per stratum**.
   Save the printed `freeze string: --calib-rule ids:…`; the exact id list is
   used for every test-week run (never re-apply `last-per-cell` at test time).

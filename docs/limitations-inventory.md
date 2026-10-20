@@ -40,6 +40,35 @@ surface (post-A5, post-test-week).
    are being replaced (B3). *Handled:* audit-guard (daily), upgrades masked,
    QC expected-rate sanity added; documented in CHANGELOG/tracker.
    *(Ops limitation — listed for completeness of the record.)*
+7. **Feature resolution can identify the collection session.** Every attack
+   execution occupies a narrow, non-overlapping time window, so any feature
+   that resolves time at sub-session resolution identifies the *session*
+   rather than the behaviour. The step3-v1 continuous hour-of-day encoding
+   did exactly this: a session-grouped screen measured train FNR 0.0000 with
+   held-out FNR 0.8836 (gap +0.88), i.e. a perfect training fit with no
+   transfer, which also masked the behavioural features' real held-out
+   benefit. *Source:* pre-registration §10 entry 3 (2026-10-20);
+   `docs/analysis-schema.md` §Step 3. *Handled:* the feature was removed
+   (step3-v2, coarse day-part), and `analysis/feature_admission.py` now
+   screens every candidate group session-grouped and **fails** the freeze if
+   a rejected group is still active. *Residual limitation:* the screen is
+   empirical — a feature that identifies a session only weakly, or only
+   under a particular collection schedule, could still pass; the mitigation
+   is that the test week uses the same scheduling logic as the training
+   weeks, and the screen is re-run on the full weeks 1–2 corpus at A5.
+8. **The false-positive budget admits two defensible readings.** §8's
+   "matched 5% aggregate budget" did not pin the operating point each arm
+   is held to, and the two arms are constrained asymmetrically (VSCT
+   per-stratum by construction; the global threshold only in aggregate). On
+   the week-1 dev corpus the global threshold placed **49.9%** of its
+   benign false-positive rate in the low stratum at the 5% aggregate budget.
+   *Source:* pre-registration §10 entry 2 (2026-10-20). *Handled:* the
+   primary endpoint is read at a per-stratum-matched operating point, the
+   aggregate-budget reading is a mandatory co-reported secondary, and both
+   are computed and reported for every condition with their achieved
+   per-stratum rates. *Residual limitation:* the two readings answer
+   different questions and can disagree in sign; the thesis reports both
+   with their FP profiles rather than selecting one post hoc.
 
 ## Design / statistics
 

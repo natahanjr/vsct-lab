@@ -547,3 +547,33 @@ Keep the Windows VM stopped during Linux-only work if RAM gets tight.
   `run-day.sh` preflight (reachability + win1 interactive session; abort
   exit 4, state untouched; `plan.sha256` bumped). Next: rows 14–15 at
   03:30 EAT (00:30Z) on 21 Oct.
+
+- **2026-10-20 (analysis) — two defects found and fixed before the freeze.**
+  A review of the week-1 dev corpus surfaced (a) a **budget asymmetry** in the
+  §8 primary endpoint — VSCT enforces the ≤ τ_FP ceiling *per stratum by
+  construction* while the global-threshold baseline was constrained only
+  *in aggregate*, so on the dev corpus the baseline reached a **49.9 %**
+  benign FP rate in the low stratum at the 5 % aggregate budget and the
+  comparison measured error-budget allocation rather than detection
+  (Δ = −0.494); and (b) a **session-fingerprint feature** — the step3-v1
+  continuous hour-of-day encoding resolved the collection session rather
+  than the behaviour, giving a train FNR of 0.0000 against a held-out FNR of
+  0.8836 (gap +0.88) and masking the behavioural features' real held-out
+  contribution (without it: 0.7460 / 0.8384). Both were found and fixed
+  **before** the test week was collected, scored or examined.
+
+  Changes: `analysis/features.py` step3-v1 → **step3-v2** (continuous
+  hour-of-day removed; coarse 4-level `temp.daypart` added; feature space
+  154 → 156 keys); **new** `analysis/feature_admission.py` — a
+  session-grouped admission screen that fails the freeze if a rejected
+  group is still active; `analysis/evaluate.py` now computes **both**
+  budget readings (`--budget matched|aggregate`, default `matched`) and adds
+  the execution-level secondary, the execution-clustered bootstrap CI, the
+  end-to-end vs ML-layer FNR view and the alert-volume proxy (score exports
+  gained `exec_id` and `rule_level`); `analysis/baseline.py` exports those
+  two fields. Governance: pre-registration **§10 entries 2–4** appended
+  (append-only, §8 body untouched) with the hash chain extended in
+  `docs/pre-registration.sha256`; the thesis document, `analysis-schema.md`,
+  `remaining-work.md`, `thesis-alignment.md` and `limitations-inventory.md`
+  updated to match. **Outstanding: supervisor sign-off on the three §10
+  entries (tracker F7, due 2026-10-28 12:00 EAT, same deadline as F1).**

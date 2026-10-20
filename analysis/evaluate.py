@@ -428,16 +428,19 @@ def main() -> int:
                     default="test")
     ap.add_argument("--primary-stratum", default="low",
                     choices=list(STRATA))
-    ap.add_argument("--budget", choices=["matched", "aggregate"],
-                    default="matched",
+    ap.add_argument("--budget", choices=["aggregate", "matched"],
+                    default="aggregate",
                     help="which false-positive budget the PRIMARY endpoint is "
-                         "read under. 'matched' (default): the global-threshold "
+                         "read under. 'aggregate' (default): the "
+                         "pre-registered reading — each arm at the operating "
+                         "point it was calibrated to, and the policy stated in "
+                         "proposal §3.8. 'matched': the global-threshold "
                          "baseline is re-derived at the per-stratum-compliant "
                          "threshold, so both arms carry the same per-stratum "
-                         "FP guarantee and the comparison isolates detection. "
-                         "'aggregate': each arm is used at the operating point "
-                         "it was calibrated to (v1.0 reading). Both are always "
-                         "computed and reported.")
+                         "FP guarantee and the comparison isolates detection "
+                         "rather than error-budget allocation. Both readings "
+                         "are ALWAYS computed and reported; this flag only "
+                         "selects which one is labelled primary.")
     ap.add_argument("--bootstrap", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--name", help="report name (default <treat>-vs-<base>-"

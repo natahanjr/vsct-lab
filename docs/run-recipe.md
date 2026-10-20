@@ -58,6 +58,27 @@ for spec in "static global rf" "static stratum rf" "all global xgb" \
 done
 ```
 
+**Freeze gates (new, 2026-10-20) — run after the six condition runs and
+require exit 0 before the A6 freeze.** G1 is the generalization gate (the
+session-fingerprint signature), G2 the per-stratum calibration-stability gate;
+both come from the mock examiner's review (X3, X5) and both are recorded in
+`docs/a5-a6-runsheet.md` §2.1.
+
+```bash
+$PY analysis/feature_admission.py --day 2026-10-17 --day 2026-10-18 ... \
+    --split train --folds 5 --learner xgb        # exit 0 required
+$PY analysis/freeze_gates.py \
+    --reports analysis/out/C1-w12.report.json analysis/out/C2-w12.report.json \
+              analysis/out/C3-w12.report.json analysis/out/C4-w12.report.json \
+              analysis/out/C5-w12.report.json \
+    --scores  analysis/out/scores-C1-w12.ndjson.gz \
+              analysis/out/scores-C4-w12.ndjson.gz \
+    --json analysis/out/a5-gates.json             # exit 0 required
+```
+
+A failure at either gate is a method decision for the supervisor — escalate,
+do not pass it silently.
+
 Paired evaluations (dev-flagged: no test split exists yet — these are
 verification/sizing reports, not results):
 

@@ -9,3 +9,23 @@ Post-freeze appends (§10 deviations log is append-only; hash chain of custody):
 2026-10-18  §10 entry 1 — benign-only calibration clarification (pre-test-week)
             file SHA-256 after append:
             9bd169c189ef84388d474cc9903842433da31e42dce5c95f9e09b25f99a627d7
+2026-10-20  §10 entries 2-4 — (2) per-stratum-matched budget reading of the §8
+             primary endpoint (aggregate-budget reading retained as a mandatory
+             co-reported secondary); (3) feature set step3-v1 -> step3-v2
+             (continuous hour-of-day removed, coarse day-part added);
+             (4) session-grouped feature admission screen + execution-level /
+             cluster-robust / end-to-end / alert-volume secondaries.
+             All pre-test-week; no test-week data existed or was used.
+             file SHA-256 after append:
+             3e1200268dc05e5c599494581d7cbc84c297925a54dade669f6dd059a57bc163
+2026-10-20  §10 entries 2-4 REVISED IN PLACE before supervisor sign-off
+             (no signature had been given; the chain records both hashes).
+             Revision: entry 2's budget reading now leaves the pre-registered
+             AGGREGATE-budget primary endpoint unchanged and adds the
+             per-stratum-matched reading as a MANDATORY co-reported secondary,
+             matching the mock examiner review (docs/examiner-review-20261020.md
+             X4) and the deviation table's reading rules. Entries 3 and 4
+             unchanged. Prior hash (superseded, recorded for completeness):
+             3e1200268dc05e5c599494581d7cbc84c297925a54dade669f6dd059a57bc163
+             file SHA-256 after revision:
+             f08487ddf7e080cb2562d75af9f61f45c2cab26bc216f96c4022190a8d70f6fc

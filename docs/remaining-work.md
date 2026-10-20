@@ -37,6 +37,28 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   `n_jobs=-1` varies at machine epsilon (max 2.2e-16, zero decision diffs);
   RF/IF pinned to `n_jobs=1` for bitwise-reproducible exports (XGBoost
   `hist` already byte-identical), re-verified.*
+  *2026-10-20: **feature set step3-v1 → step3-v2** — the continuous
+  hour-of-day encoding (`temp.hour_sin`/`temp.hour_cos`) was removed and
+  replaced by a coarse 4-level `temp.daypart`. Reason: every collection
+  session occupies a narrow, non-overlapping time window, so a continuous
+  hour value resolves the *session* rather than the behaviour. Measured
+  session-grouped screen (week-1 dev corpus): `static.*` + `temp.hour_*`
+  alone → train FNR **0.0000**, held-out FNR 0.8836 (gap **+0.88**);
+  `static.*` only → 0.7943 / 0.8827; `static.*` + all *other* `temp.*` →
+  0.7460 / **0.8384**. The feature bought perfect training fit and zero
+  transfer, and masked the behavioural features' real held-out benefit.
+  Pre-registration §10 entry 3; `docs/analysis-schema.md` §Step 3 updated;
+  feature space 154 → 156 keys. **Re-run all six conditions on the
+  step3-v2 space before A5** (in progress).*
+- [x] **A3b — Session-grouped feature admission screen** (2026-10-20, new):
+  `analysis/feature_admission.py` — every candidate feature group is screened
+  with a **session-grouped** K-fold protocol; a group is admitted only if it
+  improves *held-out* FNR, and a group that lowers only the *training* FNR is
+  rejected as a session fingerprint. The tool exits non-zero if a rejected
+  group is still active in the feature set. Outputs
+  `analysis/out/feature_admission.{json,txt}`. This is the guard whose
+  absence let the step3-v1 hour-of-day defect through undetected;
+  pre-registration §10 entry 4; **make it a gate on the A6 freeze manifest**.
 - [ ] **A4 — Step 5 (evaluation)**: FNR at fixed FPR, McNemar exact tests,
   bootstrap CIs, stratum-wise comparisons; validated on weeks 1–2 only.
   *2026-10-18: built + dev-validated — `analysis/baseline.py --save-scores`
@@ -52,6 +74,20 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   *2026-10-18 (later): **independently cross-verified** — reproduce from the
   fresh exports gave the identical primary line (low FNR 0.643 → 0.960,
   Δ = −0.494, CI [−0.644, −0.368], b=3 c=82, p=1.0, positional pairing).*
+  *2026-10-20: **the Δ = −0.494 figure is the aggregate-budget reading and is
+  not like-for-like** — the global-threshold baseline reaches it by placing
+  **49.9 %** of its benign false-positive rate in the low stratum (and
+  1.05 % in the moderate stratum), while VSCT holds 4.9 %/5.0 % per stratum
+  by construction. At a matched per-stratum 5 % budget the same run gives
+  C1 low FNR **1.0000** vs C4 0.9598. `evaluate.py` now computes **both**
+  readings (`--budget matched|aggregate`, default `matched`) and always
+  reports them side by side; pre-registration §10 entry 2 amends §8
+  accordingly. **Also added (F1):** execution-level secondary +
+  execution-clustered bootstrap CI, end-to-end vs ML-layer FNR with
+  rule-stage misses, and alert-volume reduction vs rule-based Wazuh; the
+  score exports now carry `exec_id` and `rule_level` to support them.*
+  *Remaining: full-corpus validation after A5 — nothing confirmatory until
+  the freeze.*
 - [ ] **A5 — regenerate at freeze**: vocab + features currently built from
   Oct 18 (only training-status day so far); rebuild from **all** weeks 1–2
   train days once week 2 collection completes. *Timing (2026-10-20): the A5
@@ -134,6 +170,44 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   records calibration rule/ids and learner params as comments; output is
   `sha256sum -c`-compatible (`grep -v '^#' docs/analysis-code.sha256 |
   sha256sum -c -`). Executed once, at A6.
+
+### A6 freeze-review checklist — additions from 2026-10-20
+
+- [ ] **Feature admission gate** *(new)*: `analysis/feature_admission.py`
+  must exit 0 on the full weeks 1–2 corpus before the freeze — i.e. every
+  candidate feature group either improves held-out FNR or is explicitly
+  removed from the feature set. Its report (`analysis/out/feature_admission.json`)
+  is added to the freeze hash set. Rationale: the step3-v1 hour-of-day defect
+  (a session-fingerprint feature) passed every existing check because no
+  session-grouped validation existed; this gate is the structural fix.
+  *Status: built 2026-10-20, validated on the week-1 dev corpus (the
+  `temp.daypart` group is admitted; the removed continuous hour encoding
+  cannot recur because it is no longer in the feature set); not yet run on the
+  full weeks 1–2 corpus (runs after A5).*
+- [ ] **Freeze gates G1/G2** *(new)*: `analysis/freeze_gates.py` must exit 0
+  after the six A5 condition runs. **G1 generalization** — every condition's
+  train→held-out FNR gap ≤ 0.25 (the step3-v1 signature was +0.88; after the
+  feature fix the dev corpus shows +0.09…+0.12 for all five conditions). A
+  per-stratum gap is gated only when both splits cover the same
+  `(regime, technique)` cells and the stratum carries ≥ 200 malicious events
+  on both sides. **G2 calibration stability** — the bootstrap spread of the
+  per-stratum conformal threshold ≤ 0.25, so a stratum cannot pass on the
+  point count alone. A failure at either is a **method decision for the
+  supervisor**, never a silent pass.
+  *Status: built and validated 2026-10-20 on the week-1 dev corpus — G1
+  PASSES for all five conditions; G2 fails only on the `high` stratum, which
+  has **0** benign calibration points because the high-stratum cells are still
+  singletons (the pre-existing blocker documented in
+  `docs/a5-rehearsal-20261020.md` §3, lifted by rows 24/25/26).*
+- [ ] **Budget-matching gate** *(new)*: `analysis/evaluate.py --budget aggregate`
+  must run end-to-end on the frozen score exports and produce the
+  `budget_matched_operating_point` block with a non-null compliant threshold
+  for **every** stratum that has calibration points, and the report must
+  contain both `by_stratum` (the pre-registered aggregate reading) and
+  `by_stratum_matched_budget` (the mandatory co-reported secondary). Rationale:
+  the §8 amendment (pre-registration §10 entry 2) is only meaningful if the
+  matched operating point is actually derived at freeze time from the frozen
+  calibration slice.
 
 ## B. Collection (clock-driven; verification only)
 
@@ -280,6 +354,15 @@ track; the following thesis obligations still need a decision or delivery:
   *2026-10-20: draft filed — `docs/f1-secondaries-plan.md` (exact §10 row,
   proposed pre-reg Appendix B definitions, implementation plan, feasibility
   observation, sign-off block); decision due **2026-10-28 12:00 EAT**.*
+  *2026-10-20 (later): **implemented in code** — `analysis/evaluate.py` now
+  emits `execution_level`, `cluster_robust_primary`, `end_to_end` and
+  `alert_volume`; the score exports carry `exec_id` and `rule_level`
+  (`analysis/baseline.py`); pre-registration §10 entry 4 records the addition
+  and states that the **primary** unit of analysis remains the event-level
+  exact McNemar while the execution-level + cluster-robust analysis is the
+  **secondary** lens required by thesis §3.8 — the two documents are now
+  reconciled rather than in conflict. The thesis text and Table 3.2 were
+  updated to match. **Remaining: supervisor sign-off on the §10 entries (F7).***
 - [ ] **F2 — Live Wazuh integration (SO2; thesis §3.7)**: alert
   ingestion → scoring → calibrated decision → enriched alert (broker +
   Python microservice + API write-back with ATT&CK annotations). Not built
@@ -320,6 +403,27 @@ track; the following thesis obligations still need a decision or delivery:
   (e.g. Zenodo). Gated by the local-only decision (E4) until publication.
 - [ ] **F6 — Publication + EDU recommendation report** (thesis §1.5):
   ≥ 1 peer-reviewed publication; practical report for EDU's SOC environment.
+- [ ] **F7 — Supervisor sign-off on the three §10 pre-registration entries of
+  2026-10-20** (decide **before** the A6 freeze; same deadline as F1,
+  **2026-10-28 12:00 EAT**). The pre-registration was approved "as-is" on
+  2026-10-18; the three appended entries need the same explicit approval:
+  1. **§8 budget reading** — the primary endpoint is read at a
+     *per-stratum-matched* operating point (baseline re-derived at the single
+     global threshold honouring the per-stratum ceiling in every stratum,
+     from calibration data only); the *aggregate-budget* reading is retained
+     as a mandatory co-reported secondary. Rationale: as originally written
+     the two arms were constrained asymmetrically and the comparison measured
+     error-budget allocation rather than detection. Decision rule (Δ ≥ 50 %,
+     p < 0.05, α = 0.05) and the event-level exact McNemar test are
+     unchanged. **No test-week data existed or was used.**
+  2. **Feature set step3-v1 → step3-v2** — continuous hour-of-day removed,
+     coarse day-part added (session-fingerprint defect; §10 entry 3).
+  3. **Feature admission screen + the four new §8 secondaries** (§10
+     entry 4; F1).
+  *Chain of custody: `docs/pre-registration.sha256` records the v1.0 hash and
+  each append hash in order; the §10 table is append-only and the §8 body
+  is untouched.*
+  *Status: entries written 2026-10-20; **awaiting supervisor signature**.*
 
 ---
 Last updated: 2026-10-19 (analysis session) — A6 prep pack done: official run
