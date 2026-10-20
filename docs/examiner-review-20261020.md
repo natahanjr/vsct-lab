@@ -246,7 +246,9 @@ document itself. Recording them so the review is not read as an open list:
 
 **Chapter One:** the seven recommended edits (a)–(g) have been applied to the
 live thesis document (2026-10-20), together with the user's own additional
-revisions; the paste-ready reference is `docs/ch1-paste-ready-edits.md`. The
+revisions (the edit-by-edit record was folded into the analysis session's
+audit trail and the document itself; the standalone paste-ready sheet was
+withdrawn as redundant). The
 reference list was verified against the primary sources and three corrections
 were made (Delvin & Rojali pages 542–563 → **243–258**; DOIs added for both
 Chamkar entries and Delvin; Bai et al. now cites the peer-reviewed IEEE ISI
