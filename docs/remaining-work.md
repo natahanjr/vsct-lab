@@ -449,3 +449,16 @@ recovery; `run-day.sh` preflight landed and `collection/plan.sha256` bumped
 A5/A6 run sheet filed (`docs/a5-a6-runsheet.md`) with the corrected 28–29 Oct
 freeze window and the row-30 pacing arithmetic.*
 Unchanged: A5/A6 window (~25–28 Oct) and the freeze-before-session-#31 rule.
+
+### Thesis document tooling (2026-10-20)
+
+- `~/edf_thesis_proposal/toc_rebuild.py` — rebuilds the thesis Table of
+  Contents and List of Tables page numbers from the rendered PDF and
+  re-labels each List-of-Tables entry from the caption actually in the body.
+  The TOC/LoT are **plain text, not Word fields**, so they silently went
+  stale when the content grew (the 2026-10-18 version was 32 pages; the
+  document is now 47). Run after any content change:
+  `soffice --headless --convert-to pdf --outdir . *.docx && ~/.venvs/docxtools/bin/python toc_rebuild.py`
+  — it is idempotent (a second run reports 0 entries changed) and prints
+  a diff of what it changed. Verified: 47 TOC/LoT page numbers, 0 mismatches
+  against the rendered PDF.
