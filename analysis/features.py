@@ -15,9 +15,18 @@ Implements pre-registration §5 on the labeled stream from Step 2:
     event against the entity's inter-event gap history (log-gaps, EWMA);
     short behavioral sequence features with bounded lag (≤ 15 s within the
     window): counts of sudo-like (S), exec-like (E) and sensitive-access-like
-    (F) events plus the ordered patterns S→E, E→F, S→F, S→E→F.
+    (F) events plus the ordered patterns S→E, E→F, S→F, S→E→F; and a coarse
+    4-level UTC day-part (night / morning / afternoon / evening).
 
 Design rules (frozen in this code):
+
+  * **No feature may identify a collection session.** A feature that resolves
+    the session (rather than the behaviour) lets a tree ensemble memorise the
+    training sessions and transfers nothing to unseen sessions. step3-v1's
+    continuous hour-of-day violated this and was removed in step3-v2 (see the
+    DAYPARTS note above). Every candidate feature group is screened by
+    `analysis/feature_admission.py` (session-grouped, held-out admission
+    test) before it is admitted to the active feature set.
 
   * Entity key = ``<agent>|<user>``; user resolution priority: Windows
     subject/target user → `srcuser` → pam "for user X(uid=N)" → sshd
@@ -57,8 +66,25 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "out")
 
-FEATURES_VERSION = "step3-v1"
+FEATURES_VERSION = "step3-v2"
 VOCAB_FILE = os.path.join(OUT, "features.vocab.json")
+
+# Coarse time-of-day context. step3-v1 carried `temp.hour_sin` / `temp.hour_cos`
+# — a *continuous* hour-of-day value with millisecond resolution. Because every
+# collection session occupies a narrow, non-overlapping time window, that
+# feature is a near-perfect *session identifier*: a tree ensemble can split the
+# continuous arc at arbitrary precision and separate the training sessions
+# perfectly, while carrying no information to unseen sessions. Measured on the
+# week-1 dev corpus (session-grouped check, see analysis/feature_admission.py):
+#   static.* + temp.hour_*  -> train FNR 0.0000, held-out FNR 0.8836 (gap +0.88)
+#   static.* only            -> train FNR 0.7943, held-out FNR 0.8827 (gap +0.09)
+#   static.* + everything else (no hour) -> train FNR 0.7460, held-out 0.8384
+# i.e. the continuous hour feature bought perfect training fit and **zero**
+# transfer, and it masked the genuine held-out benefit of the behavioural
+# features. step3-v2 replaces it with a 4-level day-part categorical, which
+# keeps the legitimate contextual signal (night vs business hours) but cannot
+# resolve a single session. No outcome data from the test week was used.
+DAYPARTS = ["night", "morning", "afternoon", "evening"]
 
 BUCKET_MS = 60_000          # entity window: 60 s
 SEQ_LAG_MS = 15_000         # bounded lag for ordered sequence patterns
@@ -122,6 +148,24 @@ def map_uid(v) -> str:
     if s == UNSET_AUID:
         return "unset"
     return UID_NAMES.get(s, f"uid:{s}")
+
+
+def daypart_of(ts_ms: int) -> str:
+    """Coarse UTC time-of-day bucket (4 levels).
+
+    Deliberately coarse: a continuous hour-of-day value resolves a single
+    collection session (see the DAYPARTS note at the top of this file), which
+    turns the feature into a session identifier. Integer hour + 6 h buckets
+    cannot.
+    """
+    h = (int(ts_ms) // 3_600_000) % 24
+    if h < 6:
+        return "night"
+    if h < 12:
+        return "morning"
+    if h < 18:
+        return "afternoon"
+    return "evening"
 
 
 # ------------------------------------------------------------ extraction
@@ -324,8 +368,9 @@ def feature_keys(vocab: dict) -> list[str]:
         "temp.count_60", "temp.z_count", "temp.z_gap",
         "temp.seq.n_S", "temp.seq.n_E", "temp.seq.n_F",
         "temp.seq.SE", "temp.seq.EF", "temp.seq.SF", "temp.seq.SEF",
-        "temp.hour_sin", "temp.hour_cos",
     ]
+    for dp in DAYPARTS:
+        keys.append(f"temp.daypart={dp}")
     for fam in SOURCE_FAMILIES:
         keys.append(f"temp.src.{fam}")
     for fam in GROUP_FAMILIES:
@@ -547,9 +592,8 @@ def build_day(day: str, vocab: dict, state: TemporalState) -> dict:
                             if p.get(pk):
                                 feats[f"temp.seq.{pk}"] = 1.0
                                 pattern_counts[pk] += 1
-                    hour = (ts / 3_600_000.0) % 24
-                    feats["temp.hour_sin"] = math.sin(2 * math.pi * hour / 24)
-                    feats["temp.hour_cos"] = math.cos(2 * math.pi * hour / 24)
+                    dp = daypart_of(ts)
+                    feats[f"temp.daypart={dp}"] = 1.0
 
                 if tok[0]:
                     tok_counter["S"] += 1

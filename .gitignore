@@ -23,3 +23,6 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+
+# Local snapshot directories created by the analysis session
+analysis/out.bak-*/

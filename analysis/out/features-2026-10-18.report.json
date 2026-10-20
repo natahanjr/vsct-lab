@@ -3,12 +3,12 @@
   "day": "2026-10-18",
   "entities": 101,
   "events": 80731,
-  "features_version": "step3-v1",
+  "features_version": "step3-v2",
   "input_file": "analysis/out/dataset-2026-10-18.ndjson.gz",
   "input_sha256": "312553c5225abd07758353847bb9d7521086302eb0a64d0b5ebf624695174c5f",
-  "output_bytes": 5974224,
+  "output_bytes": 4377097,
   "output_file": "analysis/out/features-2026-10-18.ndjson.gz",
-  "output_sha256": "42396811ef8b2ebf15b4c9556e4468f4b2e9e69cc3ce89ada5713dc8c7f266e5",
+  "output_sha256": "ef4de418ab62f09a2c9e23d7cc95056ab6f66909f0e24a465290edf0fc9e3c96",
   "pattern_buckets": {
     "EF": 100,
     "SE": 52,
@@ -27,5 +27,5 @@
     "S": 39872
   },
   "vocab_file": "analysis/out/features.vocab.json",
-  "vocab_sha256": "f4f953ea3698b654c062855b8f1b9d401533fce1d888ed2512f03562fc69641c"
+  "vocab_sha256": "4b272ebb36184b7103e6a9efdc06e389d0bb1bdfc23b28ed71b06774aa9a7dde"
 }
