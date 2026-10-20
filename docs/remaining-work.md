@@ -462,3 +462,11 @@ Unchanged: A5/A6 window (~25–28 Oct) and the freeze-before-session-#31 rule.
   — it is idempotent (a second run reports 0 entries changed) and prints
   a diff of what it changed. Verified: 47 TOC/LoT page numbers, 0 mismatches
   against the rendered PDF.
+- `~/edf_thesis_proposal/docx_bold_fix.py` — repairs the **bold lead-in
+  style** on the three list items whose lead-in run had absorbed the whole
+  item (a text replacement that covered the entire bold run wrote the
+  sentence into it, so the item rendered fully bold). The house style is
+  *bold lead-in label + regular body*, as on the sibling items. Two of the
+  three were amended in the analysis session's passages (§3.2 testbed, §3.6
+  replication model); the third (the Windows endpoint item) was amended in
+  the parallel session and showed the same pattern. Idempotent.
