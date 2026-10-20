@@ -85,3 +85,57 @@ statement that the microservice is implemented and demonstrated end-to-end on
 the selected technique path, and the corresponding scope limitation in §3.9
 dropped. The decision itself is tracked in `docs/remaining-work.md` §F2 and
 `docs/f2-options-memo.md`; the deadline for it is the A6 freeze.
+
+---
+
+## Alignment audit against the base paper (2026-10-20, second pass)
+
+Every sentence in the amended document that cites **Chamkar et al. (2025)** was
+checked against the paper's own text (J. Cyb. Priv. 5(2), 34, CC BY 4.0; full
+text retrieved). 29 attributions were audited; the numerical and factual ones
+are exact:
+
+| Claim in the thesis | Paper's own statement | Verdict |
+|---|---|---|
+| RF 97.2 % accuracy, 78 % FP reduction, sub-100 ms latency | abstract + §4.2: RF accuracy 0.972; FPs 23 %→5 %; "all models … below 100 ms" | ✅ exact |
+| FN rose 4 %→7 %; 73 % of misses priv-esc; 68 % low-volume; 39 % high/critical | §4.5 verbatim | ✅ exact |
+| Static per-event representation (timestamp components, event type, source/destination addresses, severity) | §3.2 Table 2 feature list | ✅ exact |
+| Their mitigations: ensemble voting, contextual enrichment, risk-based thresholding | §4.5 | ✅ exact (all three named) |
+| No per-technique detection rates, no significance test for the FN increase, no base rates for the low-volume claim | §4.5 reports one FN breakdown only; t-tests/bootstrap are for **latency**; no attack base rates given | ✅ exact |
+| Labels derived from Wazuh's own severity field (circularity) | §3.4 "Explicit Threat Level Labeling" + K-Means clustering labels | ✅ exact |
+| 15,427 events, controlled laboratory, 12 endpoints, three months | §3.2 | ✅ exact |
+| RF inference ≈ 45 ms; linear to 500 events/s | abstract + §4.1 | ✅ exact |
+| "available on request" (data availability) | Data Availability Statement | ✅ exact |
+
+**Three misalignments found and corrected in this pass:**
+1. **The static feature list did not match the implementation.** The document
+   described the static set as "event type/name, source and destination
+   identifiers, severity, and the Wazuh rule identifiers and groups"; the
+   implemented set (121 static keys) contains **no address or port fields** and
+   does contain rule level/id/group, decoder and log source, agent, user/entity,
+   Windows event id / Linux audit type, action indicators and log length. §3.5
+   now states the implemented set exactly and declares the three departures from
+   the published baseline list (time components omitted; rule identifiers and
+   groups added; address/port fields not carried), each with its reason.
+2. **An internal contradiction on Sysmon.** §1.6 still read "Windows Event
+   Logs with Sysmon" while the next paragraph stated that Sysmon is not
+   deployed; §1.6 now names the channels actually used. Appendix A's tooling
+   column (Caldera / Atomic Red Team / Metasploit) now names the study's own
+   instrumented playbooks.
+3. **An unsupported quantifier and an imprecise capability list** in Chapter
+   Two: "The literature **consistently** reports" → "Recent work reports", and
+   the Wazuh capability list now matches the source's own list (host-based
+   intrusion detection, file-integrity monitoring, vulnerability detection and
+   log analysis in one freely available stack).
+
+**Two citations added in parallel were verified as real, not hallucinated:**
+- *Sah, S. (2026). Evaluation and Enhancement of Wazuh Detection Coverage Against MITRE ATT&CK Techniques in a Linux Environment.* Zenodo preprint, DOI **10.5281/zenodo.20623506** (record retrieved, Sagar Sah, 10 Jun 2026) — the thesis entry matches the record exactly.
+- *Henshaw, C., & Karmakar, G. (2026). From Noise to Signal: Improving Security Log Anomaly Detection Using LLMs with Endpoint-Specific Logs.* arXiv **2608.19938** (20 Aug 2026) — real, with the quoted 68.6 % Wazuh false-negative figure on endpoint authentication anomalies.
+
+**New deviation-table row 16 — replication fidelity of C1** — records every
+departure of the replicated baseline arm from the published pipeline (the three
+feature-set adaptations; no SMOTE; no random 80/20 split; fixed vocabulary in
+place of importance pruning; the operating point set by the shared calibration
+procedure rather than the baseline's default threshold), with the rationale that
+the departures follow from the study's own design requirements and advantage
+neither arm.
