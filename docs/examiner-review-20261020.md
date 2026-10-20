@@ -157,3 +157,72 @@ the thesis's contribution both defensible and stronger than currently written.
 *Reviewer: mock examination, 2026-10-20. Based on the approved thesis document
 of 2026-10-18, the hash-chained pre-registration, and the executed collection
 and analysis state through 2026-10-20.*
+
+---
+
+## G. Chapter One — focused review (added 2026-10-20, after full §1.1 read)
+
+### G.1 Is the proposal workable?
+**Yes — with three named conditions, all of which are already in the repo's
+control loop.** Evidence, not opinion:
+
+| Workability test | Finding |
+|---|---|
+| Is the design executable? | **Yes** — 13/45 sessions collected, every A5 gate green, the whole analysis chain (parser → dataset → features → baseline → evaluate → calib_check → freeze_manifest) implemented and rehearsed end-to-end (25 min, estimate confirmed). |
+| Are the objectives measurable? | **Yes** — one pre-specified primary endpoint, pre-registered power analysis, matched budget, identical-stream pairing. |
+| Is the corpus achievable? | **Yes** — 45 rows yield 15 executions per (technique, regime) cell (≥ 12 promised); labeled corpus already 503k events / 116k malicious at 13/45 sessions (target ≥ 60k). |
+| Is the timeline survivable? | **Yes, if the freeze window is protected** — collection ends 5 Nov, confirmatory analysis 5–12 Nov, writing 12–20 Nov; the pinch point is 28–29 Oct (A5 + A6 + the F1/F2 decisions), not November. |
+| What could make it unworkable? | (i) the A5 generalization gate failing (X3); (ii) F2 not decided by 28 Oct 12:00; (iii) Chapter 3/4 text not amended, so the method chapter does not match the executed study (X2/X6/X7). None is a show-stopper; all three are closable inside the current window. |
+
+### G.2 Are the objectives legitimate against the base paper and the literature?
+
+**General objective** — *"design, implement, and evaluate a volume-adaptive ML framework that reduces false negatives for stealthy privilege escalation in Wazuh-based SOC detection without degrading false-positive performance."*
+Legitimate and well-anchored: it is the direct negation of the base paper's self-reported regression (FN 4 %→7 %; 73 % priv-esc; 68 % low-volume), and "without degrading FP performance" operationalises the matched-budget design. **One edit:** add the per-stratum qualifier (see G.3(d)).
+
+**Specific objectives**
+
+| # | Objective | Legitimacy | Condition |
+|---|---|---|---|
+| 1 | Replicate & characterize: RF + static features + global threshold; per-regime priv-esc FNR; ≥ 12 execs per technique per regime; ≥ 60k labeled events | **Legitimate.** Method (not numbers) replication is the right call given the baseline dataset is unavailable (§3.1's replication policy). All quantities are met by the executed plan (15 execs/cell; 503k events). | Wording: the objective frames two regimes (low/high) while the design has three strata (low/moderate/high) — state that the *primary contrast* is low vs high while moderate is collected and reported. |
+| 2 | Design, implement, integrate: temporal/behavioral features + VSCT as an open-source component **integrated into the Wazuh alert pipeline** (ingestion → scoring → calibrated decision → enriched alert) | **Legitimate in method, conditional in delivery.** The method is named, formally specified and grounded (conformal risk control, SDT, base-rate asymmetry). The *integration* clause is unbuilt. | **This objective's wording must follow the F2 decision.** Under Option A it becomes "…as a documented reference implementation with a specified integration architecture and deployment guide"; under Option B "…integrated on one technique path, demonstrated end-to-end". As written today it promises what `pipeline/` does not contain. |
+| 3 | Evaluate effectiveness: identical held-out stream, matched 5 % budget, **≥ 50 % relative reduction** in low-volume priv-esc FNR (primary), high-volume effect characterized, one-sided McNemar/permutation α = 0.05, 95 % bootstrap CIs | **Legitimate to pre-specify; the target's achievability is the open question.** The 50 % figure is the effect size the prospective power analysis (Appendix A) is built around (N ≈ 90–440 labeled low-volume events at 80 % power), so it is internally coherent. But it currently has **no empirical anchor** — the dev smoke is adverse for the temporal model (X3) and the budget-matching granularity is unpinned (X4). | Keep the target; make the A5 build an explicit **go/no-go checkpoint** on it; pre-commit in §1.5 to honest reporting of a null or partial result. |
+| 4 | Verify operational feasibility & translate: p95 < 100 ms, ≥ 500 eps, overhead, deployment & integration guide | **Legitimate and well-matched to the replicated work's published envelope** (their RF: 45 ms; 500 eps linear). Deliverable depends on F2 (F3 is post-freeze by design). | None beyond the F2 dependency. |
+
+**Conclusion on the objectives:** all four are literature-anchored, measurable and
+executable; exactly one clause (objective 2's "integrated") is contingent on a
+pending decision, and one target (objective 3's ≥ 50 %) needs an empirical
+anchor before the freeze. Nothing here requires re-designing the study.
+
+### G.3 Chapter One — what works, and the seven edits I would require
+
+**What works (an examiner's positives)**
+1. **The pivot paragraph in §1.1 is the strongest sentence in the thesis.** It credits the prior work fully (97.2 % accuracy, 78 % FP reduction, sub-100 ms) and then uses that same work's self-reported regression as the point of departure. Turning prior work into a research problem *without* strawmanning it is the mark of a mature proposal.
+2. **The three deficiencies are mechanism-level and each maps to a design element** (stateless features → temporal/behavioral set; uncalibrated global thresholds → VSCT; unverified mitigations → pre-registered confirmatory protocol). Problem→method traceability is complete; no part of Chapter Three is unmotivated.
+3. **The theoretical framework is load-bearing, not decorative** — SDT supplies the threshold-placement problem, the base-rate fallacy supplies why accuracy misleads and why error costs must be asymmetric, drift theory supplies the holdout design, ATT&CK supplies the technique set and ground truth.
+4. **The gap is scoped against the conformal-security literature, not just against SIEM work** ("network-flow alert triage… graph anomaly detection… but none of this work operates on host-based SIEM telemetry, targets stealthy privilege escalation, or calibrates per event-volume stratum"). That clause pre-empts the most likely "hasn't this been done?" objection.
+5. **The numbers quoted from the base paper are exactly right** (verified line-by-line against the source) — an examiner who checks citations will find nothing misquoted.
+6. EDU/national-defence framing gives real stakes and a real deployment target.
+
+**Required edits**
+- **(a) [Most important] Fix the causal story in §1.1/§1.2: volume vs. stealth.** §1.1 says the study "investigates why stealthy privilege escalation evades ML-enhanced Wazuh detection, **particularly when event volume is low**", but of the three deficiencies only *uncalibrated thresholds* is volume-specific; *stateless representation* is not. The defence (and the fix) is the **interaction**: in a quiet period a stealthy chain emits few correlated events, so a stateless, event-wise representation has almost nothing to correlate — low volume amplifies the statelessness failure. Add 2–3 sentences to §1.1 (or §1.2's first deficiency) making that explicit. Without it, a reviewer can legitimately ask which axis is the real driver.
+- **(b) Tighten the "no method" claim in §1.2.** Because the same paragraph names conformal risk control, the defensible formulation is: *"no method calibrated per event-volume stratum, on host-based SIEM telemetry, for stealthy privilege escalation, has been validated at a matched false-positive budget."* The current "no method validated for this setting" is looser than the surrounding precision.
+- **(c) Add one base-rate sentence in §1.2.** In the low-volume regime the *base rate* of malicious activity differs from the aggregate stream, so a threshold calibrated on the pooled distribution is mis-set twice over (score shift **and** prior shift). This is the theoretical justification for VSCT and it is currently implicit.
+- **(d) §1.3.1: add the per-stratum qualifier** — "…without degrading their false-positive performance **at a matched per-stratum false-positive budget**" (aligns with X4 and with §3.8's "achieved per-stratum rates reported separately").
+- **(e) §1.5: pre-commit to honest reporting.** Add: *"if the pre-registered primary target is not met, the study reports the measured effect with its confidence interval — including a null result — together with the per-stratum false-positive allocation finding."* This protects the candidate in the defense and is honest; it also pre-empts "the candidate had no plan for a null".
+- **(f) §1.6: declare two more delimitations** — Windows endpoints are low+moderate only (no high stratum: ingest ceiling), and Sysmon is not deployed (channels: Security/System + PowerShell 4104 + OpenSSH). Candidates who declare their own boundaries early are rewarded; the same facts buried in D2 look like concealment.
+- **(g) Reference-list hygiene:** ensure both Chamkar et al. entries (2024 SOC best-practice paper; 2025 Wazuh-ML paper) are present and distinguishable — §1.1 cites both, so the list must contain both.
+
+**Chapter One exam questions it should be ready for**
+1. "Which is the real driver — low volume, or stealth?" → (a).
+2. "Conformal risk control already exists in security. What is left for host telemetry?" → §1.2's "adjacent" clause; per-stratum + host telemetry + priv-esc + validated.
+3. "Your baseline hits the aggregate 5 % budget while alerting on ~50 % of quiet-period benign events. Is that a fair comparison?" → X4 (per-stratum-matched secondary + the allocation finding as a first-class result).
+4. "Why should we believe ≥ 50 % is achievable?" → prospective power analysis + the A5 go/no-go + honest reporting (e).
+5. "If the framework does not beat the baseline, what have we learned?" → the per-stratum allocation finding, the characterized failure mode (RQ1), the labelled release.
+
+### G.4 Chapter One — revised mark
+**A− → A− with the seven edits (a)–(g) incorporated.** No structural change to
+Chapter One is required: its architecture (context → mechanism-level
+deficiencies → theoretical lenses → gap → objectives → RQs/H → significance →
+expected outcome → delimitation) is correct, and the problem statement is
+specific, sourced and falsifiable. The single most valuable addition is (a),
+which closes the only genuine logical seam in the chapter.
