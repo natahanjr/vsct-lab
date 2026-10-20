@@ -139,3 +139,32 @@ place of importance pruning; the operating point set by the shared calibration
 procedure rather than the baseline's default threshold), with the rationale that
 the departures follow from the study's own design requirements and advantage
 neither arm.
+
+---
+
+## Final pass (2026-10-20, 13:35 EAT) — tense and readability check before submission
+
+A proposal that reads as if the study were already finished would be a
+credibility problem, so the document was re-read for that specific failure mode
+after the Chapter 2–4 and alignment passes.
+
+- **§4.1 tense corrected.** The re-baselined schedule paragraph had been
+  written as a post-hoc report ("the testbed **was built** and the collection
+  **ran** from 20 October to 5 November 2026, the analysis code **was frozen**
+  …, the confirmatory analysis **ran** …, the chapters **were drafted** …") even
+  though the collection has only just begun (test week 29 Oct – 5 Nov; analysis
+  5–12 Nov). It now reads as the *committed* schedule: "the testbed **is in
+  place** and the collection **runs** from 20 October to 5 November 2026, the
+  analysis code **will be frozen** before the test week **begins** on 29
+  October, the confirmatory analysis **runs** from 5 to 12 November, and the
+  chapters **are drafted** from 12 to 20 November 2026." The six-month envelope
+  and the slack statement are unchanged.
+- **§3.2**: the reference-machine statement now reads "the same reference
+  machine" (the measurements are prospective).
+- **No development-corpus numbers appear anywhere in the document** (verified by
+  scan: no 49.9 %, 16.77, 134.x, 0.643 or 0.96 values), so no development
+  measurement can be mistaken for a confirmatory result. The per-stratum budget
+  findings are described structurally (which threshold honours the ceiling in
+  every stratum) rather than as results.
+- The document is therefore internally consistent with its own status: a
+  **proposal** for a study whose confirmatory week has not yet been collected.
