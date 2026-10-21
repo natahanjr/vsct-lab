@@ -237,3 +237,16 @@
   started ~1 min after the win1 boot, so post-boot SCA churn is the likely
   cause. Accepted under the formal gate and flagged; #15 (1.48) is clean.
   Next: rows 16–17 at the 20:30 EAT cron tonight.
+
+- 2026-10-21T18:07Z — **run #7 complete (rows 16–17; week 2 opens); state advanced.**
+  Both sessions ran through the official driver:
+  - `20261021T173151-low-ep2-t1548_003`: **QC 1.22 eps**, 5/5 executions
+    `rc=0` (r6–r10), markers `vsct_finance`=4 per execution.
+  - `20261021T174923-low-ep2-t1068`: **QC 1.27 eps**, 5/5 executions
+    `rc=0` (r11–r15), markers `vsct_suid`=2 + `backup-helper`=5 per
+    execution.
+  Raw archives pulled: 2026-10-20 **160,727 docs** (re-pull; manifest
+  `e83236ea…`) and 2026-10-21 **12,352 docs** (`205ff3fb…`). Evidence
+  verified 10/10; `mark-verified` 10/10 on the runner → `sync-labels.sh`
+  → ledger **111 exec records**. `state.json = {runs_done:7, next_index:18}`;
+  **rows 1–17 covered**. Next: rows 18–19 at the 20:30 EAT cron on 22 Oct.

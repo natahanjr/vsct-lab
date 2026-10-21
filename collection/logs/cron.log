@@ -67,3 +67,35 @@ session 20261020T005726-medium-win1-t1548_002 done: 5/5 executions rc=0; record 
 [01:15:21Z] pulling raw archives (yesterday catch-up + today) ...
 state: {'runs_done': 5, 'next_index': 14}
 [01:16:03Z] run complete: runs_done=5 next_index=14 fail=1
+[17:31:47Z] run starting: runs_done=6 next_index=16 total=45 n=2 dry=0
+[17:31:49Z] preflight: ubuntu-ep-2 (lab2) reachable
+[17:31:51Z] preflight: attack runner reachable
+[17:31:51Z] session #16 W2: ubuntu-ep-2 low t1548_003 K=5 -> start
+session lock acquired (labels/.session.lock)
+loadgen started on ubuntu-ep-2 (0.5 eps, sudo-share 0.0)
+session 20261021T173151-low-ep2-t1548_003: window 2026-10-21T17:31:51Z .. +900s, 5 x t1548_003 at offsets [201, 418, 574, 689, 819]
+  [1/5] +201s rep=6 20261021T173514-t1548003-ep2-r6 rc=0 ok
+  [2/5] +418s rep=7 20261021T173850-t1548003-ep2-r7 rc=0 ok
+  [3/5] +574s rep=8 20261021T174126-t1548003-ep2-r8 rc=0 ok
+  [4/5] +689s rep=9 20261021T174321-t1548003-ep2-r9 rc=0 ok
+  [5/5] +819s rep=10 20261021T174531-t1548003-ep2-r10 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 1.22 eps  (target stratum [0.0, 2.0)) OK
+session 20261021T173151-low-ep2-t1548_003 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[17:48:53Z] session #16 rc=0
+[17:49:23Z] session #17 W2: ubuntu-ep-2 low t1068 K=5 -> start
+session lock acquired (labels/.session.lock)
+loadgen started on ubuntu-ep-2 (0.5 eps, sudo-share 0.0)
+session 20261021T174923-low-ep2-t1068: window 2026-10-21T17:49:23Z .. +900s, 5 x t1068 at offsets [192, 309, 399, 526, 811]
+  [1/5] +192s rep=11 20261021T175237-t1068-ep2-r11 rc=0 ok
+  [2/5] +309s rep=12 20261021T175434-t1068-ep2-r12 rc=0 ok
+  [3/5] +399s rep=13 20261021T175604-t1068-ep2-r13 rc=0 ok
+  [4/5] +526s rep=14 20261021T175811-t1068-ep2-r14 rc=0 ok
+  [5/5] +811s rep=15 20261021T180256-t1068-ep2-r15 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 1.27 eps  (target stratum [0.0, 2.0)) OK
+session 20261021T174923-low-ep2-t1068 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[18:06:36Z] session #17 rc=0
+[18:07:06Z] pulling raw archives (yesterday catch-up + today) ...
+state: {'runs_done': 7, 'next_index': 18}
+[18:07:30Z] run complete: runs_done=7 next_index=18 fail=0
