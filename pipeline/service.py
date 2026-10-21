@@ -109,6 +109,15 @@ class Service:
             if res.get("errors"):
                 print("write-back bulk had item errors", file=sys.stderr)
 
+    def _summary(self) -> None:
+        lat = sorted(self.lat)
+        e2e = sorted(self.e2e)
+        p95 = lat[int(0.95 * (len(lat) - 1))] if lat else 0.0
+        p95e = e2e[int(0.95 * (len(e2e) - 1))] if e2e else 0.0
+        print(f"in {self.n_in} | emitted {self.n_out} | alerts {self.n_alert} "
+              f"| written {self.n_written} | scoring p95 {p95:.2f} ms | "
+              f"event-to-enriched p95 {p95e/1000:.1f} s", flush=True)
+
     def run(self, idle_exit: float, block_ms: int = 1000) -> int:
         last = time.time()
         while True:
@@ -135,13 +144,7 @@ class Service:
                     self.r.xack(STREAM, GROUP, msg_id)
         # end of stream: close all open 60 s buckets
         self._emit(self.builder.flush())
-        lat = sorted(self.lat)
-        e2e = sorted(self.e2e)
-        p95 = lat[int(0.95 * (len(lat) - 1))] if lat else 0.0
-        p95e = e2e[int(0.95 * (len(e2e) - 1))] if e2e else 0.0
-        print(f"in {self.n_in} | emitted {self.n_out} | alerts {self.n_alert} "
-              f"| written {self.n_written} | scoring p95 {p95:.2f} ms | "
-              f"event-to-enriched p95 {p95e/1000:.1f} s")
+        self._summary()
         return 0
 
 
@@ -167,7 +170,8 @@ def main() -> int:
         return svc.run(args.idle_exit)
     except KeyboardInterrupt:
         svc._emit(svc.builder.flush())
-        print("stopped (flushed open buckets)")
+        svc._summary()
+        print("stopped (flushed open buckets)", flush=True)
         return 0
 
 

@@ -97,6 +97,8 @@ def main() -> int:
         timespec="milliseconds").replace("+00:00", "Z")
     published = 0
     t0 = time.time()
+    print(f"polling {STREAM} since {last_iso} "
+          f"(follow={args.follow}, poll={args.poll_seconds}s)", flush=True)
 
     while True:
         alerts = fetch(last_iso, args.size)
@@ -114,13 +116,15 @@ def main() -> int:
                     time.sleep(target - spent)
         if alerts:
             last_iso = alerts[-1]["wazuh_ts"]
-        print(f"fetched {len(alerts)} | new {len(new)} | total {published}")
+        print(f"fetched {len(alerts)} | new {len(new)} | total {published}",
+              flush=True)
         if args.once:
             break
         if not args.follow:
             break
         time.sleep(args.poll_seconds)
-    print(f"published {published} real Wazuh alerts to {args.stream}")
+    print(f"published {published} real Wazuh alerts to {args.stream}",
+          flush=True)
     return 0
 
 
