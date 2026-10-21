@@ -188,11 +188,14 @@ Wazuh manager (Docker, 4.14.9)          host / pipeline
 
 | Phase | Window (EAT) | Deliverable | Gate |
 |---|---|---|---|
-| P0 | 21-22 Oct | decision recorded; `pipeline/` scaffold; artifact-export design | none |
-| P1 | 22-24 Oct | frozen-artifact export; streaming feature builder; scorer + Redis |
-| P2 | 24-26 Oct | live path on one technique (T1548.002); replay demo; runbook | **live path working by 26 Oct** |
+| P0 | 21-22 Oct | decision recorded; `pipeline/` scaffold; artifact-export design | ✅ 21 Oct |
+| P1 | 22-24 Oct | frozen-artifact export; streaming feature builder; scorer + Redis | ✅ **21 Oct: feature parity 252,695/252,695 exact**; dev artifacts exported |
+| P2 | 24-26 Oct | live path on one technique (T1548.002); replay demo; runbook | ✅ **21 Oct: path demonstrated** (recorded T1548.002 replay + 83 real Wazuh alerts written back); runbook in `pipeline/README.md`; remaining: continuous live-attack demo + dashboard object |
 | P3 | 28 Oct-4 Nov | sustained-rate benchmark (frozen artifacts only), write-back latency, deployment guide | after A6 |
 | P4 | 4-12 Nov | final guide + thesis §3.7 text with measured numbers | results in hand |
+
+**Evidence:** `docs/f2-demo-20261021.md` (feature parity, Redis path, real
+Wazuh write-back, dev-artifact caveats).
 
 **Non-negotiables:** A5/A6 window (27-28 Oct) and the test week (28 Oct-4 Nov)
 are fixed; the benchmark never runs during a collection batch (20:30-21:30
