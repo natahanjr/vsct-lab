@@ -67,9 +67,9 @@ peer-reviewed IEEE ISI version alongside the arXiv preprint).
 ## Chapter Four
 | § | Change | Reason |
 |---|---|---|
-| 4.1 | The plan now states the **executed** schedule (testbed and collection 20 Oct – 5 Nov 2026; code frozen before the test week began on 29 Oct; confirmatory analysis 5–12 Nov; chapters drafted 12–20 Nov), with the remaining months as slack for review, defence and submission | examiner finding X7 (the plan no longer matched reality) |
+| 4.1 | The plan now states the **executed** schedule (testbed and collection 20 Oct – 4 Nov 2026; code frozen before the test week began on 28 Oct; confirmatory analysis 5–12 Nov; chapters drafted 12–20 Nov), with the remaining months as slack for review, defence and submission | examiner finding X7 (the plan no longer matched reality) |
 | 4.1 | Fallback paragraph rewritten around the two real decision points — the corpus rebuild and the code freeze (both before the test week) and the supervisor sign-off of the deviation log — and the row-30 early manual collection described, with the freeze-through-week-2-minus-one-session alternative retained as a documented fallback | matches the executed run sheet (`docs/a5-a6-runsheet.md`) |
-| Table 4.1 | Re-baselined: month headers now read M1 (20–31 Oct 26) … M6 (Feb–Mar 27); all nine activity rows restated against the executed schedule (setup done; collection weeks 1–2 on 20–28 Oct; final week-2 session and freeze 28–29 Oct; test week 29 Oct – 5 Nov; confirmatory evaluation 1–10 Nov; writing from 12 Nov; review/defence/submission Nov–Mar) | the table previously implied a December collection and a January evaluation |
+| Table 4.1 | Re-baselined: month headers now read M1 (20–31 Oct 26) … M6 (Feb–Mar 27); all nine activity rows restated against the executed schedule (setup done; collection weeks 1–2 on 20–27 Oct; final week-2 session and freeze 27–28 Oct; test week 28 Oct – 4 Nov; confirmatory evaluation 1–10 Nov; writing from 12 Nov; review/defence/submission Nov–Mar) | the table previously implied a December collection and a January evaluation |
 
 ---
 
@@ -150,12 +150,12 @@ after the Chapter 2–4 and alignment passes.
 
 - **§4.1 tense corrected.** The re-baselined schedule paragraph had been
   written as a post-hoc report ("the testbed **was built** and the collection
-  **ran** from 20 October to 5 November 2026, the analysis code **was frozen**
+  **ran** from 20 October to 4 November 2026, the analysis code **was frozen**
   …, the confirmatory analysis **ran** …, the chapters **were drafted** …") even
-  though the collection has only just begun (test week 29 Oct – 5 Nov; analysis
+  though the collection has only just begun (test week 28 Oct – 4 Nov; analysis
   5–12 Nov). It now reads as the *committed* schedule: "the testbed **is in
-  place** and the collection **runs** from 20 October to 5 November 2026, the
-  analysis code **will be frozen** before the test week **begins** on 29
+  place** and the collection **runs** from 20 October to 4 November 2026, the
+  analysis code **will be frozen** before the test week **begins** on 28
   October, the confirmatory analysis **runs** from 5 to 12 November, and the
   chapters **are drafted** from 12 to 20 November 2026." The six-month envelope
   and the slack statement are unchanged.
