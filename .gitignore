@@ -26,3 +26,8 @@ venv/
 
 # Local snapshot directories created by the analysis session
 analysis/out.bak-*/
+
+# pipeline runtime outputs (regenerable; frozen w12 artifacts are force-added at A6)
+pipeline/artifacts/
+pipeline/out/
+pipeline/__pycache__/

@@ -396,6 +396,15 @@ track; the following thesis obligations still need a decision or delivery:
   deviation (deviation-table row 3), not a failed claim. Nothing in the
   demo touches the frozen artifacts (hash check per scoring call) or the
   collection path (additive only).*
+  *2026-10-21 — **DECIDED: Option C (full pipeline)**, candidate decision
+  under delegated authority (supervisor unreachable until Nov 2026;
+  countersignature pending — no signature claimed). Phased execution with B
+  as the first milestone: P1 22–24 Oct (artifacts + streaming features +
+  scorer/broker), P2 24–26 Oct (live path on T1548.002; gate: working by
+  26 Oct), P3 28 Oct–4 Nov (≥ 500 eps benchmark on frozen artifacts),
+  P4 4–12 Nov (deployment guide + §3.7 text). Non-negotiables: A5/A6 and the
+  test week are fixed; no manager-container changes; no test-week outcome
+  data. Plan: `docs/f2-options-memo.md` §7.*
 - [ ] **F3 — Operational feasibility + deployment guide (SO4)**: end-to-end
   latency p95 < 100 ms, sustained ≥ 500 eps, CPU/memory overhead on the
   reference machine (pre-reg §8 acceptance; detection and write-back paths

@@ -1,6 +1,11 @@
 # F2 — live Wazuh integration: options memo
 
-**Status:** DRAFT for supervisor decision — 2026-10-20 12:45 EAT.
+**Status:** **DECIDED — Option C (full pipeline), 2026-10-21, delegated
+authority.** Supervisor unreachable until Nov 2026; pre-freeze decisions
+delegated ("do by yourself", reported by the candidate 2026-10-21);
+**countersignature pending — no signature is claimed.** Execution is phased
+(B first as the working milestone, benchmark + guide after the A6 freeze);
+the test week and the A5/A6 freeze are not movable. See §7.
 **Decision needed by:** before the A6 freeze (target **2026-10-28 12:00 EAT**), so
 that anything that must be *frozen* (e.g. a scoring service artifact) is in
 scope before the confirmatory test week.
@@ -131,12 +136,68 @@ failed.
 ## 5. Decision block (to be completed by the supervisor)
 
 ```
-F2 decision:      [ ] A — descope        [ ] B — minimal demo (recommended)   [ ] C — full
-Signature: ____________________   Date: ____________
+F2 decision:      [ ] A — descope        [ ] B — minimal demo (recommended)   [x] C — full
+Decision by:      candidate, 2026-10-21, under delegated authority
+Signature:        countersignature pending (supervisor unreachable until Nov 2026)
 
-If B: technique path ______   endpoint ______   demo-due date ______
-Fallback trigger: demo not running by 2026-10-28 12:00 EAT -> revert to A
+Technique path:   T1548.002 (Windows, win-ep-1)                        [planned]
+Endpoint:         Wazuh indexer alerts -> broker -> service -> enriched index write-back
+Milestone (B):    one live path working by 2026-10-26 EAT
+Freeze window:    A5/A6 unchanged (27-28 Oct); benchmark uses frozen artifacts only
+Fallback:         if the live path cannot be stabilised, the thesis claims the
+                  Option A scope and the deviation is recorded (no overclaim)
 ```
+
+## 7. Execution plan for Option C (phased — added 2026-10-21)
+
+**Architecture (additive; no changes to the manager container or the
+collection path):**
+
+```
+Wazuh manager (Docker, 4.14.9)          host / pipeline
+  agents -> rules -> alerts  --indexer-->  wazuh-alerts-*  --poll-->  VSCT service
+                                                                       |  frozen model +
+                                                                       |  frozen calibration
+                                                                       v
+                                              Redis Streams (broker)  ->  decision + ATT&CK
+                                                                       |
+                                                                       v
+                                              indexer: vsct-enriched-* (API write-back)
+```
+
+* **Ingestion:** the service reads alerts from the indexer
+  (`wazuh-alerts-*`, read-only) and publishes them to a Redis Streams broker.
+  No manager restart, no volume change, no agent-side change.
+* **Scoring:** the service loads **frozen artifacts only** (model, vocab,
+  calibration thresholds) and verifies their SHA-256 against
+  `docs/analysis-code.sha256` before the first call; feature computation
+  follows the frozen `analysis/features.py` semantics, with per-entity
+  streaming state and 60 s bucket closure (documented latency split:
+  *scoring* latency vs *event-to-enriched* latency — the former is the
+  §8/§3.8 p95 < 100 ms claim).
+* **Write-back:** enriched documents (original alert id + score + calibrated
+  decision + ATT&CK technique) are written to `vsct-enriched-*` via the
+  indexer API. The demo is replayable from a recorded window.
+* **Broker:** Redis 7 in Docker (`vsct-redis`), separate container; no change
+  to the Wazuh compose project.
+* **Benchmark (post-freeze):** replay at ≥ 500 eps, measure p95 for
+  score+decision and for write-back separately; sustained rate; document the
+  lab's limits honestly.
+
+**Phases and hard dates:**
+
+| Phase | Window (EAT) | Deliverable | Gate |
+|---|---|---|---|
+| P0 | 21-22 Oct | decision recorded; `pipeline/` scaffold; artifact-export design | none |
+| P1 | 22-24 Oct | frozen-artifact export; streaming feature builder; scorer + Redis |
+| P2 | 24-26 Oct | live path on one technique (T1548.002); replay demo; runbook | **live path working by 26 Oct** |
+| P3 | 28 Oct-4 Nov | sustained-rate benchmark (frozen artifacts only), write-back latency, deployment guide | after A6 |
+| P4 | 4-12 Nov | final guide + thesis §3.7 text with measured numbers | results in hand |
+
+**Non-negotiables:** A5/A6 window (27-28 Oct) and the test week (28 Oct-4 Nov)
+are fixed; the benchmark never runs during a collection batch (20:30-21:30
+EAT); the manager container is not modified; no test-week outcome data is used
+in any pipeline test.
 
 ## 6. Consequences for the deviation table and the tracker
 
