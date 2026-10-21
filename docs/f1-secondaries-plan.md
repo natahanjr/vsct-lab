@@ -1,7 +1,15 @@
 # F1 — secondary analyses: §10 entry + implementation plan
 
-**Status:** DRAFT v0.1 — 2026-10-20 07:10 EAT. **For supervisor sign-off.**
-Not yet part of the frozen record; no F1-specific code has been added.
+**Status:** **APPROVED — delegated authority, 2026-10-21.** Frozen as §10
+entry 5 + Appendix B (`docs/pre-registration.md`); hash chain updated
+(`docs/pre-registration.sha256`). Implementation: `analysis/evaluate.py`
+(`execution_level`, `cluster_robust_primary`, `end_to_end`, `alert_volume`,
+`--budget`). The supervisor is unreachable until November 2026 and delegated
+the pre-freeze decisions on 2026-10-21 ("do by yourself", reported by the
+candidate); **countersignature pending — no supervisor signature is claimed.**
+The §10 row text proposed in §2 below was superseded by the actual entry 5
+(entry 4 had already recorded the secondaries); Appendix B was appended as
+drafted in §3.
 
 **Scope:** pre-test-week only. No test-week outcome data has been used. The
 primary endpoint and §8 decision rule are **unchanged**.
@@ -267,12 +275,17 @@ proceeds without F1; the execution-level/rule-stage work can only be reported
 as a separately labelled exploratory addendum with a new manifest (not part of
 the frozen confirmatory results). That is the fallback, not the recommendation.
 
-**Decision:**
+**Decision — approved 2026-10-21 under delegated authority:**
 
-- [ ] Approve the §10 row and Appendix B as drafted.
+- [x] Approve the §10 row and Appendix B as drafted.
 - [ ] Approve with changes (attach text).
 - [ ] Decline; document the refinement only (no execution-level test).
 
-Supervisor: ______________________________  Date (EAT): ____________
+Recorded as §10 entry 5 + Appendix B (pre-registration v1.0 append, pre-test-week;
+no test-week outcome data existed or was used). Supervisor unreachable until
+November 2026; pre-freeze decisions delegated on 2026-10-21 ("do by yourself").
+Countersignature to be appended when available.
 
-Analyst: _________________________________  Date (EAT): ____________
+Supervisor (countersignature, pending): ____________________  Date (EAT): __________
+
+Analyst: ________________________________________  Date (EAT): 2026-10-21

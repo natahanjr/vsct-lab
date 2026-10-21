@@ -232,6 +232,7 @@ false-positive ceiling τ_FP = 5 %.
 | 2026-10-20 | **Clarification (pre-test-week) of the false-positive budget the primary endpoint is read at.** §8 fixes Δ = 1 − FNR_C4(low)/FNR_C1(low) "at the matched 5 % aggregate false-positive budget" but does not state the operating point each arm is held to. As implemented, the two arms were constrained **asymmetrically**: VSCT's per-stratum conformal construction enforces the ≤ τ_FP ceiling *in every stratum by construction* (§6 step 3), whereas the global-threshold baseline is constrained only in aggregate and may place its entire error budget in a single stratum. Measured on the week-1 dev corpus, the global threshold reached a **49.9 %** benign FP rate in the low stratum at the 5 % aggregate budget (and 1.05 % in the moderate stratum), so the §8 comparison as implemented measured *error-budget allocation* rather than *detection capability* and produced a large negative Δ for the treatment. **Amendment:** the pre-registered primary endpoint is **unchanged** — it continues to read Δ at the aggregate 5 % budget, which is the policy stated in the proposal (§3.8) and the comparison the pre-registration froze. A **per-stratum-matched reading is added as a mandatory co-reported secondary**: the global-threshold baseline is re-derived at the single global threshold that honours the per-stratum ceiling in every stratum (max over strata of the §6 conformal thresholds, computed from the **calibration split's benign events only**, so no test-stream tuning is introduced), which places both arms under the same per-stratum FP guarantee. Both readings are computed and reported for every condition by `analysis/evaluate.py --budget {aggregate|matched}` (default `aggregate`, the pre-registered reading), together with the **achieved per-stratum false-positive rate of every condition under both readings**. The per-stratum allocation profile is therefore a first-class reported result: the global-threshold baseline reaches the aggregate 5 % budget by placing ≈ 50 % of its error budget in the low-volume stratum and ≈ 1 % in the moderate stratum, which is the alert-fatigue pattern this study targets, whereas the stratified method holds every stratum at the ceiling. | The named method's claim is a *per-stratum* guarantee (§6 step 6, H2); holding the baseline to the same guarantee is the like-for-like comparison of the two thresholding strategies, while the aggregate reading answers the separate operational question of how each method spends a shared budget. Decided from the arms' construction and the week-1 dev mechanics; **no test-week data existed when this was written** (test week = rows 31–45, from 2026-10-29) and the confirmatory test stream had not been collected, scored or examined | The decision rule (Δ ≥ 50 % AND one-sided exact McNemar p < 0.05) and α = 0.05 are **unchanged**, and the primary endpoint is **not** re-specified: the matched reading is an additional, pre-specified secondary that is computed and reported for every condition alongside the primary, with the achieved per-stratum FP rates, so that the difference between the two readings is visible and quantified rather than hidden, and so that the per-stratum allocation finding is reported as a first-class result. The two readings answer different questions and may disagree in sign; the thesis reports both. Implementation: `analysis/evaluate.py` (`per_stratum_compliant_threshold`), report keys `primary`, `by_stratum` (aggregate, pre-registered), `by_stratum_matched_budget` (secondary), `budget_matched_operating_point` and `fp` (per-stratum coverage for every condition under both readings) |
 | 2026-10-20 | **Analysis-code change (pre-test-week, pre-freeze): feature set step3-v1 → step3-v2.** The continuous hour-of-day features `temp.hour_sin` / `temp.hour_cos` are **removed** and replaced by a coarse 4-level UTC day-part categorical `temp.daypart` (night / morning / afternoon / evening) | Every collection session occupies a narrow, non-overlapping time window, so a *continuous* hour-of-day value resolves the **session** rather than the behaviour: a tree ensemble can split the continuous arc at arbitrary precision and separate the training sessions perfectly while carrying no information to unseen sessions. A session-grouped screen on the week-1 dev corpus measured: `static.*` + `temp.hour_*` alone → train FNR **0.0000**, held-out FNR 0.8836 (gap **+0.88**); `static.*` only → train 0.7943, held-out 0.8827 (gap +0.09); `static.*` + all other behavioural groups → train 0.7460, held-out **0.8384**. The feature therefore bought perfect training fit and *zero* transfer, and it masked the genuine held-out benefit of the behavioural features. A coarse day-part keeps the legitimate time-of-day context (night vs business hours) and cannot resolve a single session. Decided from the week-1 **training/calibration** corpus mechanics; **no test-week data was used** and none existed | Feature space 154 → 156 keys (`analysis/features.py`, `FEATURES_VERSION = "step3-v2"`). Pre-freeze, so the code freeze (A6) hashes the corrected feature space. The change is a **strengthening of the analysis**, not a relaxation of a criterion: it removes a source of optimistic training fit and exposes the behavioural features' true held-out contribution. Recorded for the thesis deviation table (D1) and the limitations inventory (D2) |
 | 2026-10-20 | **Added (pre-test-week): session-grouped feature admission screen, and four §8 secondaries.** (i) `analysis/feature_admission.py` — every candidate feature group is screened by a **session-grouped** protocol (K folds partitioned by session); a group is admitted only if it improves **held-out** FNR, and the tool exits non-zero if a rejected group is still active in the feature set. (ii) §8's secondary list is extended with the thesis §3.8 / Table 3.2 items: execution-level Δ with an **execution-clustered** bootstrap CI; **end-to-end vs ML-layer** false negatives including rule-stage misses; **alert-volume reduction** vs rule-based Wazuh; and per-stratum coverage of the budget-matched operating point | (i) The pipeline had **no check** for session-fingerprint features — the step3-v1 hour-of-day defect (previous row) went undetected because no session-grouped validation existed. The screen is the guard, and it is a reportable methodological contribution in its own right. (ii) These are the §8 secondaries named in the proposal; the score exports now carry `exec_id` and `rule_level` so they are computable. The **primary** endpoint's unit of analysis remains the **event-level** exact McNemar frozen in v1.0 (supervisor-approved); the thesis §3.8 text additionally asks for execution-level testing with cluster-robust CIs, and that is now supplied as a **secondary** — this entry reconciles the two documents without changing the primary test | Primary endpoint and decision rule unchanged. New report keys: `execution_level`, `cluster_robust_primary`, `end_to_end`, `alert_volume`, `budget_matched_operating_point`. Score exports gain two fields (`exec_id`, `rule_level`) — additive, no change to score, threshold or decision semantics. Thesis §3.8 / Table 3.2 are updated to match (execution-level + cluster-robust stated as the **secondary** lens, event-level exact McNemar as primary) |
+| 2026-10-21 | **F1 closure (pre-test-week): normative definitions of the §8 secondaries frozen as Appendix B; delegated-authority record.** Entry 4 named the secondaries and their report keys; this entry fixes their normative definitions: (i) execution-level detection — window `[t0 − 10 s, t1 + 30 s]`, paired by `exec_id`, one-sided exact McNemar (α = 0.05), 95 % percentile session-cluster bootstrap (10,000 replicates, seed 20261020); (ii) end-to-end rule-stage FNR — a rule alert is any event with `rule_id` present (`rule_level` recorded; sensitivity at ≥ 3), reported rule-only and rule-or-ML at event and execution level; (iii) alert volume — ML alerts at each condition's matched 5 % benign-FP threshold and rule alerts; counts/rates, per-session medians/IQR, ratios with session-cluster bootstrap CIs, descriptive; (iv) per-stratum coverage of the budget-matched operating point. Appendix B is normative; the implementation (`analysis/evaluate.py`) is frozen at A6 | The definitions were implemented and exercised on the weeks-1–2 development corpus; fixing the normative text before the test week removes post-hoc definitional latitude. The primary endpoint, decision rule and thresholds are unchanged (entries 2–4). No test-week outcome data existed when this entry was written (test week starts 2026-10-28). The supervisor is unreachable until November 2026; per the candidate's report (2026-10-21) he delegated the pre-freeze decisions ("do by yourself"). Entries 2–5 are therefore recorded under **delegated authority with countersignature pending — no supervisor signature is claimed** | Secondaries remain descriptive, no alpha spending, and cannot reclassify the primary verdict. Appendix B and the implementation hash are included in the A6 freeze manifest |
 
 ## Appendix A — Prospective power analysis (confirmed at approval, 2026-10-18)
 
@@ -264,3 +265,86 @@ techniques), which is sufficient for the target effect when p1 ≥ ~0.15 and
 marginal at p1 ≈ 0.10 — any shortfall is reported as a power limitation rather
 than concealed. Observed per-session counts (collections.jsonl) update this
 statement **before** the test week; the test-week stream is not examined early.
+
+---
+
+## Appendix B — F1 secondary analyses (normative definitions)
+
+Added via §10 entry 5 before the test week. These are secondary analyses: they
+do not change the primary endpoint, the decision rule, or the success
+thresholds. All metrics use the same frozen test split and score exports as the
+primary; no refit and no threshold change.
+
+### B.1 Primary (unchanged)
+
+The primary endpoint remains §8's relative reduction in the event-level
+low-volume ML-layer FNR, C4 vs C1, at the matched 5 % aggregate benign-FP
+budget, with the one-sided exact McNemar test and event-level bootstrap CI.
+The verdict procedure is unchanged.
+
+### B.2 S1 — execution-level detection
+
+- **Unit:** an included, `capture_verified` execution of a test-week session.
+- **Window:** `[t0 − 10 s, t1 + 30 s]` (same geometry as the dataset stage).
+- **Detection:** condition c detects execution e iff at least one event whose
+  `exec_ids` contains e has `alert_c = 1`. An event in overlapping execution
+  windows counts for each execution it is attributed to.
+- **Pairing:** the same execution set is used for C1 and C4; FN status is
+  paired by `exec_id`.
+- **Test:** one-sided exact McNemar, H1 = C4 detects more executions than C1
+  (b = C1-miss/C4-detect, c = C1-detect/C4-miss), α = 0.05.
+- **CI:** 95 % percentile **session-cluster** bootstrap. Resample test sessions
+  with replacement (cluster = `session_id`), 10,000 replicates, recompute
+  Δ_exec = 1 − FNR_C4/FNR_C1 on the replicate, and take the 2.5/97.5
+  percentiles. Replicates with FNR_C1 = 0 are excluded and the valid count is
+  reported. Clustering by session accounts for correlation among executions
+  from the same session.
+- **Strata:** execution stratum = the session's planned regime (`low` /
+  `medium` / `high`, mapped to low/moderate/high), QC-confirmed by measured
+  eps.
+- **Reporting:** overall, per technique, and per stratum: N executions, N
+  sessions, FNR per condition, Δ, b/c, one-sided p, 95 % CI, valid bootstrap
+  replicates. This is a secondary lens; the primary verdict is unchanged.
+
+### B.3 S2 — end-to-end rule-stage FNR
+
+- **Rule alert definition:** an event with `rule_id` present (a Wazuh rule
+  matched and alerted); `rule_level` is recorded. The main definition uses any
+  rule match. Sensitivity: `rule_level ≥ 3` (and ≥ 10 if non-empty).
+- **Event-level:** among malicious test events, rule-only FNR = fraction with
+  no rule alert; rule-or-ML FNR = fraction with neither a rule alert nor an
+  ML alert for condition c (c = C1, C4). Report both, with counts.
+- **Execution-level:** execution e is rule-detected iff at least one event in
+  its window has a rule alert; rule-or-ML detection is the union. Report
+  rule-only and rule-or-ML FNR (C1, C4) and a paired exact McNemar for
+  rule+C4 vs rule-only (descriptive; if rule-only FNR = 0, the test is
+  uninformative and is reported as such).
+- **Interpretation:** a "rule-stage miss" is a malicious event/execution with
+  no stock-rule alert; "end-to-end" means the stock rule layer OR the ML layer.
+  The rule layer is not at the 5 % FP budget, so rule-combined FP/alert volume
+  is reported alongside and is not compared as a matched-budget result.
+- **Limitation:** this credits any stock rule match in the window; it is
+  generous to the rule layer and is **not** an ATT&CK-technique-specific rule
+  coverage metric. A MITRE-mapped rule analysis is out of scope because the
+  current dataset does not carry rule MITRE metadata.
+
+### B.4 S3 — alert volume
+
+- **Scope:** all scored test events. ML alerts are the `alert` field at each
+  condition's calibrated threshold (C1, C4), i.e. the matched 5 % benign-FP
+  operating point. Rule alerts are `rule_id` matches.
+- **Metrics:** pooled counts and alerts per 1,000 events; per-session median
+  and IQR; per stratum.
+- **Comparisons:** C4/C1 (matched-budget, the fair comparison), C4/rule, and
+  C1/rule (operational, not budget-matched). Report absolute counts and
+  ratios; 95 % percentile session-cluster bootstrap CIs for the ratios
+  (resample sessions, sum counts, skip zero denominators, report valid
+  replicates). No hypothesis test; descriptive only.
+
+### B.5 Reporting and multiplicity
+
+The primary decision is unchanged. Secondaries are reported regardless of
+direction; their p-values are unadjusted and labelled secondary, and no alpha
+spending is applied (§8). Confidence intervals are the primary uncertainty
+statement. All secondaries are reported separately from the primary table and
+are not used to reclassify the primary verdict.

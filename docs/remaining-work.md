@@ -353,7 +353,7 @@ Full review: `docs/thesis-alignment.md` — based on the final thesis document
 seed). The confirmatory core (SO1/SO3, RQ1/RQ2, contributions 1–3) is on
 track; the following thesis obligations still need a decision or delivery:
 
-- [ ] **F1 — Reconcile evaluation secondaries with thesis §3.8** (decide
+- [x] **F1 — Reconcile evaluation secondaries with thesis §3.8** (decide
   **before** the A6 freeze): the thesis tests at *execution* level with
   cluster-robust bootstrap CIs (event-level descriptive); pre-reg v1.0 froze
   the *event-level* test (supervisor-approved). Recommended: add
@@ -373,13 +373,18 @@ track; the following thesis obligations still need a decision or delivery:
   exact McNemar while the execution-level + cluster-robust analysis is the
   **secondary** lens required by thesis §3.8 — the two documents are now
   reconciled rather than in conflict. The thesis text and Table 3.2 were
-  updated to match. **Remaining: supervisor sign-off on the §10 entries (F7).***
+  updated to match. **Closed 2026-10-21:** §10 entry 5 freezes Appendix B
+  (normative definitions of the secondaries); entries 2–5 are recorded under
+  **delegated authority** — supervisor unreachable until Nov 2026, pre-freeze
+  decisions delegated ("do by yourself", reported by the candidate 2026-10-21);
+  **countersignature pending, no supervisor signature is claimed.** Hash chain
+  updated (`docs/pre-registration.sha256`).*
 - [ ] **F2 — Live Wazuh integration (SO2; thesis §3.7)**: alert
   ingestion → scoring → calibrated decision → enriched alert (broker +
   Python microservice + API write-back with ATT&CK annotations). Not built
   (`pipeline/` empty; old PLAN W7). Supervisor decision: minimal write-back
   demo vs descope (offline reference implementation + integration guide).
-  *2026-10-20 13:2x EAT — **the analysis session has pre-supplemented F1**: the §10 append of 2026-10-20 (entries 1–4, hash chain updated) already supplies the execution-level lens, execution-clustered CI, end-to-end/rule-stage FNR and alert-volume secondaries, the per-stratum-matched co-reported reading, and the feature-set change — i.e. the substance of the F1 draft. **Remaining for F1: the supervisor's sign-off of the §10 text** (the F1 plan's proposed row is superseded by those entries). F2 remains open. Previous note: **options memo drafted**
+  *2026-10-20 13:2x EAT — **the analysis session has pre-supplemented F1**: the §10 append of 2026-10-20 (entries 1–4, hash chain updated) already supplies the execution-level lens, execution-clustered CI, end-to-end/rule-stage FNR and alert-volume secondaries, the per-stratum-matched co-reported reading, and the feature-set change — i.e. the substance of the F1 draft. **F1 closed 2026-10-21 under delegated authority** (§10 entry 5 + Appendix B; countersignature pending — no signature claimed). F2 remains open. Previous note: **options memo drafted**
   (`docs/f2-options-memo.md`): A = descope to an offline reference
   implementation + integration guide (~1 day, floor, always done);
   **B = minimal live write-back demo, one technique path + one endpoint

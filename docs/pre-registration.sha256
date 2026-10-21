@@ -29,3 +29,13 @@ Post-freeze appends (§10 deviations log is append-only; hash chain of custody):
              3e1200268dc05e5c599494581d7cbc84c297925a54dade669f6dd059a57bc163
              file SHA-256 after revision:
              f08487ddf7e080cb2562d75af9f61f45c2cab26bc216f96c4022190a8d70f6fc
+2026-10-21  §10 entry 5 — F1 closure: normative definitions of the §8
+             secondaries frozen as Appendix B (execution-level,
+             rule-stage, alert-volume, per-stratum coverage).
+             Entries 2–5 recorded under delegated authority: supervisor
+             unreachable until Nov 2026, pre-freeze decisions delegated
+             ("do by yourself", reported by the candidate 2026-10-21).
+             Countersignature pending — NO supervisor signature is claimed.
+             Pre-test-week; no test-week outcome data existed or was used.
+             file SHA-256 after append:
+             c23b60366bb49073567f0434f42909296752e54f4dc3ac30059f9c8a77f508cb
