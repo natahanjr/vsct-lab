@@ -7,8 +7,8 @@ Not yet part of the frozen record; no F1-specific code has been added.
 primary endpoint and §8 decision rule are **unchanged**.
 
 **Decision needed by:** **2026-10-28 12:00 EAT** (A5 opens after batch #13,
-~2026-10-28 04:30 EAT; A6 freeze must finish before the boundary batch at
-**2026-10-29 03:30 EAT**).
+~2026-10-27 21:20 EAT; A6 freeze must finish before the boundary batch at
+**2026-10-28 20:30 EAT**).
 
 **Related:** `docs/pre-registration.md` §8/§10, `docs/thesis-alignment.md` §4,
 `docs/run-recipe.md`, `docs/analysis-schema.md` Step 5.
@@ -256,11 +256,11 @@ these are not results.
 | When (EAT) | Step |
 |---|---|
 | 2026-10-20 | Draft circulated (this document) |
-| 2026-10-28 ~04:30 | A5 window opens after batch #13; F1 code can be tested on `w12` |
+| 2026-10-27 ~21:20 | A5 window opens after batch #13; F1 code can be tested on `w12` |
 | **2026-10-28 12:00** | **Sign-off deadline** (row + Appendix B + definitions) |
-| 2026-10-28 20:00 | Implementation + dev mechanics check complete |
-| 2026-10-28 23:00 | A6 freeze (before boundary batch #14 at 03:30 on 29 Oct) |
-| 2026-11-05 | Test week complete; secondaries run once |
+| 2026-10-28 16:00 | Implementation + dev mechanics check complete |
+| 2026-10-28 18:00 | A6 freeze target (hard stop 20:00, before boundary batch #14 at 20:30) |
+| 2026-11-04 | Test week complete; secondaries run once |
 
 If sign-off is not possible before the freeze, the confirmatory thesis run
 proceeds without F1; the execution-level/rule-stage work can only be reported

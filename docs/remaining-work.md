@@ -90,9 +90,10 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   the freeze.*
 - [ ] **A5 — regenerate at freeze**: vocab + features currently built from
   Oct 18 (only training-status day so far); rebuild from **all** weeks 1–2
-  train days once week 2 collection completes. *Timing (2026-10-20): the A5
-  window opens after batch #13 on **Wed 2026-10-28 ~04:30 EAT**; checklist,
-  gates, and commands in `docs/a5-a6-runsheet.md`.*
+  train days once week 2 collection completes. *Timing (2026-10-21): the A5
+  window opens after batch #13 on **Tue 2026-10-27 ~21:20 EAT** (host now on
+  EAT; cron 20:30 EAT); checklist, gates, and commands in
+  `docs/a5-a6-runsheet.md`.*
   *2026-10-20 12:40 EAT — **rehearsal run** (`docs/a5-rehearsal-20261020.md`):
   the whole §1a–§1c chain was executed on the partial corpus (rows 1–13,
   915k raw events) and the gates pass — parser clean on 4 days, dataset
@@ -108,10 +109,11 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   documented in the run sheet + rehearsal note. Also: the Oct-18 raw archive
   was superseded by the 19 Oct catch-up pull, so the A5 "identity check" must
   be a re-run identity, not a comparison with the Oct-18 hashes.*
-- [ ] **A6 — code freeze before session #31 (boundary batch #14, Thu
-  2026-10-29 03:30 EAT)**: sha256 all analysis code + calibration rule into
-  `docs/analysis-code.sha256`. *Hard stop Wed 28 Oct 23:00–03:00 EAT; the
-  earlier "~Oct 26" estimate was superseded by the actual pacing.*
+- [ ] **A6 — code freeze before session #31 (boundary batch #14, Wed
+  2026-10-28 20:30 EAT)**: sha256 all analysis code + calibration rule into
+  `docs/analysis-code.sha256`. *Freeze target Wed 28 Oct 18:00 EAT; hard stop
+  20:00 EAT (30 min before the boundary batch). The earlier "~Oct 26"
+  estimate was superseded by the actual pacing.*
 
 ### A6 freeze-review checklist (surface before hashing)
 
@@ -156,11 +158,11 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   freeze with weeks 1–2 through row 29, log the difference (row 30 still
   joins training at run time; the calibration-rule confirmation is then
   approximate).
-  *2026-10-20: decision drafted — `docs/a5-a6-runsheet.md` §1 recommends
-  option (a): run row 30 manually **after batch #13** (Wed 28 Oct ~04:30
+  *2026-10-21: decision drafted — `docs/a5-a6-runsheet.md` §1 recommends
+  option (a): run row 30 manually **after batch #13** (Tue 27 Oct ~21:20
   EAT), set `next_index = 31` and leave `runs_done = 13`, so the driver still
   packs 2 rows/night (15 rows over 8 remaining runs) and the test week ends
-  Thu 5 Nov EAT; option (b) remains the fallback if row 30 cannot run. Re-check
+  Wed 4 Nov EAT; option (b) remains the fallback if row 30 cannot run. Re-check
   after any missed night before executing.*
 - [x] **Hash set** — *tool ready 2026-10-19: `analysis/freeze_manifest.py`* —
   hashes `analysis/*.py` + `requirements.txt` + `features.vocab.json` + the
@@ -221,12 +223,14 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   failed on the Windows side → all three need replacement (B3). Repair +
   prevention done 03:11–03:15Z; full write-up in `collection/CHANGELOG.md`.
 - [ ] **B2 — daily cron verification** (~15 min/day until collection ends
-  ~Oct 31): QC gates 1.1–1.6 (low) / 22–24 (moderate) **+ expected-rate
+  ~4 Nov): QC gates 1.1–1.6 (low) / 22–24 (moderate) **+ expected-rate
   sanity** (high ≈136 eps, medium ≈23, low ≈1.3 — a "passing" stratum value
   at half the expected rate means a missing audit cascade: check
   `collection/logs/audit-guard.log`), single driver, hash-lock check
   (`plan.sha256`), `data/raw` manifests for expected dates, grep run log for
-  pull errors (see E3); confirm the 20:15 audit guard ran with status=0.
+  pull errors (see E3); confirm the 20:15 audit guard ran with status=0 and
+  win1 UTC is within 60 s of the host (clock-skew gate; see 2026-10-21
+  CHANGELOG).
   *2026-10-20 06:30 EAT (03:30Z) — rows 11–13 night recovered (full write-up:
   `collection/CHANGELOG.md` 2026-10-20T03:30Z): host reboot 19:18 EAT left VMs
   off (autostart disabled) → #11 aborted rc=143 (stray r1–r3 unverified);
@@ -239,7 +243,14 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   exit 4 if endpoints/runner unreachable or win1 has no active session;
   `plan.sha256` bumped). Watch: `win-freeze-wu.ps1` logs
   `Disable-ScheduledTask ... Access denied` for some tasks while the final
-  state is `wusvc=ok`. Next: rows 14–15 at 03:30 EAT (00:30Z) on 21 Oct.*
+  state is `wusvc=ok`. 2026-10-21: the host was off at the 20:30 EAT cron
+  (booted 20:34), so rows 14–15 were missed; catch-up ran 08:58–09:34 EAT via
+  `run-day.sh` — **complete**: QC 1.76/1.48, both 1/1 rc=0, markers 8/1/3,
+  evidence verified 2/2; ledger **101 exec / 67 verified**;
+  `state={runs_done:6,next_index:16}`; **rows 1–15 covered**. 1.76 is a
+  formal low-stratum pass (`<2.0`) but just above the usual 1.1–1.7 band
+  (session started ~1 min post-boot; flagged). Next: rows 16–17 at 20:30
+  EAT.*
 - [x] **B3 — remediate rows 8–10** (Oct 19, before the 20:30 cron; rows 12–13
   that night are Windows — the fix must land): (i) Windows root cause FOUND
   (Oct 19 triage): servicing restarts 18:59–19:06Z Oct 18 cleared autologon
@@ -290,7 +301,7 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
 
 ## C. Confirmatory phase (gated on test week)
 
-- [ ] **C1 — test-week run**: frozen pipeline on rows 31–45 (~Oct 31);
+- [ ] **C1 — test-week run**: frozen pipeline on rows 31–45 (28 Oct–4 Nov);
   C1–C5 comparison (VSCT vs global thresholds). No code changes after A6.
 - [ ] **C2 — results**: tables/figures, significance tests, deviation audit
   vs pre-registration §10.
@@ -446,9 +457,16 @@ recovery; `run-day.sh` preflight landed and `collection/plan.sha256` bumped
 *2026-10-20 07:20 EAT: #9/#10 machine hook closed (`analysis/dataset.py`
 `step2-v2` — `labels/exclusions.jsonl` authoritative for inclusion;
 `exclusions_file_only=[]`, dev event outputs byte-identical); F1 draft filed;
-A5/A6 run sheet filed (`docs/a5-a6-runsheet.md`) with the corrected 28–29 Oct
-freeze window and the row-30 pacing arithmetic.*
-Unchanged: A5/A6 window (~25–28 Oct) and the freeze-before-session-#31 rule.
+A5/A6 run sheet filed (`docs/a5-a6-runsheet.md`) with the then-corrected
+28–29 Oct freeze window and the row-30 pacing arithmetic (superseded
+2026-10-21: the EAT catch-up moves the window to 27–28 Oct).*
+*2026-10-21 09:35 EAT: host is now on EAT (cron 20:30, guard 20:15);
+rows 14–15 catch-up **complete** (QC 1.76/1.48; both evidence 8/1/3;
+state `{6,16}`; rows 1–15 covered); win1 clock repaired (host RTC UTC,
+win1 domain `clock offset=utc`, full stop/start; verified 05:57Z vs host);
+schedule now #13 27 Oct, boundary #14 28 Oct 20:30, test week ends 4 Nov.
+Details in `collection/CHANGELOG.md`.*
+A5/A6 window: **27–28 Oct**; freeze-before-session-#31 rule unchanged.
 
 ### Thesis document tooling (2026-10-20)
 

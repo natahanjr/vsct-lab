@@ -88,7 +88,7 @@ the guide needs the final numbers).
 
 *What it satisfies:* SO2 + SO4 in full.
 
-*What it gives up:* it jeopardises the thesis timeline (Nov 5 → Nov 20 for
+*What it gives up:* it jeopardises the thesis timeline (Nov 4 → Nov 20 for
 C1–C5 and D1/D2) for an engineering artifact that is **not** a statistical
 claim.
 

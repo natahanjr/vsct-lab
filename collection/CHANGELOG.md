@@ -193,3 +193,47 @@
   (rows #11/#12). `collection/plan.sha256` bumped for the preflight patch
   (`run-day.sh` `4783fb7a…`; `sha256sum -c` green); the preflight runs on
   real batches only (dry runs unaffected).
+
+- 2026-10-21T06:00Z — **missed batch #6 (rows 14–15) + clock repair.**
+  The host was off at the 20:30 EAT cron on 20 Oct (boot 20:34, four
+  minutes late) and shut down at 23:57 EAT; no collection process ran, so
+  rows 14–15 are absent and `state.json` stayed
+  `{runs_done:5, next_index:14}`. The host booted at 08:23 EAT on 21 Oct;
+  VMs, SSH, Wazuh and the win1 console session were healthy. The host
+  timezone had been switched to Africa/Addis_Ababa on 20 Oct 06:47 EAT,
+  so the crontab now fires at **20:30 EAT** (guard 20:15 EAT), not
+  03:30 EAT; `/etc/timezone` was stale (America/Toronto) and was corrected
+  to Africa/Addis_Ababa to match `/etc/localtime`.
+  Clock skew found on win1: UTC displayed 08:53Z while the host was at
+  05:53Z (**+3 h**). Root cause: host RTC was in local time (`RTC in local
+  TZ: yes`) and win1's domain used `<clock offset='localtime'>`, while
+  Windows is set to UTC; `w32time` was also stopped (0x80070426).
+  Repairs: host RTC set to UTC (`timedatectl set-local-rtc 0`; RTC
+  05:54Z, local 08:54 EAT, `/etc/adjtime` = UTC); win1 domain clock
+  changed to `utc` via `virsh define`; because a guest reboot does **not**
+  apply the QEMU clock offset, win1 was fully stopped/started (not merely
+  rebooted). Verified win1 05:57Z vs host 05:57Z, timezone UTC,
+  `WazuhSvc` Running, console session Active; guard green
+  (`2026-10-21T05:57:53Z guard done status=0`).
+  A stray manual run log from `2026-10-20T09:39:38Z` stopped after
+  preflight with no session record and no state change; no data impact.
+  Catch-up: official `collection/run-day.sh` started at 05:58:17Z
+  (08:58 EAT) for rows 14–15; result appended separately.
+
+- 2026-10-21T06:35:00Z — **rows 14–15 catch-up COMPLETE; state advanced.**
+  Both sessions ran through the official driver, one at a time:
+  - `20261021T055820-low-win1-t1548_002`: **QC 1.76 eps**, 1/1 execution
+    `rc=0` (`20261021T060415-t1548002-win1-r7`), markers
+    `vsct-uac-agent=8`, `vsct-payload.cmd=1`, `fodhelper.exe=3`.
+  - `20261021T061616-low-win1-t1548_002`: **QC 1.48 eps**, 1/1 execution
+    `rc=0` (`20261021T062626-t1548002-win1-r8`), markers 8/1/3.
+  Raw archives pulled: 2026-10-20 **160,727 docs** (re-pull; manifest
+  `fc7c5240…`) and 2026-10-21 **6,595 docs** (`f61b32d0…`). Evidence
+  verified for both; `mark-verified` 2/2 on the runner → `sync-labels.sh`
+  → host/runner SHA-256 match (`0a4e6aeb…`); ledger **101 exec records /
+  67 capture-verified**. `state.json = {runs_done:6, next_index:16}`;
+  **rows 1–15 covered**. QC note: 1.76 is inside the pre-registered low
+  stratum gate (`<2.0`) but just above the usual 1.1–1.7 band; session #14
+  started ~1 min after the win1 boot, so post-boot SCA churn is the likely
+  cause. Accepted under the formal gate and flagged; #15 (1.48) is clean.
+  Next: rows 16–17 at the 20:30 EAT cron tonight.

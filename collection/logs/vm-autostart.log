@@ -35,3 +35,7 @@ win-ep-1: already running
  3    ubuntu-ep-2     running
  4    ubuntu-ep-1     running
 
+[2026-10-20T17:35:38Z] vm-autostart starting (uptime: up 0 minutes)
+libvirt did not become ready within 5 min — aborting (libvirtd.service is enabled; check it)
+[2026-10-21T05:24:04Z] vm-autostart starting (uptime: up 0 minutes)
+libvirt did not become ready within 5 min — aborting (libvirtd.service is enabled; check it)

@@ -1,17 +1,22 @@
 # A5/A6 run sheet — freeze window and test week
 
-**Status:** operational checklist v0.1 — 2026-10-20 07:20 EAT.
+**Status:** operational checklist v0.2 — 2026-10-21 09:00 EAT.
 **Commands:** `docs/run-recipe.md` is authoritative for the exact analysis
 commands; this sheet adds the timeline, the row-30 early-run steps, the gates,
 and the decision points. Nothing here is confirmatory until the A6 freeze.
 
 **Timeline correction.** The tracker's "A5 ~ Oct 25" / "A6 ~ Oct 26" is stale.
-With the current pacing (2 rows/night, no missed batches):
+The host is now on **Africa/Addis_Ababa (EAT, UTC+3)**, so cron fires at
+**20:30 EAT** (guard 20:15 EAT), not 03:30 EAT. Rows 14–15 were caught up
+on **Wed 21 Oct 08:58–09:34 EAT** (QC 1.76/1.48; evidence verified); with
+that catch-up and 2 rows/night:
 
-- batch #13 runs rows 28–29 on **Wed 2026-10-28 ~03:30–04:20 EAT**;
-- the A5 window therefore opens **Wed 2026-10-28 ~04:30 EAT**;
-- the A6 freeze must finish before the boundary batch on **Thu 2026-10-29
-  03:30 EAT** — a ~23-hour window, not three days.
+- batch #13 runs rows 28–29 on **Tue 2026-10-27 20:30–21:15 EAT**;
+- the A5 window therefore opens **Tue 2026-10-27 ~21:20 EAT**;
+- the A6 freeze must finish before the boundary batch on **Wed 2026-10-28
+  20:30 EAT** — a ~23-hour window, not three days.
+
+If the 21 Oct catch-up does not complete, every date below shifts +1 day.
 
 ---
 
@@ -19,18 +24,25 @@ With the current pacing (2 rows/night, no missed batches):
 
 | Batch | When (EAT) | Rows | Note |
 |---|---|---|---|
-| #13 | Wed 28 Oct 03:30 | 28–29 | week-2 data through row 29 |
-| — | Wed 28 Oct ~04:30 | 30 (manual) | row-30 early run (default; §1) |
-| — | Wed 28 Oct 04:30–23:00 | — | A5 build, six `w12` runs, A6 freeze |
-| #14 | Thu 29 Oct 03:30 | 31–32 | boundary batch; first test rows |
-| #15 | Fri 30 Oct 03:30 | 33–34 | |
-| #16 | Sat 31 Oct 03:30 | 35–36 | |
-| #17 | Sun 1 Nov 03:30 | 37–38 | last night before host DST ends |
-| #18 | Mon 2 Nov 04:30 | 39–40 | cron shifts +1 h EAT after DST |
-| #19 | Tue 3 Nov 04:30 | 41–42 | |
-| #20 | Wed 4 Nov 04:30 | 43–44 | |
-| #21 | Thu 5 Nov 04:30 | 45 | collection complete |
-| — | Thu 5 Nov ~06:00 | — | post-freeze scoring (§5) |
+| #6 | Wed 21 Oct 08:58–09:34 | 14–15 | catch-up via official driver (done) |
+| #7 | Wed 21 Oct 20:30 | 16–17 | |
+| #8 | Thu 22 Oct 20:30 | 18–19 | |
+| #9 | Fri 23 Oct 20:30 | 20–21 | |
+| #10 | Sat 24 Oct 20:30 | 22–23 | |
+| #11 | Sun 25 Oct 20:30 | 24–25 | |
+| #12 | Mon 26 Oct 20:30 | 26–27 | |
+| #13 | Tue 27 Oct 20:30 | 28–29 | week-2 data through row 29 |
+| — | Tue 27 Oct ~21:20 | 30 (manual) | row-30 early run (default; §1) |
+| — | Tue 27 Oct 21:30 – Wed 28 Oct 18:00 | — | A5 build, six `w12` runs, A6 freeze |
+| #14 | Wed 28 Oct 20:30 | 31–32 | boundary batch; first test rows |
+| #15 | Thu 29 Oct 20:30 | 33–34 | |
+| #16 | Fri 30 Oct 20:30 | 35–36 | |
+| #17 | Sat 31 Oct 20:30 | 37–38 | |
+| #18 | Sun 1 Nov 20:30 | 39–40 | |
+| #19 | Mon 2 Nov 20:30 | 41–42 | |
+| #20 | Tue 3 Nov 20:30 | 43–44 | |
+| #21 | Wed 4 Nov 20:30 | 45 | collection complete |
+| — | Wed 4 Nov ~21:15 | — | post-freeze scoring (§5) |
 
 ---
 
@@ -49,7 +61,7 @@ After batch #13: `state.json = {runs_done: 13, next_index: 30}`.
 - Batch #14 then computes `REMAIN = 45 − 31 + 1 = 15`,
   `LEFT = 21 − 13 = 8`, `N = ceil(15/8) = 2` → rows 31–32.
 - #15…#20 carry 2 rows/night (14 rows), #21 carries row 45. Test week still
-  ends **Thu 2026-11-05**.
+  ends **Wed 2026-11-04**.
 - Do **not** increment `runs_done` for the manual run: `runs_done = 14` would
   make #14 select 3 rows (31–33), an uneven first test night. Both end on
   schedule, but the 2/night cadence is the documented plan.
@@ -66,6 +78,9 @@ After batch #13: `state.json = {runs_done: 13, next_index: 30}`.
   `collection/audit-guard.sh` exits 0 with `autologon=1 ... wusvc=ok def=ok`.
   (The `win-freeze-wu.ps1` "Access denied" lines for some tasks are a known
   cosmetic quirk; the guard's `wusvc=ok` final state is the gate.)
+- [ ] Clock alignment: win1's UTC time is within **60 s** of the host UTC
+  (2026-10-21 repair: host RTC UTC + win1 domain `clock offset=utc`). A larger
+  skew invalidates window evidence — fix before running.
 
 ### 1.3 Run row 30 manually
 
@@ -125,7 +140,7 @@ collection/run-day.sh --dry-run   # expect n=2: #31 t1548_003 K=5, #32 t1068 K=5
 
 ---
 
-## 2. A5 — full weeks 1–2 build (Wed 28 Oct)
+## 2. A5 — full weeks 1–2 build (Tue night 27 – Wed 28 Oct)
 
 Commands: `docs/run-recipe.md` §1a–§1c and §2. Run order:
 
@@ -213,10 +228,10 @@ $PY analysis/calib_check.py --calib-rule last-per-cell | tee analysis/out/a5-cal
 
 ---
 
-## 3. A6 — freeze (Wed 28 Oct evening)
+## 3. A6 — freeze (Wed 28 Oct)
 
-Target: manifest generated and verified by **23:00 EAT**; hard stop
-**03:00 EAT Thu** (30 min before the boundary batch).
+Target: manifest generated and verified by **18:00 EAT**; hard stop
+**20:00 EAT** (30 min before the boundary batch at 20:30).
 
 - [ ] Working tree clean; machine hook, F1 code (if approved), and all docs
   committed.
@@ -248,7 +263,7 @@ $PY analysis/freeze_manifest.py \
 
 ## 4. Boundary batch and test week
 
-### 4.1 Boundary batch #14 (Thu 29 Oct 03:30 EAT)
+### 4.1 Boundary batch #14 (Wed 28 Oct 20:30 EAT)
 
 - [ ] Option a: rows 31–32 start; option b: rows 30–31 start (row 30 training,
   row 31 test; freeze was through row 29).
@@ -259,6 +274,9 @@ $PY analysis/freeze_manifest.py \
 ### 4.2 Daily B2 loop (each test batch)
 
 - [ ] Batch log `rc=0`; guard `status=0`; `data/raw/<date>/manifest.json`.
+- [ ] Clock alignment: win1 UTC within 60 s of host UTC (and Linux endpoints
+  within 60 s). A larger skew invalidates the session window — repair before
+  the next batch and append a CHANGELOG note.
 - [ ] Session QC per stratum; executions `capture_verified`; technique markers;
   `verify-day.py` → `mark-verified.py` → `sync-labels.sh`.
 - [ ] Test-week log row: batch EAT time, rows, session ids, QC eps, evidence,
@@ -270,7 +288,7 @@ $PY analysis/freeze_manifest.py \
 
 ---
 
-## 5. Post-test scoring (after row 45, Thu 5 Nov ~06:00 EAT)
+## 5. Post-test scoring (after row 45, Wed 4 Nov ~21:15 EAT)
 
 Commands: `run-recipe.md` §4. Order and gates:
 
@@ -296,6 +314,8 @@ Commands: `run-recipe.md` §4. Order and gates:
 ## 6. Do-not list
 
 - Do not run row 30 before batch #13, and do not skip rows 28–29.
+- Do not start a Windows session until **5 min after win1 boot** (post-boot
+  SCA churn; row 14 on 21 Oct measured 1.76 when started ~1 min post-boot).
 - Do not increment `runs_done` for the manual row 30.
 - Do not let any W3 session into calibration or training at A5/freeze.
 - Do not re-apply `last-per-cell` at test time.
