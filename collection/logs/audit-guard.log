@@ -348,3 +348,87 @@ At C:\Users\labadmin\win-freeze-wu.ps1:30 char:11
  
 session=Active autologon=1 wazuh=Running sshd=Running wusvc=ok def=ok repaired=wu-refrozen
 [2026-10-21T05:57:53Z] guard done status=0
+[2026-10-22T11:51:32Z] lab1: enabled=1 rules=3 lines=27967->27979
+[2026-10-22T11:51:32Z] lab2: enabled=1 rules=3 lines=30830->30842
+[2026-10-22T11:51:32Z] win1: Disable-ScheduledTask : Access is denied.
+At C:\Users\labadmin\win-freeze-wu.ps1:30 char:11
++     try { Disable-ScheduledTask -TaskName $_.TaskName -TaskPath $_.Ta ...
++           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (PS_ScheduledTask:Root/Microsoft/...S_ScheduledTask) [Disable-Schedule 
+   dTask], CimException
+    + FullyQualifiedErrorId : HRESULT 0x80070005,Disable-ScheduledTask
+ 
+Disable-ScheduledTask : Access is denied.
+At C:\Users\labadmin\win-freeze-wu.ps1:30 char:11
++     try { Disable-ScheduledTask -TaskName $_.TaskName -TaskPath $_.Ta ...
++           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (PS_ScheduledTask:Root/Microsoft/...S_ScheduledTask) [Disable-Schedule 
+   dTask], CimException
+    + FullyQualifiedErrorId : HRESULT 0x80070005,Disable-ScheduledTask
+ 
+Disable-ScheduledTask : Access is denied.
+At C:\Users\labadmin\win-freeze-wu.ps1:30 char:11
++     try { Disable-ScheduledTask -TaskName $_.TaskName -TaskPath $_.Ta ...
++           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (PS_ScheduledTask:Root/Microsoft/...S_ScheduledTask) [Disable-Schedule 
+   dTask], CimException
+    + FullyQualifiedErrorId : HRESULT 0x80070005,Disable-ScheduledTask
+ 
+Disable-ScheduledTask : Access is denied.
+At C:\Users\labadmin\win-freeze-wu.ps1:30 char:11
++     try { Disable-ScheduledTask -TaskName $_.TaskName -TaskPath $_.Ta ...
++           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (PS_ScheduledTask:Root/Microsoft/...S_ScheduledTask) [Disable-Schedule 
+   dTask], CimException
+    + FullyQualifiedErrorId : HRESULT 0x80070005,Disable-ScheduledTask
+ 
+Disable-ScheduledTask : Access is denied.
+At C:\Users\labadmin\win-freeze-wu.ps1:30 char:11
++     try { Disable-ScheduledTask -TaskName $_.TaskName -TaskPath $_.Ta ...
++           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (PS_ScheduledTask:Root/Microsoft/...S_ScheduledTask) [Disable-Schedule 
+   dTask], CimException
+    + FullyQualifiedErrorId : HRESULT 0x80070005,Disable-ScheduledTask
+ 
+Disable-ScheduledTask : Access is denied.
+At C:\Users\labadmin\win-freeze-wu.ps1:30 char:11
++     try { Disable-ScheduledTask -TaskName $_.TaskName -TaskPath $_.Ta ...
++           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (PS_ScheduledTask:Root/Microsoft/...S_ScheduledTask) [Disable-Schedule 
+   dTask], CimException
+    + FullyQualifiedErrorId : HRESULT 0x80070005,Disable-ScheduledTask
+ 
+Disable-ScheduledTask : Access is denied.
+At C:\Users\labadmin\win-freeze-wu.ps1:30 char:11
++     try { Disable-ScheduledTask -TaskName $_.TaskName -TaskPath $_.Ta ...
++           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (PS_ScheduledTask:Root/Microsoft/...S_ScheduledTask) [Disable-Schedule 
+   dTask], CimException
+    + FullyQualifiedErrorId : HRESULT 0x80070005,Disable-ScheduledTask
+ 
+Disable-ScheduledTask : Access is denied.
+At C:\Users\labadmin\win-freeze-wu.ps1:30 char:11
++     try { Disable-ScheduledTask -TaskName $_.TaskName -TaskPath $_.Ta ...
++           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (PS_ScheduledTask:Root/Microsoft/...S_ScheduledTask) [Disable-Schedule 
+   dTask], CimException
+    + FullyQualifiedErrorId : HRESULT 0x80070005,Disable-ScheduledTask
+ 
+Disable-ScheduledTask : Access is denied.
+At C:\Users\labadmin\win-freeze-wu.ps1:30 char:11
++     try { Disable-ScheduledTask -TaskName $_.TaskName -TaskPath $_.Ta ...
++           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (PS_ScheduledTask:Root/Microsoft/...S_ScheduledTask) [Disable-Schedule 
+   dTask], CimException
+    + FullyQualifiedErrorId : HRESULT 0x80070005,Disable-ScheduledTask
+ 
+Disable-ScheduledTask : Access is denied.
+At C:\Users\labadmin\win-freeze-wu.ps1:30 char:11
++     try { Disable-ScheduledTask -TaskName $_.TaskName -TaskPath $_.Ta ...
++           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (PS_ScheduledTask:Root/Microsoft/...S_ScheduledTask) [Disable-Schedule 
+   dTask], CimException
+    + FullyQualifiedErrorId : HRESULT 0x80070005,Disable-ScheduledTask
+ 
+session=Active autologon=1 wazuh=Running sshd=Running wusvc=ok def=ok repaired=wu-refrozen
+[2026-10-22T11:51:32Z] guard done status=0
