@@ -39,3 +39,13 @@ Post-freeze appends (§10 deviations log is append-only; hash chain of custody):
              Pre-test-week; no test-week outcome data existed or was used.
              file SHA-256 after append:
              c23b60366bb49073567f0434f42909296752e54f4dc3ac30059f9c8a77f508cb
+2026-10-24  §10 entry 6 — FPBC allocation profile emitted by analysis/evaluate.py
+             for every condition (per-stratum benign-FP counts, shares
+             a_s = FP_s / Σ_j FP_j, concentration ratio C = max_s FPR_s / τ_FP);
+             reporting-only, pre-freeze; the 2026-10-20 fixv2 dev report
+             reproduces exactly. Recorded under the delegated authority of
+             entries 2–5: countersignature pending — NO supervisor signature
+             is claimed. Pre-test-week; no test-week outcome data existed or
+             was used.
+             file SHA-256 after append:
+             03c1fadefcdae7bcc5171a312741fe625a6064689418d9199acbacd58dad7fd9

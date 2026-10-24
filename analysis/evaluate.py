@@ -6,17 +6,22 @@ exports describe the identical event stream, and computes the pre-registered
 evaluation (docs/pre-registration.md §8):
 
   * **Primary endpoint** — relative reduction in the low-volume ML-layer
-    FNR: Δ = 1 − FNR_treat(low) / FNR_base(low), at the 5 % false-positive
-    budget each condition was calibrated to (nominal matching by design;
-    achieved FP rates are reported alongside, no post-hoc tuning — §7).
-    Significance: one-sided exact McNemar test (binomial sign test on
-    discordant pairs b = base-miss & treat-detect vs c = treat-miss &
-    base-detect), plus a 95 % event-level bootstrap CI for Δ.
+    FNR: Δ = 1 − FNR_treat(low) / FNR_base(low), read at the pre-registered
+    **aggregate** 5 % budget (``--budget aggregate``, the default; each
+    condition at the operating point it was calibrated to, no post-hoc
+    tuning — §7). The **per-stratum-matched** reading (``--budget matched``)
+    is a mandatory co-reported secondary (§10 entry 2); both readings are
+    always computed and reported. Significance: one-sided exact McNemar test
+    (binomial sign test on discordant pairs b = base-miss & treat-detect vs
+    c = treat-miss & base-detect), plus a 95 % event-level bootstrap CI
+    for Δ.
   * **Verdict** (§8 constants, not adjustable): success when Δ ≥ 50 % and
     p < 0.05; partial when 25 % ≤ Δ < 50 % and p < 0.05; otherwise not
     achieved.
   * **Secondary** — per-stratum Δ/FNR/FP with bootstrap CIs, per-technique
-    Δ + p + CI, achieved FP vs the τ_FP = 5 % ceiling (coverage),
+    Δ + p + CI, achieved FP vs the τ_FP = 5 % ceiling (coverage), the FPBC
+    allocation profile per condition (shares a_s = FP_s / Σ_j FP_j and
+    concentration ratio C = max_s FPR_s / τ_FP — thesis §3.8),
     precision/recall/F1 and PR-AUC per condition.
 
 Pairing: exports list events in deterministic collection order (same days +
@@ -510,11 +515,16 @@ def main() -> int:
         by_technique[t] = compare_subset(fn_base[m], fn_treat[m], rng,
                                          args.bootstrap)
 
-    # achieved false-positive rates vs the ceiling (coverage)
+    # achieved false-positive rates vs the ceiling (coverage) + the FPBC
+    # allocation profile (thesis §3.8; pre-reg §10 entry 2): shares
+    # a_s = FP_s / Σ_j FP_j and concentration ratio C = max_s (FPR_s / τ_FP).
+    # The baseline appears under both budget readings; the treatment carries
+    # the same thresholds under both by construction.
     fp = {}
     for cond, al in ((base_name, alert_base), (treat_name, alert_treat),
                      (base_name + "@matched-budget", alert_base_matched)):
         entry = {"overall": None, "by_stratum": {}, "tau": TAU_FP}
+        fp_counts = {}
         n_o = int(ben.sum())
         if n_o:
             rate = float(al[ben].mean())
@@ -526,12 +536,28 @@ def main() -> int:
             n_s = int(m.sum())
             if n_s == 0:
                 entry["by_stratum"][s] = {"n": 0, "rate": None}
+                fp_counts[s] = None
                 continue
             rate = float(al[m].mean())
             lo, hi = boot_mean_ci(al[m], rng, args.bootstrap)
             entry["by_stratum"][s] = {"n": n_s, "rate": rate,
                                       "ci95": [lo, hi],
                                       "deviation_from_tau": rate - TAU_FP}
+            fp_counts[s] = int(al[m].sum())
+        total_fp = sum(v for v in fp_counts.values() if v is not None)
+        present = [(v["rate"], s) for s, v in entry["by_stratum"].items()
+                   if v["rate"] is not None]
+        entry["allocation"] = {
+            "alpha": TAU_FP,
+            "fp_counts": fp_counts,
+            "shares": {s: (frac(v, total_fp) if v is not None else None)
+                       for s, v in fp_counts.items()},
+            "C": (max(present)[0] / TAU_FP if present else None),
+            "worst_stratum": (max(present)[1] if present else None),
+            "definition": "a_s = FP_s / Σ_j FP_j; C = max_s (FPR_s / τ_FP) — "
+                          "thesis §3.8 FPBC allocation profile; strata with "
+                          "no benign events are null",
+        }
         fp[cond] = entry
 
     # confusion + PR-AUC per condition (event level, whole split)
@@ -636,6 +662,13 @@ def main() -> int:
     print(f"achieved FP (τ={TAU_FP:.2f}): {base_name}="
           f"{fp[base_name]['overall']['rate']:.3f} "
           f"{treat_name}={fp[treat_name]['overall']['rate']:.3f}")
+    for cond in (base_name, base_name + "@matched-budget", treat_name):
+        alloc = fp[cond]["allocation"]
+        if alloc["C"] is not None:
+            shares = {s: round(v, 3) for s, v in alloc["shares"].items()
+                      if v is not None}
+            print(f"  FPBC {cond}: C={alloc['C']:.3f} "
+                  f"(worst={alloc['worst_stratum']}) shares={shares}")
 
     report = {
         "dev": dev,

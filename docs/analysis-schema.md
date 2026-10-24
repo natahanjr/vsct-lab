@@ -291,28 +291,38 @@ and evaluates a base/treat pair on the **identical event stream**
 (pre-registration §8, as amended by the §10 entries of 2026-10-20):
 
 - **Primary endpoint** — Δ = 1 − FNR_treat(low) / FNR_base(low), read at the
-  **per-stratum-matched** operating point (`--budget matched`, the default).
-  The global-threshold baseline is re-derived at the single global threshold
-  that honours the per-stratum FP ceiling in every stratum (max over strata
-  of the §6 conformal thresholds, computed from the **calibration split's
-  benign events only**, so no test-stream tuning enters), which places both
-  arms under the same per-stratum FP guarantee. Significance: one-sided exact
-  McNemar test on discordant pairs (b = base misses & treat detects; c = treat
-  misses & base detects; `scipy.stats.binomtest`, alternative `greater`) + 95 %
-  event-level bootstrap CI (percentile, B = 2,000, seed 42).
-- **Aggregate-budget reading** (`--budget aggregate`) — each arm at the
-  operating point it was calibrated to. **Mandatory co-reported secondary**,
-  always computed; never selected on test-week outcomes. It answers the
-  operational question of how each thresholding strategy spends a shared
-  aggregate error budget, which the per-stratum reading deliberately does not
-  measure.
+  **aggregate-budget** operating point (`--budget aggregate`, the default) —
+  the pre-registered reading (§8, as clarified by pre-registration §10 entry
+  2): each arm at the operating point it was calibrated to (VSCT at the
+  per-stratum conformal thresholds, the baseline at the global 5 % aggregate
+  threshold). It answers the operational question of how each thresholding
+  strategy spends a shared aggregate error budget. Significance: one-sided
+  exact McNemar test on discordant pairs (b = base misses & treat detects;
+  c = treat misses & base detects; `scipy.stats.binomtest`, alternative
+  `greater`) + 95 % event-level bootstrap CI (percentile, B = 2,000, seed 42).
+- **Per-stratum-matched reading** (`--budget matched`) — **mandatory
+  co-reported secondary**, always computed; never selected on test-week
+  outcomes. The global-threshold baseline is re-derived at the single global
+  threshold that honours the per-stratum FP ceiling in every stratum (max over
+  strata of the §6 conformal thresholds, computed from the **calibration
+  split's benign events only**, so no test-stream tuning enters), which places
+  both arms under the same per-stratum FP guarantee — the like-for-like
+  comparison of the two thresholding strategies.
 - **Verdict** (§8 constants, not CLI-adjustable): success when Δ ≥ 50 % and
   p < 0.05; partial when 25 % ≤ Δ < 50 % and p < 0.05; otherwise not
   achieved.
 - **Secondary** — per-stratum Δ/FNR/FP with bootstrap CIs **under both budget
   readings**, per-technique Δ + p + CI, achieved FP vs the τ = 5 % ceiling
   (coverage, deviation) for every condition including the budget-matched
-  baseline, precision/recall/F1 and PR-AUC per condition.
+  baseline, the FPBC allocation profile (below), precision/recall/F1 and
+  PR-AUC per condition.
+- **FPBC allocation profile** (`fp[<cond>]["allocation"]`) — reporting-only
+  concentration view of the achieved benign false positives (thesis §3.8;
+  pre-registration §10 entry 6): per-stratum FP counts (`fp_counts`),
+  allocation shares (`shares`, a_s = FP_s / Σ_j FP_j), concentration ratio
+  `C` = max_s (FPR_s / τ_FP) with τ_FP = 5 %, and `worst_stratum`. Reported
+  for the baseline under both budget readings and for the treatment (the
+  treatment's operating points are identical under both by construction).
 - **Execution-level secondary** (`execution_level`) — an execution counts as
   detected when ≥ 1 of its malicious events is alerted; paired exact McNemar
   on the execution-level outcomes + 95 % bootstrap CI on Δ.
@@ -353,6 +363,17 @@ threshold misses **every** low-volume malicious event, while the global
 threshold's apparent advantage in the aggregate reading comes entirely from
 placing 49.9 % of its error budget in the low stratum. See the pre-registration
 §10 entries of 2026-10-20 for the amendment and its rationale.
+
+*2026-10-24 — FPBC allocation profile added (reporting-only; pre-registration
+§10 entry 6).* Every `fp` condition entry now carries `allocation` (counts,
+shares, `C`, worst stratum). Smoke on the `fixv2` step3-v2 development pair
+reproduces its 2026-10-20 report exactly (Δ = −0.4688, b = 3, c = 78) and
+yields **C1 C = 9.98** (worst: low; 80.7 % of the baseline's false positives
+in the low stratum — the concentration view of the 49.9 % finding above),
+**C1@matched-budget C = 0.04**, and **C4 C = 1.00** (worst: moderate).
+(The −0.494 / 0.9598 figures above are from the earlier verify-export set;
+`fixv2` is the distinct step3-v2 set — both legitimate runs on the same
+week-1 slice.)
 
 ## Data notes (observed, 2026-10-18)
 

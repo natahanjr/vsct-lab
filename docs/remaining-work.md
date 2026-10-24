@@ -80,12 +80,19 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   1.05 % in the moderate stratum), while VSCT holds 4.9 %/5.0 % per stratum
   by construction. At a matched per-stratum 5 % budget the same run gives
   C1 low FNR **1.0000** vs C4 0.9598. `evaluate.py` now computes **both**
-  readings (`--budget matched|aggregate`, default `matched`) and always
-  reports them side by side; pre-registration §10 entry 2 amends §8
-  accordingly. **Also added (F1):** execution-level secondary +
+  readings (`--budget aggregate|matched`, default `aggregate` — the
+  pre-registered reading) and always reports them side by side;
+  pre-registration §10 entry 2 amends §8 accordingly. **Also added (F1):** execution-level secondary +
   execution-clustered bootstrap CI, end-to-end vs ML-layer FNR with
   rule-stage misses, and alert-volume reduction vs rule-based Wazuh; the
   score exports now carry `exec_id` and `rule_level` to support them.*
+  *2026-10-24: evaluator also emits the **FPBC allocation profile** per
+  condition (`fp[<cond>]["allocation"]`: FP counts, shares a_s = FP_s/ΣFP_s,
+  C = max_s FPR_s/τ_FP, worst stratum; `docs/analysis-schema.md` Step 5;
+  pre-registration §10 entry 6). Additive/reporting-only — the `fixv2` dev
+  pair reproduces its 2026-10-20 report exactly (Δ = −0.4688, b=3 c=78);
+  profile: C1 C = 9.98 (worst: low; 80.7 % of FPs in the low stratum) vs
+  C4 C = 1.00 (worst: moderate), C1@matched C = 0.04.*
   *Remaining: full-corpus validation after A5 — nothing confirmatory until
   the freeze.*
 - [ ] **A5 — regenerate at freeze**: vocab + features currently built from
