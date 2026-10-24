@@ -37,6 +37,7 @@ path never sees ground truth.
 | Streaming feature builder | time-sorted replay; 60 s bucket closure; live stratum from trailing 5-min rate |
 | Live replay of a T1548.002 session (`20261018T040847-low-win1-t1548_002`, 600 s warmup) | 2,174 records through Redis; 769 alerts; scoring p95 **9.3 ms/event**; event-to-enriched p95 30.8 s (bucket wait) |
 | Real Wazuh alerts (last 20 min, 2026-10-21) | 83 alerts ingested from `wazuh-alerts-4.x-2026.10.21`; 18 alerts; 83 docs written to `vsct-enriched-2026.10.21`; scoring p95 18.7 ms |
+| **Continuous live-attack demo, official batch #9** (2026-10-23) | 5,480 real alerts scored while sessions #20–21 ran; scoring p95 12.6 ms; event-to-enriched p95 60.4 s; 5,480 docs written back; 9 flags inside the T1068 execution window; collection unaffected (QC 22.89/22.96) |
 
 The dev artifact (`pipeline/artifacts/dev-C4`) is trained on the partial
 corpus and **must not** be used for any thesis number.

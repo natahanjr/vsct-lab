@@ -405,6 +405,13 @@ track; the following thesis obligations still need a decision or delivery:
   P4 4–12 Nov (deployment guide + §3.7 text). Non-negotiables: A5/A6 and the
   test week are fixed; no manager-container changes; no test-week outcome
   data. Plan: `docs/f2-options-memo.md` §7.*
+  *2026-10-23 — **continuous live-attack demo done**: the service ran through
+  official batch #9 (sessions #20–21) — 5,480 real Wazuh alerts scored
+  end-to-end, scoring p95 12.64 ms, event-to-enriched p95 60.4 s, 5,480 docs
+  written back to `vsct-enriched-*`, 9 flags inside the T1068 execution
+  window; collection unaffected (5/5 rc=0 each, QC 22.89/22.96). Evidence:
+  `docs/f2-demo-20261023.md`. Remaining for F2: P3 sustained benchmark on the
+  frozen `w12` artifact (post-A6), dashboard object, deployment guide (P4).*
 - [ ] **F3 — Operational feasibility + deployment guide (SO4)**: end-to-end
   latency p95 < 100 ms, sustained ≥ 500 eps, CPU/memory overhead on the
   reference machine (pre-reg §8 acceptance; detection and write-back paths
