@@ -1,14 +1,14 @@
 {
-  "buckets": 926,
+  "buckets": 2155,
   "day": "2026-10-18",
-  "entities": 101,
-  "events": 80731,
+  "entities": 103,
+  "events": 94540,
   "features_version": "step3-v2",
   "input_file": "analysis/out/dataset-2026-10-18.ndjson.gz",
-  "input_sha256": "312553c5225abd07758353847bb9d7521086302eb0a64d0b5ebf624695174c5f",
-  "output_bytes": 4377097,
+  "input_sha256": "b6a042a518a7263d10bdc15979dbb7fc783f84e564b59f45236eccbf05bfa388",
+  "output_bytes": 4895931,
   "output_file": "analysis/out/features-2026-10-18.ndjson.gz",
-  "output_sha256": "ef4de418ab62f09a2c9e23d7cc95056ab6f66909f0e24a465290edf0fc9e3c96",
+  "output_sha256": "eaebd61a50ac31f34e0bbf17c9ab6f1da97988c9a4fd40365ed4822305535cb5",
   "pattern_buckets": {
     "EF": 100,
     "SE": 52,
@@ -22,10 +22,10 @@
     "SF": 3737
   },
   "token_events": {
-    "E": 3325,
-    "F": 634,
-    "S": 39872
+    "E": 5168,
+    "F": 643,
+    "S": 39897
   },
   "vocab_file": "analysis/out/features.vocab.json",
-  "vocab_sha256": "4b272ebb36184b7103e6a9efdc06e389d0bb1bdfc23b28ed71b06774aa9a7dde"
+  "vocab_sha256": "cc06f6701cc173162e7cd660bd647f1a9793128891d9e2c824236294bc11932a"
 }

@@ -2,26 +2,26 @@
   "day": "2026-10-18",
   "duplicate_doc_ids": 0,
   "input_file": "data/raw/2026-10-18/archives.ndjson.gz",
-  "input_sha256": "95abfe66c1816745d381a2224462b6042ce10e9ef8732a685b82733d9c26045f",
-  "kept": 80731,
+  "input_sha256": "5502db7127777a7826fdeef7fe1077201b433bd2bef67a35cc5535ffd4fcf789",
+  "kept": 94540,
   "kept_by_agent": {
-    "ubuntu-ep-1": 25071,
-    "ubuntu-ep-2": 50609,
-    "win-ep-1": 5051
+    "ubuntu-ep-1": 28595,
+    "ubuntu-ep-2": 53938,
+    "win-ep-1": 12007
   },
   "kept_by_platform": {
-    "linux": 75680,
-    "windows": 5051
+    "linux": 82533,
+    "windows": 12007
   },
   "malformed_lines": 0,
   "missing_timestamp": 0,
-  "output_bytes": 4588467,
+  "output_bytes": 7123604,
   "output_file": "analysis/out/events-2026-10-18.ndjson.gz",
-  "output_sha256": "6ef1139d8e22072cc5f4bbd092153461265c635aa208381c07f98f90c6fa0c17",
+  "output_sha256": "df7b53ea8530fda6adbace096d64cddcbf9aa3b3a1267e805bfdbe125f6f93e5",
   "parser_version": "step1-v1",
-  "raw_lines": 81856,
+  "raw_lines": 99610,
   "skipped_by_agent": {
-    "wazuh.manager": 1125
+    "wazuh.manager": 5070
   },
-  "skipped_non_endpoint_total": 1125
+  "skipped_non_endpoint_total": 5070
 }

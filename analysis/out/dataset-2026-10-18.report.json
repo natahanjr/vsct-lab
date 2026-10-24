@@ -2,9 +2,9 @@
   "audit_malicious_in_excluded_window": 0,
   "by_status_agent": {
     "benign": {
-      "ubuntu-ep-1": 17448,
-      "ubuntu-ep-2": 34221,
-      "win-ep-1": 1455
+      "ubuntu-ep-1": 20972,
+      "ubuntu-ep-2": 37550,
+      "win-ep-1": 8411
     },
     "excluded_session": {
       "ubuntu-ep-1": 840,
@@ -24,8 +24,8 @@
   },
   "by_status_stratum": {
     "benign": {
-      "low": 4405,
-      "moderate": 48719
+      "low": 15947,
+      "moderate": 50986
     },
     "excluded_session": {
       "low": 2359,
@@ -40,7 +40,7 @@
     }
   },
   "counts": {
-    "benign": 53124,
+    "benign": 66933,
     "excluded_session": 6777,
     "malicious": 18698,
     "no_ts": 0,
@@ -48,8 +48,8 @@
   },
   "dataset_version": "step2-v2",
   "day": "2026-10-18",
-  "dual_audit_records": 34650,
-  "events_in": 80731,
+  "dual_audit_records": 34770,
+  "events_in": 94540,
   "events_per_exec_day": {
     "20261018T024238-t1548003-ep2-r1": 148,
     "20261018T024455-t1548003-ep2-r2": 141,
@@ -84,14 +84,14 @@
     "20261018T051712-t1078-ep1-r5": 963
   },
   "input_file": "analysis/out/events-2026-10-18.ndjson.gz",
-  "input_sha256": "6ef1139d8e22072cc5f4bbd092153461265c635aa208381c07f98f90c6fa0c17",
+  "input_sha256": "df7b53ea8530fda6adbace096d64cddcbf9aa3b3a1267e805bfdbe125f6f93e5",
   "malicious_by_technique": {
     "T1068": 5989,
     "T1078": 5975,
     "T1548.002": 395,
     "T1548.003": 6339
   },
-  "output_bytes": 5204707,
+  "output_bytes": 7806695,
   "output_file": "analysis/out/dataset-2026-10-18.ndjson.gz",
-  "output_sha256": "312553c5225abd07758353847bb9d7521086302eb0a64d0b5ebf624695174c5f"
+  "output_sha256": "b6a042a518a7263d10bdc15979dbb7fc783f84e564b59f45236eccbf05bfa388"
 }
