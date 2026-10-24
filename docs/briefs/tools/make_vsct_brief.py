@@ -278,9 +278,9 @@ def build(out_path):
          [("Decision needed", True, False, ORANGE)]],
         ["SO3 — evaluate",
          "Evaluation and statistics machinery ready (paired exact McNemar, "
-         "bootstrap CIs, matched 5% FP budget). One reconciliation note "
-         "(execution-level / end-to-end secondaries) will be logged before "
-         "the freeze; primary endpoint unchanged.",
+         "bootstrap CIs, matched aggregate 5% FP budget). One reconciliation "
+         "note (execution-level / end-to-end secondaries) will be logged "
+         "before the freeze; primary endpoint unchanged.",
          [("On track", True, False, GREEN)]],
         ["SO4 — feasibility & translate",
          "Acceptance targets fixed (latency p95, throughput, overhead). "

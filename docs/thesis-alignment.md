@@ -105,7 +105,8 @@ deliverables tracked in F.
 ## 4. Deviations to document (deviation table seed for D1/D2)
 
 1. **Primary test level** — thesis §3.8/Table 3.2: the single primary
-   endpoint (pooled low-volume ML-layer FNR at the matched budget) is
+   endpoint (pooled low-volume ML-layer FNR at the matched **aggregate**
+   budget) is
    "tested at the execution level with a one-sided paired test
    (McNemar/permutation at α = 0.05) and a cluster-robust bootstrap for
    confidence intervals; event-level results are descriptive"; pre-reg v1.0
@@ -130,12 +131,15 @@ deliverables tracked in F.
    the 5% aggregate budget (and 1.05% in the moderate stratum), so the
    original wording measured error-budget *allocation*, not detection, and
    returned Δ = −0.494. **Amended (pre-test-week, no test-week data existed
-   or was used):** the primary endpoint is read at a per-stratum-matched
-   operating point — the baseline is re-derived at the single global
-   threshold that honours the per-stratum ceiling in every stratum, computed
-   from the calibration split's benign events only — and the aggregate-budget
-   reading is retained as a mandatory co-reported secondary. Both are always
-   computed and reported (`evaluate.py --budget matched|aggregate`). The
+   or was used):** the **pre-registered primary endpoint is unchanged** — it
+   continues to read Δ at the matched **aggregate** 5% budget (each arm at
+   the operating point it was calibrated to) — and the
+   **per-stratum-matched reading** is added as a **mandatory co-reported
+   secondary**: the baseline re-derived at the single global threshold that
+   honours the per-stratum ceiling in every stratum, computed from the
+   calibration split's benign events only. Both readings are always computed
+   and reported for every condition (`evaluate.py --budget aggregate|matched`,
+   default `aggregate`), with each condition's per-stratum FP rates. The
    decision rule (Δ ≥ 50%, p < 0.05) is unchanged. **Thesis §3.8, §1.3.2
    and Table 3.2 updated accordingly; supervisor sign-off outstanding (F7).**
 3. **Session-fingerprint feature in the temporal set** — **NEW, 2026-10-20

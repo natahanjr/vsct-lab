@@ -63,10 +63,12 @@ surface (post-A5, post-test-week).
    the week-1 dev corpus the global threshold placed **49.9%** of its
    benign false-positive rate in the low stratum at the 5% aggregate budget.
    *Source:* pre-registration §10 entry 2 (2026-10-20). *Handled:* the
-   primary endpoint is read at a per-stratum-matched operating point, the
-   aggregate-budget reading is a mandatory co-reported secondary, and both
-   are computed and reported for every condition with their achieved
-   per-stratum rates. *Residual limitation:* the two readings answer
+   **pre-registered primary endpoint is unchanged** — it is read at the
+   matched **aggregate** 5 % budget (each arm at its calibrated operating
+   point) — and the **per-stratum-matched reading** is a mandatory
+   co-reported secondary; both are computed and reported for every condition
+   with their achieved per-stratum rates. *Residual limitation:* the two
+   readings answer
    different questions and can disagree in sign; the thesis reports both
    with their FP profiles rather than selecting one post hoc.
 

@@ -10,9 +10,9 @@ undocumented divergence and the reader can check each row.
 Reading rules for this table:
 
 - **Primary endpoint** = pooled low-volume ML-layer FNR at the matched
-  5 % false-positive budget, C4 (VSCT) vs C1 (global threshold), one-sided
-  exact McNemar on event-level paired outcomes (pre-reg §8), with the
-  execution-level paired test + cluster-robust bootstrap CIs as a
+  **aggregate** 5 % false-positive budget, C4 (VSCT) vs C1 (global threshold),
+  one-sided exact McNemar on event-level paired outcomes (pre-reg §8), with
+  the execution-level paired test + cluster-robust bootstrap CIs as a
   **secondary** robustness analysis (see row 1).
 - **Impact** column values: `none` (procedure/endpoint unchanged),
   `secondary` (adds or refines a secondary endpoint; primary untouched),

@@ -26,10 +26,10 @@ primary endpoint and §8 decision rule are **unchanged**.
 ## 0. One-paragraph summary
 
 Pre-registration v1.0 froze an **event-level** paired test of the low-volume
-ML-layer FNR (C4 vs C1) at the matched 5 % benign-FP budget. The thesis (§3.8,
-Table 3.2) describes an **execution-level** paired test with cluster-robust
-confidence intervals, with event-level results descriptive, and lists
-end-to-end rule-stage FNR and alert-volume reduction as secondaries. F1
+ML-layer FNR (C4 vs C1) at the matched aggregate 5 % benign-FP budget. The
+thesis (§3.8, Table 3.2) describes an **execution-level** paired test with
+cluster-robust confidence intervals, with event-level results descriptive, and
+lists end-to-end rule-stage FNR and alert-volume reduction as secondaries. F1
 reconciles the two without touching the confirmatory decision: the
 pre-registered primary stays event-level; execution-level detection, rule-stage
 FNR, and alert-volume become **pre-specified secondaries** via a §10 append,

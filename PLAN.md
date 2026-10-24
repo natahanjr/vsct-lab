@@ -567,7 +567,7 @@ Keep the Windows VM stopped during Linux-only work if RAM gets tight.
   154 → 156 keys); **new** `analysis/feature_admission.py` — a
   session-grouped admission screen that fails the freeze if a rejected
   group is still active; `analysis/evaluate.py` now computes **both**
-  budget readings (`--budget matched|aggregate`, default `matched`) and adds
+  budget readings (`--budget aggregate|matched`, default `aggregate`) and adds
   the execution-level secondary, the execution-clustered bootstrap CI, the
   end-to-end vs ML-layer FNR view and the alert-volume proxy (score exports
   gained `exec_id` and `rule_level`); `analysis/baseline.py` exports those

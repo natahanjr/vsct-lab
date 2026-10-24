@@ -24,7 +24,8 @@ conditions on an identical, pre-registered held-out stream.
   *same* test stream (event-level pairing); no test-week data used for
   training/calibration/tuning. Conditions C1–C5 + IsolationForest comparator.
 - Unit of analysis: the labeled malicious **event** for FNR; outcome measure:
-  relative low-stratum FNR reduction Δ (C4 vs C1) at the matched 5 % FP budget.
+  relative low-stratum FNR reduction Δ (C4 vs C1) at the matched **aggregate**
+  5 % FP budget (per-stratum-matched reading co-reported; §3.10).
 - Contribution map: (a) measurement of the volume–FN gap on a controlled
   testbed; (b) VSCT method; (c) temporal/behavioral feature contribution
   (ablation); (d) reproducible, pre-registered evaluation design.
@@ -171,7 +172,8 @@ conditions on an identical, pre-registered held-out stream.
 - Primary endpoint: Δ = 1 − FNR_C4(low)/FNR_C1(low); decision constants
   (success Δ ≥ 50 % & p < 0.05; partial 25–50 % & p < 0.05); one-sided exact
   McNemar on discordant pairs; 95 % event-level bootstrap CI (B = 2,000,
-  seed 42); matched 5 % budget, no post-hoc threshold tuning.
+  seed 42); matched **aggregate** 5 % budget (per-stratum-matched reading
+  co-reported), no post-hoc threshold tuning.
 - Secondaries (descriptive): per-technique, high stratum, coverage vs ceiling,
   precision/recall/F1/PR-AUC, alert-volume reduction; multiplicity statement
   (one primary endpoint; secondaries not alpha-spending).

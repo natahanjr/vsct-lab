@@ -93,6 +93,14 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   pair reproduces its 2026-10-20 report exactly (Δ = −0.4688, b=3 c=78);
   profile: C1 C = 9.98 (worst: low; 80.7 % of FPs in the low stratum) vs
   C4 C = 1.00 (worst: moderate), C1@matched C = 0.04.*
+  *2026-10-24 (A5 dry-run, end-to-end): parser → dataset → features →
+  calib_check on the full weeks-1–2 corpus ran clean except the expected
+  `high`-stratum calibration gap — `calib_check --calib-rule last-per-cell`
+  FAILs on `high = 0` benign points until rows 24–26 land (the X5 finding;
+  rerun scheduled Tue 27 Oct a.m.). Corpus: 21 sessions, 81 execs, 0
+  zero-event; malicious 129,743, benign 456,217. The tracked week-1 dev
+  outputs (10-17/18) were regenerated under the current pipeline (step2-v2
+  exclusions, step3-v2 features).*
   *Remaining: full-corpus validation after A5 — nothing confirmatory until
   the freeze.*
 - [ ] **A5 — regenerate at freeze**: vocab + features currently built from
@@ -381,7 +389,7 @@ track; the following thesis obligations still need a decision or delivery:
   **secondary** lens required by thesis §3.8 — the two documents are now
   reconciled rather than in conflict. The thesis text and Table 3.2 were
   updated to match. **Closed 2026-10-21:** §10 entry 5 freezes Appendix B
-  (normative definitions of the secondaries); entries 2–5 are recorded under
+  (normative definitions of the secondaries); entries 2–6 are recorded under
   **delegated authority** — supervisor unreachable until Nov 2026, pre-freeze
   decisions delegated ("do by yourself", reported by the candidate 2026-10-21);
   **countersignature pending, no supervisor signature is claimed.** Hash chain
