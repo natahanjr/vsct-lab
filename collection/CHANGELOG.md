@@ -250,3 +250,15 @@
   verified 10/10; `mark-verified` 10/10 on the runner → `sync-labels.sh`
   → ledger **111 exec records**. `state.json = {runs_done:7, next_index:18}`;
   **rows 1–17 covered**. Next: rows 18–19 at the 20:30 EAT cron on 22 Oct.
+
+- 2026-10-23T18:05Z — **run #9 complete (rows 20–21, medium regime); state advanced.**
+  Both sessions ran through the official driver:
+  - `20261023T173005-medium-ep2-t1548_003`: **QC 22.89 eps**, 5/5 executions
+    `rc=0` (r6–r10), markers `vsct_finance`=2/4/4/4/4.
+  - `20261023T174737-medium-ep2-t1068`: **QC 22.96 eps**, 5/5 executions
+    `rc=0` (r6–r10), markers `vsct_suid`=2 + `backup-helper`=5 per execution.
+  Raw archives pulled: 2026-10-22 (**17,867 docs**) and 2026-10-23
+  (**51,179 docs**, partial — the next run re-pulls the full day). Evidence
+  verified 10/10; `mark-verified` 10/10 on the runner → `sync-labels.sh`
+  → ledger **127 exec records**. `state.json = {runs_done:9, next_index:22}`;
+  **rows 1–21 covered**. Next: rows 22–23 at the 20:30 EAT cron on 24 Oct.

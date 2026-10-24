@@ -1,0 +1,15 @@
+# exec_id: 20261023T174320-t1548003-ep2-r10
+# playbook: t1548_003 target: 192.168.122.12
+# rc: 0  window: 2026-10-23T17:43:20Z .. 2026-10-23T17:43:21Z
+# --- stdout ---
+Matching Defaults entries for labuser on ubuntu-ep-2:
+    env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\:/sbin\:/bin\:/snap/bin, use_pty
+
+User labuser may run the following commands on ubuntu-ep-2:
+    (root) NOPASSWD: /usr/bin/find
+uid=0(root) gid=0(root) groups=0(root)
+employee,role,monthly_etb
+uid=0(root) gid=0(root) groups=0(root)
+employee,role,monthly_etb
+# --- stderr ---
+Warning: Permanently added '192.168.122.12' (ED25519) to the list of known hosts.
