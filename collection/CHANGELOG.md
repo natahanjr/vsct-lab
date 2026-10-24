@@ -262,3 +262,36 @@
   verified 10/10; `mark-verified` 10/10 on the runner → `sync-labels.sh`
   → ledger **127 exec records**. `state.json = {runs_done:9, next_index:22}`;
   **rows 1–21 covered**. Next: rows 22–23 at the 20:30 EAT cron on 24 Oct.
+
+- 2026-10-24T22:01Z — **run #10 (rows 22–23) + host idle-suspend incident; row 22 replaced twice.**
+  The host suspended itself mid-batch (Cinnamon 15-min idle timer; `s2idle`,
+  20:36:55–22:21:53 EAT) and resumed 1 h 45 m later; the batch froze and
+  finished ~22:49 EAT. Row #22 was invalidated; the audit-integrity chain:
+  - `20261024T173005-medium-ep1-t1078` (row #22): rep 5 (+801 s) deferred
+    ~1 h 45 m; the QC window stretched to ~7,100 s → QC **1.47 eps**
+    out-of-stratum (medium gate [2.0, 50.0)). Executions r6–r10 rc=0 with
+    markers (svc-backup 33/33/33/33/7), but excluded per §3; reps r6–r10 void.
+  - On resume the guest's `systemd-journald` aborted under its 3-min watchdog
+    (with `systemd-resolved`, `systemd-udevd`) and the restart cleared ep1's
+    kernel audit flag (`auditctl -s` → `enabled 0`) — the same clearing
+    mechanism as the 2026-10-18 incident. Replacement 1 therefore ran at half
+    volume: QC 11.68 eps (healthy 22.31/22.83; audit decoders absent from the
+    window). Excluded as a telemetry-integrity failure (2026-10-19 precedent:
+    passing stratum value at half rate); reps r11–r15 void.
+  - `collection/audit-guard.sh` (manual, per its runbook note) repaired lab1 →
+    `enabled=1 rules=3`, audit.log 31827→31839; lab2 healthy. **Replacement 2**
+    `20261024T214308-medium-ep1-t1078` verified: **QC 22.89 eps**, 5/5
+    executions `rc=0` (r16–r20), `svc-backup`=33 per execution; evidence
+    verified 5/5.
+  - `20261024T193055-low-win1-t1548_002` (row #23): QC **1.55 eps**, 1/1
+    execution `rc=0` (r10), markers 8/1/3 — verified.
+  Raw archives pulled: 2026-10-23 **55,098 docs** (completes the 51,179
+  partial pull) and 2026-10-24 **58,528 docs** (both replacements included).
+  `mark-verified` 6/6 on the runner → `sync-labels.sh` → host/runner SHA-256
+  match (`00eaa7aa…`); ledger **143 exec records / 99 capture-verified**;
+  exclusions 10 → 12. **Host hardening: idle-suspend disabled on AC**
+  (`sleep-inactive-ac-type='nothing'` in the GNOME and Cinnamon schemas) —
+  also protects the A5/A6 freeze window and test week; keep AC connected and
+  the lid open during unattended runs. `state.json = {runs_done:10,
+  next_index:24}`; **rows 1–23 covered** (row 22 via replacement 2). Next:
+  rows 24–25 at the 20:30 EAT cron on 25 Oct.

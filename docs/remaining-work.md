@@ -266,6 +266,20 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
   formal low-stratum pass (`<2.0`) but just above the usual 1.1–1.7 band
   (session started ~1 min post-boot; flagged). Next: rows 16–17 at 20:30
   EAT.*
+  *2026-10-25 01:00 EAT (2026-10-24 22:00Z) — run #10 rows 22–23 + host
+  idle-suspend incident (full write-up: `collection/CHANGELOG.md`
+  2026-10-24T22:01Z): the host auto-suspended 7 min into the batch
+  (20:36:55–22:21:53 EAT) → row 22 off-stratum (QC 1.47; rep 5 deferred
+  ~1 h 45 m). On resume the guest journald crashed under its watchdog and
+  cleared ep1's kernel audit flag; replacement 1 ran at half volume (QC 11.68)
+  and was excluded on telemetry integrity — `audit-guard.sh` repaired lab1,
+  replacement 2 passed (QC 22.89, r16–r20, `svc-backup`=33). Row 23 clean
+  (QC 1.55, r10, markers 8/1/3). Ledger 143/99; exclusions 12; rows 1–23
+  covered; host idle-suspend on AC disabled (both schemas) — keep AC + lid
+  open. Add to the daily B2 pass: after any host suspend/resume (or VM
+  watchdog event), check `ssh lab1/lab2 'sudo -n auditctl -s | head -1'` =
+  `enabled 1|2` before the next session, or just run
+  `collection/audit-guard.sh` manually.*
 - [x] **B3 — remediate rows 8–10** (Oct 19, before the 20:30 cron; rows 12–13
   that night are Windows — the fix must land): (i) Windows root cause FOUND
   (Oct 19 triage): servicing restarts 18:59–19:06Z Oct 18 cleared autologon

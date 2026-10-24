@@ -577,3 +577,21 @@ Keep the Windows VM stopped during Linux-only work if RAM gets tight.
   `remaining-work.md`, `thesis-alignment.md` and `limitations-inventory.md`
   updated to match. **Outstanding: supervisor sign-off on the three §10
   entries (tracker F7, due 2026-10-28 12:00 EAT, same deadline as F1).**
+
+- **2026-10-25 — host idle-suspend incident on run #10; row 22 replaced
+  (replacement 2); host hardening.** Seven minutes into batch #10 the host
+  auto-suspended (Cinnamon idle timer, no input) and resumed 1 h 45 m later.
+  Row #22 (`20261024T173005-medium-ep1-t1078`) was invalidated: rep 5 (+801 s)
+  deferred ~1 h 45 m, QC window ~7,100 s → 1.47 eps out-of-stratum. On resume
+  the guest `systemd-journald` aborted under its watchdog; the restart cleared
+  ep1's kernel audit flag (`enabled 0`) — same mechanism as the 2026-10-18
+  incident. Replacement 1 (21:20Z) ran at half volume (QC 11.68 vs 22.3
+  healthy; audit decoders absent) and was excluded on telemetry integrity;
+  `audit-guard.sh` repaired lab1; replacement 2 (`20261024T214308`) passed
+  **QC 22.89**, 5/5 execs r16–r20, `svc-backup`=33 each. Row #23
+  (`20261024T193055-low-win1-t1548_002`) clean (QC 1.55, r10, markers 8/1/3).
+  Ledger **143/99**; exclusions 10 → 12; `state {runs_done:10,
+  next_index:24}`; **rows 1–23 covered**. Hardening: host idle-suspend on AC
+  disabled in both schemas (would also have killed the 18-hour A5/A6 window
+  and test-week nights); keep AC connected, lid open. Next: rows 24–25 on
+  25 Oct, then the X5 `calib_check` rerun after rows 24–26.

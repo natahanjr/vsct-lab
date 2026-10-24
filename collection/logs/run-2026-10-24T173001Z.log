@@ -1,0 +1,51 @@
+[17:30:01Z] run starting: runs_done=9 next_index=22 total=45 n=2 dry=0
+[17:30:03Z] preflight: ubuntu-ep-1 (lab1) reachable
+[17:30:03Z] preflight: win-ep-1 (win1) reachable
+[17:30:05Z] preflight: attack runner reachable
+[17:30:05Z] session #22 W2: ubuntu-ep-1 medium t1078 K=5 -> start
+session lock acquired (labels/.session.lock)
+loadgen started on ubuntu-ep-1 (10.0 eps, sudo-share 0.1)
+session 20261024T173005-medium-ep1-t1078: window 2026-10-24T17:30:05Z .. +900s, 5 x t1078 at offsets [61, 200, 306, 401, 801]
+  [1/5] +61s rep=6 20261024T173108-t1078-ep1-r6 rc=0 ok
+  [2/5] +200s rep=7 20261024T173326-t1078-ep1-r7 rc=0 ok
+  [3/5] +306s rep=8 20261024T173512-t1078-ep1-r8 rc=0 ok
+  [4/5] +401s rep=9 20261024T173648-t1078-ep1-r9 rc=0 ok
+  [5/5] +801s rep=10 20261024T192825-t1078-ep1-r10 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 1.47 eps  (target stratum [2.0, 50.0)) OUT OF STRATUM
+session 20261024T173005-medium-ep1-t1078 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[19:30:25Z] session #22 rc=0
+[19:30:55Z] session #23 W2: win-ep-1 low t1548_002 K=1 -> start
+session lock acquired (labels/.session.lock)
+loadgen started on win-ep-1 (0.5 eps)
+session 20261024T193055-low-win1-t1548_002: window 2026-10-24T19:30:55Z .. +900s, 1 x t1548_002 at offsets [223]
+  [1/1] +223s rep=10 20261024T193439-t1548002-win1-r10 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 1.55 eps  (target stratum [0.0, 2.0)) OK
+session 20261024T193055-low-win1-t1548_002 done: 1/1 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[19:48:20Z] session #23 rc=0
+[19:48:50Z] pulling raw archives (yesterday catch-up + today) ...
+wazuh-archives-4.x-2026.10.23: 55098 docs -> /home/haaraphel/vsct-lab/data/raw/2026-10-23/archives.ndjson.gz
+  … 5000/55098
+  … 10000/55098
+  … 15000/55098
+  … 20000/55098
+  … 25000/55098
+  … 30000/55098
+  … 35000/55098
+  … 40000/55098
+  … 45000/55098
+  … 50000/55098
+  … 55000/55098
+  … 55098/55098
+  … 55098/55098
+done: 55098 docs, 3884854 bytes, sha256 9732898c39d0dd13…
+wazuh-archives-4.x-2026.10.24: 22723 docs -> /home/haaraphel/vsct-lab/data/raw/2026-10-24/archives.ndjson.gz
+  … 5000/22723
+  … 10000/22723
+  … 15000/22723
+  … 20000/22723
+  … 22723/22723
+  … 22723/22723
+done: 22723 docs, 2276942 bytes, sha256 885e9c099fc7b55f…
+[19:49:00Z] run complete: runs_done=10 next_index=24 fail=0
