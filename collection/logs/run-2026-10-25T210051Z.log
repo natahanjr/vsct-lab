@@ -1,0 +1,17 @@
+[21:00:51Z] run starting: runs_done=10 next_index=24 total=45 n=2 dry=1
+[21:00:51Z] DRY session #24 W2: ubuntu-ep-2 high t1548_003 K=5
+    session lock acquired (labels/.session.lock)
+    [dry-run] session 20261025T210051-high-ep2-t1548_003
+      endpoint=ubuntu-ep-2 (lab2, 192.168.122.12) agent=ubuntu-ep-2
+      regime=high rate=60.0 sudo-share=0.1 duration=900s reps=5
+      attack offsets (s): [196, 352, 495, 607, 776]
+      rep numbers would be: [11, 12, 13, 14, 15]
+      stratum check: expect measured eps in [50.0, 1000000000.0)
+[21:00:51Z] DRY session #25 W2: ubuntu-ep-2 high t1068 K=5
+    session lock acquired (labels/.session.lock)
+    [dry-run] session 20261025T210051-high-ep2-t1068
+      endpoint=ubuntu-ep-2 (lab2, 192.168.122.12) agent=ubuntu-ep-2
+      regime=high rate=60.0 sudo-share=0.1 duration=900s reps=5
+      attack offsets (s): [109, 365, 524, 631, 807]
+      rep numbers would be: [11, 12, 13, 14, 15]
+      stratum check: expect measured eps in [50.0, 1000000000.0)

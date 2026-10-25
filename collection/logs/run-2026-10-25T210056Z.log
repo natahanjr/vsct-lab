@@ -1,0 +1,103 @@
+[21:00:56Z] run starting: runs_done=10 next_index=24 total=45 n=2 dry=0
+[21:00:57Z] preflight: ubuntu-ep-2 (lab2) reachable
+[21:00:59Z] preflight: attack runner reachable
+[21:00:59Z] session #24 W2: ubuntu-ep-2 high t1548_003 K=5 -> start
+session lock acquired (labels/.session.lock)
+loadgen started on ubuntu-ep-2 (60.0 eps, sudo-share 0.1)
+session 20261025T210059-high-ep2-t1548_003: window 2026-10-25T21:00:59Z .. +900s, 5 x t1548_003 at offsets [94, 232, 360, 475, 567]
+  [1/5] +94s rep=11 20261025T210236-t1548003-ep2-r11 rc=0 ok
+  [2/5] +232s rep=12 20261025T210453-t1548003-ep2-r12 rc=0 ok
+  [3/5] +360s rep=13 20261025T210700-t1548003-ep2-r13 rc=0 ok
+  [4/5] +475s rep=14 20261025T210855-t1548003-ep2-r14 rc=0 ok
+  [5/5] +567s rep=15 20261025T211028-t1548003-ep2-r15 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 132.72 eps  (target stratum [50.0, 1000000000.0)) OK
+session 20261025T210059-high-ep2-t1548_003 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[21:18:04Z] session #24 rc=0
+[21:18:34Z] session #25 W2: ubuntu-ep-2 high t1068 K=5 -> start
+session lock acquired (labels/.session.lock)
+loadgen started on ubuntu-ep-2 (60.0 eps, sudo-share 0.1)
+session 20261025T211834-high-ep2-t1068: window 2026-10-25T21:18:34Z .. +900s, 5 x t1068 at offsets [278, 403, 547, 673, 838]
+  [1/5] +278s rep=11 20261025T212313-t1068-ep2-r11 rc=0 ok
+  [2/5] +403s rep=12 20261025T212518-t1068-ep2-r12 rc=0 ok
+  [3/5] +547s rep=13 20261025T212742-t1068-ep2-r13 rc=0 ok
+  [4/5] +673s rep=14 20261025T212948-t1068-ep2-r14 rc=0 ok
+  [5/5] +838s rep=15 20261025T213233-t1068-ep2-r15 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 133.29 eps  (target stratum [50.0, 1000000000.0)) OK
+session 20261025T211834-high-ep2-t1068 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[21:35:47Z] session #25 rc=0
+[21:36:17Z] pulling raw archives (yesterday catch-up + today) ...
+wazuh-archives-4.x-2026.10.24: 59855 docs -> /home/haaraphel/vsct-lab/data/raw/2026-10-24/archives.ndjson.gz
+  … 5000/59855
+  … 10000/59855
+  … 15000/59855
+  … 20000/59855
+  … 25000/59855
+  … 30000/59855
+  … 35000/59855
+  … 40000/59855
+  … 45000/59855
+  … 50000/59855
+  … 55000/59855
+  … 59855/59855
+  … 59855/59855
+done: 59855 docs, 4421121 bytes, sha256 044d1609db89aaa1…
+wazuh-archives-4.x-2026.10.25: 266156 docs -> /home/haaraphel/vsct-lab/data/raw/2026-10-25/archives.ndjson.gz
+  … 5000/266156
+  … 10000/266156
+  … 15000/266156
+  … 20000/266156
+  … 25000/266156
+  … 30000/266156
+  … 35000/266156
+  … 40000/266156
+  … 45000/266156
+  … 50000/266156
+  … 55000/266156
+  … 60000/266156
+  … 65000/266156
+  … 70000/266156
+  … 75000/266156
+  … 80000/266156
+  … 85000/266156
+  … 90000/266156
+  … 95000/266156
+  … 100000/266156
+  … 105000/266156
+  … 110000/266156
+  … 115000/266156
+  … 120000/266156
+  … 125000/266156
+  … 130000/266156
+  … 135000/266156
+  … 140000/266156
+  … 145000/266156
+  … 150000/266156
+  … 155000/266156
+  … 160000/266156
+  … 165000/266156
+  … 170000/266156
+  … 175000/266156
+  … 180000/266156
+  … 185000/266156
+  … 190000/266156
+  … 195000/266156
+  … 200000/266156
+  … 205000/266156
+  … 210000/266156
+  … 215000/266156
+  … 220000/266156
+  … 225000/266156
+  … 230000/266156
+  … 235000/266156
+  … 240000/266156
+  … 245000/266156
+  … 250000/266156
+  … 255000/266156
+  … 260000/266156
+  … 265000/266156
+  … 266156/266156
+  … 266156/266156
+done: 266156 docs, 10893656 bytes, sha256 21b9b2f14e9b6420…
+[21:36:51Z] run complete: runs_done=11 next_index=26 fail=0

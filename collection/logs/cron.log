@@ -191,3 +191,35 @@ session 20261024T193055-low-win1-t1548_002 done: 1/1 executions rc=0; record -> 
 [19:48:50Z] pulling raw archives (yesterday catch-up + today) ...
 state: {'runs_done': 10, 'next_index': 24}
 [19:49:00Z] run complete: runs_done=10 next_index=24 fail=0
+[21:00:56Z] run starting: runs_done=10 next_index=24 total=45 n=2 dry=0
+[21:00:57Z] preflight: ubuntu-ep-2 (lab2) reachable
+[21:00:59Z] preflight: attack runner reachable
+[21:00:59Z] session #24 W2: ubuntu-ep-2 high t1548_003 K=5 -> start
+session lock acquired (labels/.session.lock)
+loadgen started on ubuntu-ep-2 (60.0 eps, sudo-share 0.1)
+session 20261025T210059-high-ep2-t1548_003: window 2026-10-25T21:00:59Z .. +900s, 5 x t1548_003 at offsets [94, 232, 360, 475, 567]
+  [1/5] +94s rep=11 20261025T210236-t1548003-ep2-r11 rc=0 ok
+  [2/5] +232s rep=12 20261025T210453-t1548003-ep2-r12 rc=0 ok
+  [3/5] +360s rep=13 20261025T210700-t1548003-ep2-r13 rc=0 ok
+  [4/5] +475s rep=14 20261025T210855-t1548003-ep2-r14 rc=0 ok
+  [5/5] +567s rep=15 20261025T211028-t1548003-ep2-r15 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 132.72 eps  (target stratum [50.0, 1000000000.0)) OK
+session 20261025T210059-high-ep2-t1548_003 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[21:18:04Z] session #24 rc=0
+[21:18:34Z] session #25 W2: ubuntu-ep-2 high t1068 K=5 -> start
+session lock acquired (labels/.session.lock)
+loadgen started on ubuntu-ep-2 (60.0 eps, sudo-share 0.1)
+session 20261025T211834-high-ep2-t1068: window 2026-10-25T21:18:34Z .. +900s, 5 x t1068 at offsets [278, 403, 547, 673, 838]
+  [1/5] +278s rep=11 20261025T212313-t1068-ep2-r11 rc=0 ok
+  [2/5] +403s rep=12 20261025T212518-t1068-ep2-r12 rc=0 ok
+  [3/5] +547s rep=13 20261025T212742-t1068-ep2-r13 rc=0 ok
+  [4/5] +673s rep=14 20261025T212948-t1068-ep2-r14 rc=0 ok
+  [5/5] +838s rep=15 20261025T213233-t1068-ep2-r15 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 133.29 eps  (target stratum [50.0, 1000000000.0)) OK
+session 20261025T211834-high-ep2-t1068 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[21:35:47Z] session #25 rc=0
+[21:36:17Z] pulling raw archives (yesterday catch-up + today) ...
+state: {'runs_done': 11, 'next_index': 26}
+[21:36:51Z] run complete: runs_done=11 next_index=26 fail=0

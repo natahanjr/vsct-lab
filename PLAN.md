@@ -595,3 +595,14 @@ Keep the Windows VM stopped during Linux-only work if RAM gets tight.
   disabled in both schemas (would also have killed the 18-hour A5/A6 window
   and test-week nights); keep AC connected, lid open. Next: rows 24–25 on
   25 Oct, then the X5 `calib_check` rerun after rows 24–26.
+
+- **2026-10-26 — missed-night recovery (rows 24–25).** A mains outage left
+  the host off 14:18–23:03 EAT on 25 Oct, so the 20:30 batch did not fire
+  (host-level, not protocol). Catch-up via the official driver at
+  00:01–00:37 EAT on 26 Oct: row #24 QC **132.72**, row #25 QC **133.29**,
+  10/10 executions verified, ledger **153/109**, raw 2026-10-25 **266,156
+  docs** (plus an updated Oct 24 pull, 59,855), `state {runs_done:11,
+  next_index:26}`. Both sessions are UTC-evening day-part (recorded in
+  CHANGELOG). Hardening: battery idle-suspend and lid-close-AC now
+  `nothing`. Next: rows 26–27 at 20:30 EAT today — row 26 is the ep1 audit
+  canary (~134 eps expected; ~67 means run `audit-guard.sh`).

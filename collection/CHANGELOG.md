@@ -295,3 +295,34 @@
   the lid open during unattended runs. `state.json = {runs_done:10,
   next_index:24}`; **rows 1–23 covered** (row 22 via replacement 2). Next:
   rows 24–25 at the 20:30 EAT cron on 25 Oct.
+
+- 2026-10-25T21:45Z — **missed night recovered: rows 24–25 (off-schedule
+  catch-up); mains outage, no protocol change.**
+  The Sun 25 Oct 20:30 EAT batch never fired: the host was powered off
+  14:18–23:03 EAT (mains outage; clean shutdown, all four guests stopped
+  gracefully). `state.json` was untouched and no partial session existed.
+  Recovery: manual `audit-guard.sh` at 21:00:20Z (lab1/lab2 `enabled=1
+  rules=3`; win1 `autologon=1 wazuh=Running wusvc=ok`; clocks within 1–2 s),
+  then rows 24–25 via the official driver at 21:00:56–21:36:51Z
+  (00:01–00:37 EAT Mon 26 Oct). The start moved to ~00:00 EAT, so both
+  sessions fall in the UTC **evening** day-part (21:00–21:35Z) rather than
+  the usual afternoon slot — recorded here; the day-part is the coarse
+  context feature (deviation table row 13), and the collection hour is not
+  fixed by the pre-registration.
+  - `20261025T210059-high-ep2-t1548_003` (row #24): QC **132.72 eps**, 5/5
+    executions rc=0 (r11–r15), `vsct_finance`=4 (any/full_log) per execution.
+  - `20261025T211834-high-ep2-t1068` (row #25): QC **133.29 eps**, 5/5
+    executions rc=0 (r11–r15), `vsct_suid`=2 (r14=1) and `backup-helper`=5
+    (r14=4) per execution.
+  `mark-verified` 10/10 on the runner → `sync-labels.sh` → host/runner
+  SHA-256 match (`b4d593c0…`); ledger **153 exec records / 109
+  capture-verified**. Raw archives: 2026-10-25 **266,156 docs** (two high
+  sessions; cf. the Oct 19 high-session day 406,002) and a refreshed
+  2026-10-24 pull **59,855 docs** (late-indexing catch-up; the earlier pull
+  was 58,528). `state.json = {runs_done:11, next_index:26}`; **rows 1–25
+  covered**. Power hardening: battery idle-suspend and lid-close-on-AC set
+  to `nothing` (AC idle-suspend already off), so a short mains outage cannot
+  suspend a run; critical battery still triggers a clean shutdown. Next:
+  rows 26–27 at the 20:30 EAT cron on Mon 26 Oct — **row 26 is the first ep1
+  session after the audit repair**; a ~67 eps result means the audit flag
+  flipped again (run `audit-guard.sh`).
