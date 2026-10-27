@@ -1,0 +1,12 @@
+session lock acquired (labels/.session.lock)
+loadgen started on win-ep-1 (8.0 eps)
+session 20261027T122051-medium-win1-t1548_002: window 2026-10-27T12:20:51Z .. +900s, 5 x t1548_002 at offsets [201, 307, 457, 634, 740]
+  [1/5] +201s rep=6 20261027T122412-t1548002-win1-r6 rc=0 ok
+  [2/5] +307s rep=7 20261027T122558-t1548002-win1-r7 rc=0 ok
+  [3/5] +457s rep=8 20261027T122828-t1548002-win1-r8 rc=0 ok
+  [4/5] +634s rep=9 20261027T123125-t1548002-win1-r9 rc=0 ok
+  [5/5] +740s rep=10 20261027T123311-t1548002-win1-r10 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 16.76 eps  (target stratum [2.0, 50.0)) OK
+session 20261027T122051-medium-win1-t1548_002 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+exit=0

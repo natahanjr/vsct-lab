@@ -1,0 +1,11 @@
+session lock acquired (labels/.session.lock)
+ERROR: another collection session is already running (labels/.session.lock is held) — refusing to start. Wait for it to finish, then retry.
+exit=3
+loadgen started on win-ep-1 (0.5 eps)
+session 20261027T125654-low-win1-t1548_002: window 2026-10-27T12:56:54Z .. +900s, 1 x t1548_002 at offsets [749]
+  [1/1] +749s rep=13 20261027T130923-t1548002-win1-r13 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 1.44 eps  (target stratum [0.0, 2.0)) OK
+session 20261027T125654-low-win1-t1548_002 done: 1/1 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+exit=0
+session lock acquired (labels/.session.lock)

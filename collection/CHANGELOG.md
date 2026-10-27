@@ -381,3 +381,20 @@
   `next_index 27 → 28`, `runs_done` 11. AC still offline at close; all
   guests shut down cleanly (win1 needed an explicit Windows shutdown) and
   the host idles on battery with the 12 % poweroff watchdog armed.
+
+- 2026-10-27T12:20Z (15:20 EAT) — **row 28 run on AC; clean.** Win1 medium
+  `t1548_002`, **QC 16.76 eps** (medium stratum OK), 5/5 rc=0, reps **r6–r10**,
+  markers 8/1/3. AC power restored at 14:40; VMs auto-started; audit guard
+  clean (exit 0, win1 clock 2 s). Session 12:20–12:35Z (15:20–15:35 EAT) —
+  UTC evening, scheduled day-part. Labels 164 / 120 verified. State
+  `next_index 28 → 29`.
+- 2026-10-27T12:39Z (15:39 EAT) — **row 29 run on AC; clean.** Win1 low
+  `t1548_002`, **QC 1.68 eps** (low stratum OK), 1/1 rc=0, **rep r12**,
+  markers 8/1/3. Labels 165 / 121 verified. State `next_index 29 → 30`.
+- 2026-10-27T12:56Z (15:56 EAT) — **row 30 run on AC; clean.** Win1 low
+  `t1548_002`, **QC 1.44 eps** (low stratum OK), 1/1 rc=0, **rep r13**,
+  markers 8/1/3. Labels 166 / 122 verified. State `next_index 30 → 31`.
+  **All week 2 collection complete** (rows 1–30). A5/A6 freeze window
+  opens (tonight's cron paused; A5/A6 will run manually to keep Wed
+  20:30 test week fixed). X5 `calib_check` now runnable (rows 24–26
+  verified).

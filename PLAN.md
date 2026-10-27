@@ -630,3 +630,10 @@ Keep the Windows VM stopped during Linux-only work if RAM gets tight.
   slot deviation logged. Labels 159 executions / 115 verified. State
   `next_index: 28` (runs_done 11). AC still offline; all guests shut down
   to preserve the pack; rows 28–30 wait for AC (or tonight's 20:30 cron).
+
+- **2026-10-27 15:20/15:39/15:56 EAT — rows 28/29/30 run on AC; all clean.**
+  QC 16.76 / 1.68 / 1.44 eps; reps r6–r13; 5+1+1 verified; markers 8/1/3.
+  Labels 166 executions / 122 verified. State `next_index: 31` (runs_done 11).
+  **Week 2 collection complete** (rows 1–30). A5/A6 freeze opens tonight;
+  tonight's 20:30 cron paused to keep Wed 20:30 test week fixed.
+  X5 `calib_check` now runnable (rows 24–26 verified).
