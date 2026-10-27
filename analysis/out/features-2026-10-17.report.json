@@ -6,9 +6,9 @@
   "features_version": "step3-v2",
   "input_file": "analysis/out/dataset-2026-10-17.ndjson.gz",
   "input_sha256": "dbda381c80be0e8402df9a31000a86f2995413ad65fe455b76025a66f6855fcc",
-  "output_bytes": 12010176,
+  "output_bytes": 11904162,
   "output_file": "analysis/out/features-2026-10-17.ndjson.gz",
-  "output_sha256": "155f025b440588d4c692e1bb170dfac17a79af15f13c7db9003aa0f4c8d5813c",
+  "output_sha256": "d5e34de5cb0eefeb118688a50ae0cd508620db940dd3b323265cdaf26892b550",
   "pattern_buckets": {
     "EF": 45,
     "SE": 75,
@@ -27,5 +27,5 @@
     "S": 111404
   },
   "vocab_file": "analysis/out/features.vocab.json",
-  "vocab_sha256": "cc06f6701cc173162e7cd660bd647f1a9793128891d9e2c824236294bc11932a"
+  "vocab_sha256": "cbde95e74472fb91028897ac04924a90c70240c1c137ae6846e7980a96555c92"
 }

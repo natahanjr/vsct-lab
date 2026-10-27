@@ -49,3 +49,4 @@ Post-freeze appends (§10 deviations log is append-only; hash chain of custody):
              was used.
              file SHA-256 after append:
              03c1fadefcdae7bcc5171a312741fe625a6064689418d9199acbacd58dad7fd9
+40a83951ff5c7fe648410aaf0efc0f750d736fd12a328de1b3a0b2392983c57a  docs/pre-registration.md

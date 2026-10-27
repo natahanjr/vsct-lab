@@ -10,7 +10,7 @@
         "20261020T005726-medium-win1-t1548_002"
       ]
     ],
-    "exclusions_file_entries": 10,
+    "exclusions_file_entries": 12,
     "exclusions_file_no_record": [
       "20261020T003002-high-ep1-t1078"
     ],
@@ -132,20 +132,85 @@
     },
     {
       "counts": {
-        "benign": 39230,
+        "benign": 41884,
         "excluded_session": 0,
         "malicious": 10796,
         "no_ts": 0,
         "pre_collection": 0
       },
       "day": "2026-10-23",
-      "dual_audit_records": 21981,
-      "events_in": 50026,
+      "dual_audit_records": 22109,
+      "events_in": 52680,
       "malicious_by_technique": {
         "T1068": 5196,
         "T1548.003": 5600
       },
-      "output_sha256": "e0f8819837caf84a2162fb01657190e3a8507d0d6afcdef6444e5294f6f3a6ec"
+      "output_sha256": "d7927c106920fb04b1eac6e6328380a9dfbcaa02c5f1e5a12ca37363c268a1b2"
+    },
+    {
+      "counts": {
+        "benign": 29263,
+        "excluded_session": 21830,
+        "malicious": 5717,
+        "no_ts": 0,
+        "pre_collection": 0
+      },
+      "day": "2026-10-24",
+      "dual_audit_records": 16814,
+      "events_in": 56810,
+      "malicious_by_technique": {
+        "T1078": 5326,
+        "T1548.002": 391
+      },
+      "output_sha256": "62867322053d3a0eb464d20269be96b068c2e618253a4ed028c3bc31a3d28020"
+    },
+    {
+      "counts": {
+        "benign": 207275,
+        "excluded_session": 0,
+        "malicious": 57506,
+        "no_ts": 0,
+        "pre_collection": 0
+      },
+      "day": "2026-10-25",
+      "dual_audit_records": 126459,
+      "events_in": 264781,
+      "malicious_by_technique": {
+        "T1068": 28405,
+        "T1548.003": 29101
+      },
+      "output_sha256": "a55c9655d75932ef5c86d96819aebf6b7b9e1e9ee62e62029cbaf1bd3db08815"
+    },
+    {
+      "counts": {
+        "benign": 2770,
+        "excluded_session": 0,
+        "malicious": 0,
+        "no_ts": 0,
+        "pre_collection": 0
+      },
+      "day": "2026-10-26",
+      "dual_audit_records": 221,
+      "events_in": 2770,
+      "malicious_by_technique": {},
+      "output_sha256": "6692d6e4f37dc6a9fe5c12aceba1ef6f54faab675750598295c5faf3ee42b5b5"
+    },
+    {
+      "counts": {
+        "benign": 119075,
+        "excluded_session": 0,
+        "malicious": 35316,
+        "no_ts": 0,
+        "pre_collection": 0
+      },
+      "day": "2026-10-27",
+      "dual_audit_records": 64068,
+      "events_in": 154391,
+      "malicious_by_technique": {
+        "T1078": 27969,
+        "T1548.002": 7347
+      },
+      "output_sha256": "568d9bd23096a23f3c7af983a896a56f6694907b5d557190ac725d428960b91b"
     }
   ],
   "events_per_exec": {
@@ -229,7 +294,36 @@
     "20261023T175239-t1068-ep2-r7": 1132,
     "20261023T175602-t1068-ep2-r8": 1069,
     "20261023T175908-t1068-ep2-r9": 1013,
-    "20261023T180043-t1068-ep2-r10": 977
+    "20261023T180043-t1068-ep2-r10": 977,
+    "20261024T193439-t1548002-win1-r10": 391,
+    "20261024T214430-t1078-ep1-r16": 1096,
+    "20261024T214649-t1078-ep1-r17": 1057,
+    "20261024T215124-t1078-ep1-r18": 1095,
+    "20261024T215258-t1078-ep1-r19": 1151,
+    "20261024T215528-t1078-ep1-r20": 927,
+    "20261025T210236-t1548003-ep2-r11": 5612,
+    "20261025T210453-t1548003-ep2-r12": 6125,
+    "20261025T210700-t1548003-ep2-r13": 5712,
+    "20261025T210855-t1548003-ep2-r14": 5753,
+    "20261025T211028-t1548003-ep2-r15": 5899,
+    "20261025T212313-t1068-ep2-r11": 5787,
+    "20261025T212518-t1068-ep2-r12": 5915,
+    "20261025T212742-t1068-ep2-r13": 6053,
+    "20261025T212948-t1068-ep2-r14": 4579,
+    "20261025T213233-t1068-ep2-r15": 6071,
+    "20261027T031551-t1078-ep1-r11": 5751,
+    "20261027T031727-t1078-ep1-r12": 5836,
+    "20261027T032031-t1078-ep1-r13": 5687,
+    "20261027T032330-t1078-ep1-r14": 6098,
+    "20261027T032515-t1078-ep1-r15": 4597,
+    "20261027T033802-t1548002-win1-r11": 357,
+    "20261027T122412-t1548002-win1-r6": 1261,
+    "20261027T122558-t1548002-win1-r7": 1257,
+    "20261027T122828-t1548002-win1-r8": 1263,
+    "20261027T123125-t1548002-win1-r9": 1249,
+    "20261027T123311-t1548002-win1-r10": 1259,
+    "20261027T125151-t1548002-win1-r12": 350,
+    "20261027T130923-t1548002-win1-r13": 351
   },
   "excluded_sessions": [
     {
@@ -296,9 +390,19 @@
       "note": "official collection W1 #12",
       "reason": "qc_fail",
       "session_id": "20261020T003941-low-win1-t1548_002"
+    },
+    {
+      "note": "official collection W2 #22",
+      "reason": "qc_fail",
+      "session_id": "20261024T173005-medium-ep1-t1078"
+    },
+    {
+      "note": "official collection W2 replacement for 20261024T173005-medium-ep1-t1078 (host idle-suspend 20:36-22:21 EAT froze batch mid-session; QC window stretched, 1.47 eps out-of-stratum)",
+      "reason": "exclusions_file",
+      "session_id": "20261024T212016-medium-ep1-t1078"
     }
   ],
-  "included_execs": 81,
+  "included_execs": 110,
   "included_sessions": [
     "20261018T023957-low-ep2-t1548_003",
     "20261018T031914-low-ep1-t1078",
@@ -320,25 +424,34 @@
     "20261022T173006-low-ep1-t1078",
     "20261022T174738-low-win1-t1548_002",
     "20261023T173005-medium-ep2-t1548_003",
-    "20261023T174737-medium-ep2-t1068"
+    "20261023T174737-medium-ep2-t1068",
+    "20261024T193055-low-win1-t1548_002",
+    "20261024T214308-medium-ep1-t1078",
+    "20261025T210059-high-ep2-t1548_003",
+    "20261025T211834-high-ep2-t1068",
+    "20261027T031214-high-ep1-t1078",
+    "20261027T033200-low-win1-t1548_002",
+    "20261027T122051-medium-win1-t1548_002",
+    "20261027T123901-low-win1-t1548_002",
+    "20261027T125654-low-win1-t1548_002"
   ],
   "label_inputs": {
-    "collections_sha256": "cd1e3414bc1845824bad329b7b3824f07d977114bb1abc6f62e943d0923cf3ea",
-    "exclusions_sha256": "64641acb1eda51b01e00c393ec181c705987b4bdca29d00cdcf78753dcfb42a0",
-    "executions_sha256": "a0c8d5681c32d870dc5026a03bba57d29f450b55fa0a68b52d2f1308b66e1cad",
+    "collections_sha256": "ad89c58bf5f775bf80beda52e8ce01a069ef120f62029e1675e78d199e78f852",
+    "exclusions_sha256": "c2198524328a8f746abd1eaa4838d73a0a83d014d2e530545f893e9adeab9c07",
+    "executions_sha256": "a8a2f1b6341b859e3c101e346d3c03482429dacb0b8a464ca10586012e41c6d0",
     "fixups_sha256": null
   },
   "malicious_by_technique": {
-    "T1068": 41344,
-    "T1078": 36783,
-    "T1548.002": 8684,
-    "T1548.003": 42932
+    "T1068": 69749,
+    "T1078": 70078,
+    "T1548.002": 16422,
+    "T1548.003": 72033
   },
   "official_start_utc": "2026-10-18T02:39:57.000Z",
   "total_counts": {
-    "benign": 456217,
-    "excluded_session": 145422,
-    "malicious": 129743,
+    "benign": 817254,
+    "excluded_session": 167252,
+    "malicious": 228282,
     "no_ts": 0,
     "pre_collection": 254827
   },

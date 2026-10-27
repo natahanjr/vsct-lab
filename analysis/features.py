@@ -369,8 +369,7 @@ def feature_keys(vocab: dict) -> list[str]:
         "temp.seq.n_S", "temp.seq.n_E", "temp.seq.n_F",
         "temp.seq.SE", "temp.seq.EF", "temp.seq.SF", "temp.seq.SEF",
     ]
-    for dp in DAYPARTS:
-        keys.append(f"temp.daypart={dp}")
+    
     for fam in SOURCE_FAMILIES:
         keys.append(f"temp.src.{fam}")
     for fam in GROUP_FAMILIES:
@@ -592,8 +591,6 @@ def build_day(day: str, vocab: dict, state: TemporalState) -> dict:
                             if p.get(pk):
                                 feats[f"temp.seq.{pk}"] = 1.0
                                 pattern_counts[pk] += 1
-                    dp = daypart_of(ts)
-                    feats[f"temp.daypart={dp}"] = 1.0
 
                 if tok[0]:
                     tok_counter["S"] += 1
