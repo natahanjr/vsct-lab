@@ -366,3 +366,18 @@
   `runs_done` left at 11 (manual-run convention, row-30 precedent; tonight's
   batch therefore selects rows 27–28). AC still offline at close; host stays
   on battery with the 12 % poweroff watchdog armed.
+
+- 2026-10-27T03:32Z (06:32 EAT) — **row 27 run manually on battery; clean.**
+  Win1 was booted from the clean shutdown: SSH up in 27 s, **clock skew 4 s**
+  (the 3 h suspend drift is gone), autologon active, WazuhSvc/sshd running,
+  Defender off, WU re-frozen; the guard's `status=1` is only the intentional
+  lab2 outage (lab1 `enabled=1 rules=3`, win1 checks all OK). Session
+  `20261027T033200-low-win1-t1548_002`: **QC 1.93 eps** (low stratum OK),
+  1/1 rc=0 at +361 s, **rep r11**, markers 8/1/3; 03:32–03:47Z
+  (06:32–06:47 EAT) — UTC night, same documented day-part deviation as
+  row 26. Archive pull `2026-10-27` (131,405 docs); `verify-day --last 1`
+  clean; `mark-verified` 1/1 on the runner; labels synced (**159**
+  executions / **115** verified). State advanced manually
+  `next_index 27 → 28`, `runs_done` 11. AC still offline at close; all
+  guests shut down cleanly (win1 needed an explicit Windows shutdown) and
+  the host idles on battery with the 12 % poweroff watchdog armed.

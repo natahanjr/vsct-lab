@@ -623,3 +623,10 @@ Keep the Windows VM stopped during Linux-only work if RAM gets tight.
   slot (03:12–03:25Z) deviation logged. State manually advanced to
   `next_index: 27` (runs_done 11). AC still offline at close; 12 % poweroff
   watchdog armed.
+
+- **2026-10-27 06:32 EAT — row 27 run on battery; clean.** Win1 booted with
+  **4 s** clock skew (suspend drift gone), guard green on win1/lab1 (lab2
+  off). QC **1.93** eps, rep r11, 1/1 verified, markers 8/1/3; UTC-night
+  slot deviation logged. Labels 159 executions / 115 verified. State
+  `next_index: 28` (runs_done 11). AC still offline; all guests shut down
+  to preserve the pack; rows 28–30 wait for AC (or tonight's 20:30 cron).
