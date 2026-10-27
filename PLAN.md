@@ -616,3 +616,10 @@ Keep the Windows VM stopped during Linux-only work if RAM gets tight.
   outstanding. Recovery: morning rows 26–27 + evening 28–30 if power returns
   early, otherwise all five from 20:30 (freeze 22:00 → Wed 18:00). Test week
   remains Wed 28 Oct 20:30. win1 clock re-check before any Windows session.
+
+- **2026-10-27 06:12 EAT — row 26 run on battery; audit canary PASSED.**
+  AC still undetected; only lab1 + attack runner up. QC **133.52** eps,
+  r11–r15, 5/5 verified; labels 158 executions / 114 verified. UTC-night
+  slot (03:12–03:25Z) deviation logged. State manually advanced to
+  `next_index: 27` (runs_done 11). AC still offline at close; 12 % poweroff
+  watchdog armed.

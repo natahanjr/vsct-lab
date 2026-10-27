@@ -347,3 +347,22 @@
   18:00; X5 `calib_check` after row 26 lands). Test week remains
   **Wed 28 Oct 20:30**. win1's clock must be re-checked before any Windows
   session.
+
+- 2026-10-27T03:12Z (06:12 EAT) — **row 26 run manually on battery; audit
+  canary PASSED.** AC input was still not detected after the mains returned
+  (line-power event last seen 03:04; battery 51 % at start), so only
+  `ubuntu-ep-1` + `attack-runner` were started (win1/lab2 kept off) and the
+  driver was invoked directly:
+  `collect.py run --endpoint ubuntu-ep-1 --regime high --technique t1078
+  --reps 5 --duration 900 --note "official collection W2 #26"`.
+  Session `20261027T031214-high-ep1-t1078`: **QC 133.52 eps** (healthy;
+  ~67 would have meant the audit flag flipped), reps **r11–r15**, 5/5 rc=0,
+  service markers 22/33/33/33/19. The session ran 03:12–03:25Z
+  (06:12–06:25 EAT) — **UTC night**, outside the scheduled 20:30 EAT slot;
+  documented deviation (no protocol change). Archive pulls `2026-10-26`
+  (4,274 docs) + `2026-10-27` (129,176 docs); `verify-day --last 1` clean;
+  `mark-verified` 5/5 on the runner; labels synced (**158** executions /
+  **114** verified). State advanced **manually** `next_index 26 → 27`,
+  `runs_done` left at 11 (manual-run convention, row-30 precedent; tonight's
+  batch therefore selects rows 27–28). AC still offline at close; host stays
+  on battery with the 12 % poweroff watchdog armed.
