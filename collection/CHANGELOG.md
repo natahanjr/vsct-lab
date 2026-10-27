@@ -326,3 +326,24 @@
   rows 26–27 at the 20:30 EAT cron on Mon 26 Oct — **row 26 is the first ep1
   session after the audit repair**; a ~67 eps result means the audit flag
   flipped again (run `audit-guard.sh`).
+
+- 2026-10-27T03:08Z — **second missed night: batch #12 (rows 26–27) did not
+  run; mains outage; lab paused on battery.**
+  The host was shut down cleanly at **20:11 EAT on 26 Oct** (19 min before the
+  20:30 batch) and stayed off until **03:04 EAT on 27 Oct**; it then slept
+  03:06–06:04 EAT (lid closed while on battery — battery lid-close is still
+  `suspend`) and resumed with **win1's clock 3 h behind** (Linux guests
+  2–4 s). `state.json` remains `{runs_done:11, next_index:26}`; rows 26–30
+  are outstanding. At 06:07 EAT the mains was still off, battery **52 % and
+  falling ~2 %/min** with four VMs running; all four guests were shut down
+  gracefully (attack-runner, ubuntu-ep-1/2, win-ep-1) to cut the load. A
+  watchdog now powers the host off cleanly at 12 %
+  (`collection/logs/power-watch.log`; UPower's critical action is
+  HybridSleep at 2 %, but hibernation is unavailable on this host). No
+  collection was in flight and no data is at risk.
+  Recovery: if power returns before ~10:00 EAT, rows 26–27 run in the
+  morning and 28–30 in the evening (A5/A6 freeze 21:30 → Wed 18:00); if
+  power returns later, all five rows run from 20:30 (freeze 22:00 → Wed
+  18:00; X5 `calib_check` after row 26 lands). Test week remains
+  **Wed 28 Oct 20:30**. win1's clock must be re-checked before any Windows
+  session.

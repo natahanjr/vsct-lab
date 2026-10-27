@@ -606,3 +606,13 @@ Keep the Windows VM stopped during Linux-only work if RAM gets tight.
   CHANGELOG). Hardening: battery idle-suspend and lid-close-AC now
   `nothing`. Next: rows 26–27 at 20:30 EAT today — row 26 is the ep1 audit
   canary (~134 eps expected; ~67 means run `audit-guard.sh`).
+
+- **2026-10-27 — second missed night (rows 26–27); mains outage; lab paused.**
+  Host was shut down 20:11 EAT on 26 Oct and off until 03:04 EAT on 27 Oct;
+  a 03:06–06:04 lid-close sleep on battery left win1 3 h behind. At 06:07
+  EAT the mains was still off, battery 52 % and falling ~2 %/min; all four
+  guests were shut down gracefully and a watchdog will power the host off
+  cleanly at 12 %. `state {runs_done:11, next_index:26}`; rows 26–30
+  outstanding. Recovery: morning rows 26–27 + evening 28–30 if power returns
+  early, otherwise all five from 20:30 (freeze 22:00 → Wed 18:00). Test week
+  remains Wed 28 Oct 20:30. win1 clock re-check before any Windows session.
