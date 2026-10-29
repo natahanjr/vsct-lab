@@ -1,0 +1,12 @@
+session lock acquired (labels/.session.lock)
+loadgen started on ubuntu-ep-2 (0.5 eps, sudo-share 0.0)
+session 20261029T165210-low-ep2-t1548_003: window 2026-10-29T16:52:10Z .. +900s, 5 x t1548_003 at offsets [129, 386, 506, 669, 792]
+  [1/5] +129s rep=11 20261029T165420-t1548003-ep2-r11 rc=0 ok
+  [2/5] +386s rep=12 20261029T165837-t1548003-ep2-r12 rc=0 ok
+  [3/5] +506s rep=13 20261029T170037-t1548003-ep2-r13 rc=0 ok
+  [4/5] +669s rep=14 20261029T170320-t1548003-ep2-r14 rc=0 ok
+  [5/5] +792s rep=15 20261029T170522-t1548003-ep2-r15 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 1.31 eps  (target stratum [0.0, 2.0)) OK
+session 20261029T165210-low-ep2-t1548_003 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+exit=0
