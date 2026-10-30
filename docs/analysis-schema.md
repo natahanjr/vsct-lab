@@ -288,18 +288,20 @@ Loads two per-event score exports (from `analysis/baseline.py --save-scores`
 → `analysis/out/scores-<cond>-<tag>.ndjson.gz`; fields: doc_id, split, y,
 stratum, tech, agent, session_id, **exec_id**, **rule_level**, score, alert)
 and evaluates a base/treat pair on the **identical event stream**
-(pre-registration §8, as amended by the §10 entries of 2026-10-20):
+(pre-registration §8, as amended by the §10 entries of 2026-10-20 and entry 8
+of 2026-10-30; the final 26-Oct proposal is authoritative):
 
-- **Primary endpoint** — Δ = 1 − FNR_treat(low) / FNR_base(low), read at the
-  **aggregate-budget** operating point (`--budget aggregate`, the default) —
-  the pre-registered reading (§8, as clarified by pre-registration §10 entry
-  2): each arm at the operating point it was calibrated to (VSCT at the
-  per-stratum conformal thresholds, the baseline at the global 5 % aggregate
-  threshold). It answers the operational question of how each thresholding
-  strategy spends a shared aggregate error budget. Significance: one-sided
-  exact McNemar test on discordant pairs (b = base misses & treat detects;
-  c = treat misses & base detects; `scipy.stats.binomtest`, alternative
-  `greater`) + 95 % event-level bootstrap CI (percentile, B = 2,000, seed 42).
+- **Primary endpoint** — Δ = 1 − FNR_C2(low) / FNR_C1(low) on the
+  **rule-surfaced ML-layer** population (`--primary-population
+  rule-surfaced`, the default; malicious events with `rule_level > 0`), read
+  at the **aggregate-budget** operating point (`--budget aggregate`, the
+  default) — each arm at the operating point it was calibrated to (VSCT at
+  the per-stratum conformal thresholds, the baseline at the global 5 %
+  aggregate threshold). The all-event/end-to-end rate (`--primary-population
+  all`) remains a mandatory secondary. Significance: one-sided exact McNemar
+  test on discordant pairs (b = base misses & treat detects; c = treat misses
+  & base detects; `scipy.stats.binomtest`, alternative `greater`) + 95 %
+  event-level bootstrap CI (percentile, B = 2,000, seed 42).
 - **Per-stratum-matched reading** (`--budget matched`) — **mandatory
   co-reported secondary**, always computed; never selected on test-week
   outcomes. The global-threshold baseline is re-derived at the single global
@@ -315,7 +317,9 @@ and evaluates a base/treat pair on the **identical event stream**
   readings**, per-technique Δ + p + CI, achieved FP vs the τ = 5 % ceiling
   (coverage, deviation) for every condition including the budget-matched
   baseline, the FPBC allocation profile (below), precision/recall/F1 and
-  PR-AUC per condition.
+  PR-AUC per condition (both all-event and rule-surfaced/ML-layer), the
+  all-event/end-to-end FNR, and execution-level views for both the primary
+  population and the full end-to-end/rule-surfaced populations.
 - **FPBC allocation profile** (`fp[<cond>]["allocation"]`) — reporting-only
   concentration view of the achieved benign false positives (thesis §3.8;
   pre-registration §10 entry 6): per-stratum FP counts (`fp_counts`),
@@ -334,7 +338,9 @@ and evaluates a base/treat pair on the **identical event stream**
   events on which Wazuh's own rules never fired, `rule_level == 0`, which no
   ML layer can recover) versus ML-layer false negatives (malicious events the
   rules surfaced but the scoring layer suppressed), and the end-to-end FNR of
-  each arm.
+  each arm. Also carries `execution_level_end_to_end` and
+  `execution_level_ml_layer`, because the final proposal §3.8 measures both
+  rates at event and execution level.
 - **Alert volume** (`alert_volume`) — alerts raised by each arm against the
   rule-based Wazuh alert count (`rule_level > 0`), the analyst-burden proxy.
 
@@ -374,6 +380,19 @@ in the low stratum — the concentration view of the 49.9 % finding above),
 (The −0.494 / 0.9598 figures above are from the earlier verify-export set;
 `fixv2` is the distinct step3-v2 set — both legitimate runs on the same
 week-1 slice.)
+
+*2026-10-30 — final-proposal alignment and Linux-only C1/C2 harness check.*
+The evaluator now defaults to `--primary-population rule-surfaced` and reads
+the primary on **C2 vs C1** (final 26-Oct proposal §3.8; pre-reg §10 entry
+8). A Linux-only C1/C2 pair was run on weeks 1–2 with the 9-session Linux
+subset of the A5 calibration IDs (`C1-linux-w12`, `C2-linux-w12`). On the
+**calibration slice** (dev mechanics only, not a test result):
+rule-surfaced low-volume n = 74, C1 FNR 0.514 → C2 FNR 0.392, Δ = 0.237,
+one-sided McNemar p = 0.0020, verdict `not_achieved` (below the 25 %
+partial threshold); achieved FP C1 0.041 / C2 0.043; end-to-end and
+execution-level views are emitted as secondaries. The test-week stream has
+not been scored. This check validates the flags/report keys; it is **not**
+a confirmatory result.
 
 ## Data notes (observed, 2026-10-18)
 
@@ -420,12 +439,24 @@ python3 analysis/parser.py --day 2026-10-18   # single day
 python3 analysis/dataset.py                   # labeled days (all)
 python3 analysis/features.py                  # features for all dataset days
 python3 analysis/features.py --build-vocab    # rebuild vocab first
-~/.venvs/vsct-analysis/bin/python analysis/baseline.py   # C1 (defaults)
-~/.venvs/vsct-analysis/bin/python analysis/baseline.py \
-    --features all --threshold stratum --learner xgb --save-scores  # C4
+# Final-proposal confirmatory path: Linux only, C1 vs C2, rule-surfaced
+~/.venvs/vsct-analysis/bin/python analysis/baseline.py --linux-only \
+    --features static --threshold global --learner rf \
+    --calib-rule ids:<9 Linux A5 ids> --test-rule ids:<9 Linux test session ids> \
+    --save-scores --tag linux-test
+~/.venvs/vsct-analysis/bin/python analysis/baseline.py --linux-only \
+    --features static --threshold stratum --learner rf \
+    --calib-rule ids:<9 Linux A5 ids> --test-rule ids:<9 Linux test session ids> \
+    --save-scores --tag linux-test
 ~/.venvs/vsct-analysis/bin/python analysis/evaluate.py \
-    --base analysis/out/scores-C1-<tag>.ndjson.gz \
-    --treat analysis/out/scores-C4-<tag>.ndjson.gz --split test
+    --base analysis/out/scores-C1-linux-test.ndjson.gz \
+    --treat analysis/out/scores-C2-linux-test.ndjson.gz --split test \
+    --primary-population rule-surfaced --budget aggregate
+# Optional/exploratory temporal extension (C4 vs C1):
+~/.venvs/vsct-analysis/bin/python analysis/baseline.py --linux-only \
+    --features all --threshold stratum --learner xgb \
+    --calib-rule ids:<9 Linux A5 ids> --test-rule ids:<9 Linux test session ids> \
+    --save-scores --tag linux-test
 ```
 
 The learner/calibration/evaluation runs (Steps 4–5) use the pinned venv

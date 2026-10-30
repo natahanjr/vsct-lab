@@ -6,6 +6,15 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
 `collection/` + `labels/` = collection session (official collection only via
 `collection/` driver).
 
+> **2026-10-30 re-base.** The authoritative document is the final 26-Oct
+> proposal PDF. The confirmatory path is **Linux only, C1 vs C2 (RF static),
+> rule-surfaced ML-layer FNR**; C3–C5/IF, temporal features and Windows are
+> exploratory/optional, and live integration/throughput are out of scope.
+> See `docs/final-proposal-comparison-20261030.md`,
+> `docs/thesis-alignment.md`, `docs/deviation-table.md` rows 19–22, and
+> pre-registration §10 entry 8. Items below written against the 18-Oct
+> C4-vs-C1/live-integration scope are historical unless re-stated.
+
 ## A. Analysis pipeline (needs user approval to start)
 
 - [x] **A1 — Step 3 bookkeeping**: Step-3 section in `docs/analysis-schema.md`,

@@ -49,4 +49,14 @@ Post-freeze appends (§10 deviations log is append-only; hash chain of custody):
              was used.
              file SHA-256 after append:
              03c1fadefcdae7bcc5171a312741fe625a6064689418d9199acbacd58dad7fd9
-40a83951ff5c7fe648410aaf0efc0f750d736fd12a328de1b3a0b2392983c57a  docs/pre-registration.md
+# entry 7 (2026-10-27) file SHA-256 after append:
+# 40a83951ff5c7fe648410aaf0efc0f750d736fd12a328de1b3a0b2392983c57a
+2026-10-30  §10 entry 8 — pre-scoring alignment to the final 26-Oct-2026
+             proposal: primary C2 vs C1, rule-surfaced ML-layer population,
+             Linux-only corpus/calibration. Delegated authority:
+             countersignature pending — NO supervisor signature is claimed.
+             Pre-test-week scoring; no test-week outcome data existed or was
+             used.
+             file SHA-256 after append:
+             185b17394bede979709fdbb42c8574a1d5214b878e148a22d9c5042ee0790480
+185b17394bede979709fdbb42c8574a1d5214b878e148a22d9c5042ee0790480  docs/pre-registration.md

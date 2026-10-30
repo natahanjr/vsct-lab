@@ -120,6 +120,25 @@ def frac(num, den):
     return None if den == 0 else float(num) / den
 
 
+def is_linux_session(s: dict) -> bool:
+    """True for the Linux endpoints in the final 26-Oct proposal scope.
+
+    The testbed's Linux agents are ``ubuntu-ep-1`` and ``ubuntu-ep-2``; the
+    Windows agent is ``win-ep-1``.  The final proposal (§1.6, §3.2) restricts
+    the confirmatory corpus to Linux endpoints, so this predicate is the
+    single place where that scope decision is applied.
+    """
+    ep = str(s.get("endpoint") or s.get("agent") or "").lower()
+    return ep.startswith("ubuntu-") or ep.startswith("linux")
+
+
+def filter_sessions(included: list[dict], linux_only: bool) -> list[dict]:
+    """Apply the confirmatory-scope session filter (Linux-only when set)."""
+    if not linux_only:
+        return included
+    return [s for s in included if is_linux_session(s)]
+
+
 def thr_json(t):
     if t is None:
         return None
@@ -456,6 +475,10 @@ def main() -> int:
     ap.add_argument("--test-rule", default="none",
                     help="same syntax as --calib-rule; unset => dev mode")
     ap.add_argument("--days", help="comma list (default: all feature days)")
+    ap.add_argument("--linux-only", action="store_true",
+                    help="restrict included sessions to Linux endpoints "
+                         "(final 26-Oct proposal §1.6/§3.2); Windows sessions "
+                         "are excluded from train/calib/test")
     ap.add_argument("--tag", default="dev", help="report filename tag")
     ap.add_argument("--save-scores", action="store_true",
                     help="also export per-event scores/decisions for the "
@@ -480,6 +503,13 @@ def main() -> int:
     _by_id, included, _excluded = D.load_sessions()
     if not included:
         sys.exit("no included sessions yet")
+    n_all = len(included)
+    included = filter_sessions(included, args.linux_only)
+    if args.linux_only:
+        print(f"linux-only scope: {len(included)}/{n_all} included "
+              f"session(s); Windows sessions excluded")
+    if not included:
+        sys.exit("no included Linux sessions after --linux-only filter")
     splits_sessions = select_splits(included, args.calib_rule, args.test_rule)
     if not splits_sessions["calib"]:
         sys.exit("calibration split is empty (check --calib-rule)")
@@ -562,6 +592,7 @@ def main() -> int:
             "learner": args.learner, "tau": args.tau, "n_min": N_MIN,
             "calib_rule": args.calib_rule, "test_rule": args.test_rule,
             "days": days, "tag": args.tag, "params": params,
+            "linux_only": args.linux_only,
         },
         "inputs": {
             "vocab": {"file": rel(F.VOCAB_FILE),

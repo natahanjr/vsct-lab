@@ -446,6 +446,18 @@ def main() -> int:
                          "rather than error-budget allocation. Both readings "
                          "are ALWAYS computed and reported; this flag only "
                          "selects which one is labelled primary.")
+    ap.add_argument("--primary-population",
+                    choices=["all", "rule-surfaced"],
+                    default="rule-surfaced",
+                    help="population for the PRIMARY endpoint and its "
+                         "secondary breakdowns. 'rule-surfaced' (default; "
+                         "final 26-Oct proposal §3.8): malicious events that "
+                         "Wazuh rules surfaced (rule_level > 0), i.e. the "
+                         "ML-layer denominator; rule-stage misses are reported "
+                         "separately in the end-to-end block. 'all': all "
+                         "labelled malicious events (pre-registration v1.0 "
+                         "wording; retained for the mandatory end-to-end "
+                         "secondary).")
     ap.add_argument("--bootstrap", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--name", help="report name (default <treat>-vs-<base>-"
@@ -473,11 +485,36 @@ def main() -> int:
     fn_base = mal & ~alert_base
     fn_treat = mal & ~alert_treat
 
+    # ---- primary population (final 26-Oct proposal §3.8) -----------------
+    # The ML-layer rate counts malicious events that Wazuh rules surfaced but
+    # the ML scoring layer suppressed.  Rule-stage misses (rule_level == 0)
+    # cannot be recovered by any ML layer and belong to the end-to-end rate.
+    rule_known = paired["rule_level"] >= 0
+    rule_surfaced = mal & rule_known & (paired["rule_level"] > 0)
+    if args.primary_population == "rule-surfaced":
+        pop = rule_surfaced
+    else:
+        pop = mal
+    population = {
+        "name": args.primary_population,
+        "n_malicious_all": int(mal.sum()),
+        "n_rule_surfaced": int(rule_surfaced.sum()),
+        "n_rule_stage_misses": int((mal & rule_known
+                                    & (paired["rule_level"] <= 0)).sum()),
+        "n_rule_level_unknown": int((mal & ~rule_known).sum()),
+        "n_primary_population": int(pop.sum()),
+    }
+
     dev = args.split != "test"
     print(f"pair: {treat_name} vs {base_name} | split: {args.split} | "
           f"paired events: {paired['n']} "
           f"(malicious {int(mal.sum())}, benign {int(ben.sum())}) | "
           f"pairing: {note['mode']}")
+    print(f"primary population: {args.primary_population} "
+          f"(n={population['n_primary_population']}; "
+          f"all malicious={population['n_malicious_all']}; "
+          f"rule-stage misses={population['n_rule_stage_misses']}; "
+          f"rule-level unknown={population['n_rule_level_unknown']})")
     if note["mode"] == "join" and note["unmatched"]:
         print(f"  warning: {note['unmatched']} treat-only / "
               f"{note['base_only']} base-only events", file=sys.stderr)
@@ -493,25 +530,32 @@ def main() -> int:
     alert_base_matched = paired["score_base"] > t_compliant
     fn_base_matched = mal & ~alert_base_matched
 
-    # per-stratum (primary = the pre-registered primary stratum) + technique
+    # per-stratum (primary = the pre-registered primary stratum) + technique.
+    # The primary population is rule-surfaced by default (final proposal
+    # §3.8); the all-event/end-to-end view is reported separately below.
     by_stratum = {}
     for s in STRATA:
-        m = mal & (stratum == s)
+        m = pop & (stratum == s)
         by_stratum[s] = compare_subset(fn_base[m], fn_treat[m], rng,
                                        args.bootstrap)
     by_stratum_matched = {}
     for s in STRATA:
-        m = mal & (stratum == s)
+        m = pop & (stratum == s)
         by_stratum_matched[s] = compare_subset(fn_base_matched[m],
                                                 fn_treat[m], rng, args.bootstrap)
     primary_pool = by_stratum_matched if args.budget == "matched" else by_stratum
     primary = dict(primary_pool[args.primary_stratum])
     primary["stratum"] = args.primary_stratum
     primary["budget"] = args.budget
+    primary["population"] = args.primary_population
+    primary["n_primary_population"] = int(pop.sum())
+    primary["n_rule_stage_misses_excluded"] = (
+        population["n_rule_stage_misses"]
+        if args.primary_population == "rule-surfaced" else 0)
     primary["verdict"] = verdict(primary["delta"], primary["p_one_sided"])
     by_technique = {}
-    for t in sorted({t for t in tech[mal] if t}):
-        m = mal & (tech == t)
+    for t in sorted({t for t in tech[pop] if t}):
+        m = pop & (tech == t)
         by_technique[t] = compare_subset(fn_base[m], fn_treat[m], rng,
                                          args.bootstrap)
 
@@ -578,8 +622,30 @@ def main() -> int:
         prauc[cond] = (float(average_precision_score(y, sc))
                        if len(np.unique(y)) > 1 else None)
 
+    # secondary effectiveness on the ML-layer population (final proposal
+    # §3.8): precision/recall/F1/PR-AUC over benign + rule-surfaced malicious
+    # events, i.e. the events the scoring layer can actually act on.
+    conf_ml, prauc_ml = {}, {}
+    ml_mask = ben | rule_surfaced
+    y_ml = rule_surfaced[ml_mask].astype(np.int8)
+    for cond, al, sc in ((base_name, alert_base, paired["score_base"]),
+                         (treat_name, alert_treat, paired["score_treat"])):
+        tp = int((rule_surfaced & al).sum())
+        fp_n = int((ben & al).sum())
+        fn_n = int((rule_surfaced & ~al).sum())
+        tn = int((ben & ~al).sum())
+        prec = frac(tp, tp + fp_n)
+        rec = frac(tp, tp + fn_n)
+        conf_ml[cond] = {"tp": tp, "fp": fp_n, "fn": fn_n, "tn": tn,
+                         "precision": prec, "recall": rec,
+                         "f1": frac(2 * prec * rec, prec + rec)
+                         if prec is not None and rec is not None
+                         and (prec + rec) > 0 else None}
+        prauc_ml[cond] = (float(average_precision_score(y_ml, sc[ml_mask]))
+                          if len(np.unique(y_ml)) > 1 else None)
+
     # ---- cluster-robust (execution-level) uncertainty on the primary -----
-    prim_mask = mal & (stratum == args.primary_stratum)
+    prim_mask = pop & (stratum == args.primary_stratum)
     base_for_primary = (fn_base_matched if args.budget == "matched" else fn_base)
     has_exec = np.array([e is not None for e in paired["exec_id"][prim_mask]],
                          dtype=bool)
@@ -605,6 +671,21 @@ def main() -> int:
 
     # ---- end-to-end vs ML-layer false negatives ---------------------------
     e2e = end_to_end_view(base_for_primary, fn_treat, paired["rule_level"], y)
+
+    def _exec_view(mask: np.ndarray) -> dict:
+        e = paired["exec_id"][mask]
+        ok = np.array([x is not None for x in e], dtype=bool)
+        if not ok.any():
+            return {"n_executions": 0}
+        return execution_level(base_for_primary[mask][ok], fn_treat[mask][ok],
+                               e[ok], rng, args.bootstrap)
+
+    # Thesis §3.8: both the ML-layer and end-to-end rates are measured at
+    # event and execution level.  The primary execution-level lens uses the
+    # selected primary population above; these two blocks keep the full
+    # end-to-end and rule-surfaced views side by side.
+    e2e["execution_level_end_to_end"] = _exec_view(mal)
+    e2e["execution_level_ml_layer"] = _exec_view(rule_surfaced)
 
     # ---- alert volume vs rule-based Wazuh ---------------------------------
     # rule-based Wazuh alerts on every event that carries a rule; the ML
@@ -681,11 +762,13 @@ def main() -> int:
                   "sha256": sha256_file(args.treat)},
         "pairing": note,
         "config": {"primary_stratum": args.primary_stratum,
+                   "primary_population": args.primary_population,
                    "budget": args.budget,
                    "bootstrap": args.bootstrap, "seed": args.seed,
                    "success_delta": SUCCESS_DELTA,
                    "partial_delta": PARTIAL_DELTA, "alpha": ALPHA,
                    "tau_fp": TAU_FP},
+        "population": population,
         "budget_matched_operating_point": {
             "base_global_threshold_compliant": t_compliant,
             "per_stratum_thresholds": t_strata,
@@ -708,7 +791,9 @@ def main() -> int:
         "alert_volume": alert_volume,
         "fp": fp,
         "confusion": conf,
+        "confusion_ml_layer": conf_ml,
         "prauc": prauc,
+        "prauc_ml_layer": prauc_ml,
         "note": ("event-level bootstrap CIs; dev report — exploratory only"
                  if dev else
                  "event-level bootstrap CIs (pre-registered evaluation)"),

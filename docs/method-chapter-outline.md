@@ -1,10 +1,13 @@
 # D1 — Method chapter outline
 
-**Status:** working outline (2026-10-18). Drafting spec for the thesis *Method*
-chapter (proposal §3), built **only from frozen materials** (pre-registration
-v1.0, `analysis-schema.md`, `collection-plan.md`, runbooks, pilot logs). Each
+**Status:** re-based **2026-10-30** on the authoritative final proposal PDF
+(26 Oct 2026). Drafting spec for the thesis *Method* chapter (proposal §3),
+built **only from frozen materials** (pre-registration v1.0 + §10 entries
+1–8, `analysis-schema.md`, `collection-plan.md`, runbooks, pilot logs). Each
 section lists: content to write → sources to verify against → suggested
-exhibit. No new decisions are made here; unresolved items sit in *Open items*.
+exhibit. The confirmatory scope is **Linux only, C1–C2 (RF static), C2 vs
+C1 primary, rule-surfaced ML-layer FNR**; C3–C5/IF, temporal features and
+Windows are exploratory/optional. Unresolved items sit in *Open items*.
 
 **Story arc (write this once, use everywhere).** Stealthy privilege escalation
 hides during low-volume periods: a single global threshold calibrated on the
@@ -12,23 +15,30 @@ pooled stream over-alerts on ordinary benign traffic there, so operators raise
 it and quiet attacks slip through (detection asymmetry vs volume). The method
 answers with (i) a testbed that produces volume regimes *measurably*, with
 ground truth independent of the rule engine; (ii) a lightweight, deterministic
-feature pipeline (static replication features + per-entity
-temporal/behavioral features); (iii) **VSCT** — split-conformal, per-volume-
-stratum (Mondrian) thresholds at a ≤ 5 % false-positive ceiling with
-small-stratum shrinkage — compared against replication and ablation
-conditions on an identical, pre-registered held-out stream.
+**static** feature pipeline (the temporal/behavioural set is an optional
+extension); (iii) **VSCT** — split-conformal, per-volume-stratum (Mondrian)
+thresholds at a ≤ 5 % false-positive ceiling with small-stratum shrinkage —
+compared against the global-threshold replication (C1) on an identical,
+pre-registered held-out stream. The confirmatory contrast is **C2 vs C1**;
+C3–C5/IF are exploratory/optional.
 
 ## 3.1 Research design overview
 
 - Confirmatory, pre-registered, paired experiment: every condition scores the
   *same* test stream (event-level pairing); no test-week data used for
-  training/calibration/tuning. Conditions C1–C5 + IsolationForest comparator.
-- Unit of analysis: the labeled malicious **event** for FNR; outcome measure:
-  relative low-stratum FNR reduction Δ (C4 vs C1) at the matched **aggregate**
-  5 % FP budget (per-stratum-matched reading co-reported; §3.10).
+  training/calibration/tuning. Confirmatory conditions **C1 (RF static +
+  global)** and **C2 (RF static + VSCT)**; C3–C5 + IsolationForest are
+  exploratory/optional.
+- Unit of analysis: the labelled malicious **event** for FNR; primary
+  population = **rule-surfaced** malicious events (`rule_level > 0`);
+  outcome measure: relative low-stratum ML-layer FNR reduction **Δ (C2 vs
+  C1)** at the matched **aggregate** 5 % FP budget (per-stratum-matched
+  reading co-reported; §3.10). The all-event/end-to-end rate is a mandatory
+  secondary.
 - Contribution map: (a) measurement of the volume–FN gap on a controlled
-  testbed; (b) VSCT method; (c) temporal/behavioral feature contribution
-  (ablation); (d) reproducible, pre-registered evaluation design.
+  Linux testbed; (b) VSCT method; (c) optional temporal/behavioural
+  extension (exploratory); (d) reproducible, pre-registered evaluation
+  design.
 - Sources: pre-reg §1, §4, §8. Exhibit: design diagram (independent variable =
   volume regime; conditions × same stream).
 
@@ -38,13 +48,14 @@ conditions on an identical, pre-registered held-out stream.
   Docker Compose (manager/indexer/dashboard); archives stream enabled and
   verified inside the container; raw daily exports `data/raw/<date>/` with
   sha256 manifests (`pull-archives.py`).
-- Endpoints: 2× Ubuntu 22.04 (`ubuntu-ep-1`, `ubuntu-ep-2`), 1× Windows 11
-  Enterprise evaluation (`win-ep-1`); attack-runner VM (fixed lab IP,
-  192.168.122.20) holds the "leaked credentials" and runs all playbooks.
-- Windows specifics: Defender real-time/behavior/script/IOAV disabled with
-  Tamper Protection off, persisted via Group Policy + boot-time keepalive,
-  verified before sessions (out-of-scope for detection layer; documented as a
-  limitation). Runbook health checks (autologon session, sshd, WazuhSvc).
+- Confirmatory endpoints: 2× Ubuntu 22.04 (`ubuntu-ep-1`, `ubuntu-ep-2`);
+  attack-runner VM (fixed lab IP, 192.168.122.20) holds the "leaked
+  credentials" and runs all playbooks. **Windows (`win-ep-1`) is out of
+  scope** in the final proposal; any Windows material is exploratory only
+  and is not part of the confirmatory corpus.
+- The Linux endpoints use auditd/syslog/auth/sudo telemetry through Wazuh
+  agents; the runner and endpoint health checks are documented in the
+  runbooks.
 - Benign load: `benign/loadgen.py`, source mix 70/20/10 (syslog/web/sudo),
   requested vs **measured** rates documented (`benign/README.md`).
 - Sources: `README.md`, `00–06` scripts, `compose/lab-overrides/`,
@@ -52,37 +63,39 @@ conditions on an identical, pre-registered held-out stream.
 
 ## 3.3 Threat model and attack executions
 
-- Four techniques (stealth profile: single short innocuous commands):
+- Three confirmatory Linux techniques (stealth profile: single short
+  innocuous commands):
   | ATT&CK | Target | Story | Core observables |
   - T1548.003 sudo abuse (misconfigured NOPASSWD `find` → shell as root);
-  - T1548.002 UAC bypass on Windows (scheduled-task medium-integrity context →
-    `ms-settings` protocol-handler hijack → `fodhelper.exe` elevation; also
-    yields T1053.005 observables);
   - T1068 SUID exploitation (planted vulnerable helper → root shell);
   - T1078 valid accounts (leaked service credentials → discovery burst).
+- The Windows UAC-bypass technique (T1548.002) was collected in weeks 1–2
+  but is **out of confirmatory scope** under the final proposal; it is
+  retained only as exploratory material. The confirmatory design is the
+  3 Linux techniques × 3 volume regimes = 9 cells.
 - Ground truth from the orchestrator, never from Wazuh rules: every execution
   stamped (`start_utc`/`end_utc`), `capture_verified` required for inclusion;
   labels schema documented; pilot iterations and their exclusions.
-- Why the Windows technique is positioned inside the interactive session
-  (SSH sessions are high-integrity/non-interactive → cannot exercise UAC).
 - Sources: `attacks/README.md`, `attacks/pilot-log.md`,
   `docs/labels_schema.md`, pre-reg §3. Exhibit: **techniques table**
   (ATT&CK × target × playbook × expected observables).
 
 ## 3.4 Collection protocol and volume regimes
 
-- Schedule: 45 sessions over ~3 weeks (weeks 1–2 training incl. calibration
-  slice; week 3 = test, scored once). Per technique/regime: ≥ 12 executions
-  (repetitions table; 900 s sessions; K=5 per session, K=1 for Windows low —
-  the SSH-churn executes would breach the < 2 eps QC gate).
+- Confirmatory schedule: **27 Linux sessions over ~3 weeks** (weeks 1–2
+  training incl. calibration slice; week 3 = test, scored once), **9
+  technique–regime cells × 15 executions**. Per cell: 3 sessions × 5
+  executions (900 s sessions); test week: 5 executions per cell. The
+  all-data 45-session plan included Windows rows, which are now out of
+  confirmatory scope.
 - Driver (`collect.py` + `run-day.sh`, cron 20:30 local, self-pacing
   `ceil(remaining/(21−runs_done))`, single-instance locks, `state.json`);
   session self-QC stratum gate; exclusion/replacement convention; no
   collection-side change at the W2→W3 boundary.
 - Strata are **measured, not requested** (trailing 5-min archived-event rate;
   low < 2, moderate 2–50, high ≥ 50 eps) — with the requested→measured
-  mapping table and its causes (audit cascade ≈2.7×; Windows ingest ceiling
-  ~20–25 eps → Windows covers low+moderate only).
+  mapping table and its causes (audit cascade ≈2.7×). All 9 Linux cells have
+  low, moderate and high coverage; Windows is out of confirmatory scope.
 - Sources: `docs/collection-plan.md`, pre-reg §3, `collection/` scripts.
   Exhibits: **requested→measured table**; volume traces (calib2 series).
 
@@ -169,16 +182,22 @@ conditions on an identical, pre-registered held-out stream.
 - Splits: session-level, disjoint; calibration slice reserved first (rule
   sized ≥ 40 low-stratum points; exact rule frozen at A6), then test, then
   training = all remaining included sessions; scoring once after freeze.
-- Primary endpoint: Δ = 1 − FNR_C4(low)/FNR_C1(low); decision constants
-  (success Δ ≥ 50 % & p < 0.05; partial 25–50 % & p < 0.05); one-sided exact
-  McNemar on discordant pairs; 95 % event-level bootstrap CI (B = 2,000,
-  seed 42); matched **aggregate** 5 % budget (per-stratum-matched reading
-  co-reported), no post-hoc threshold tuning.
-- Secondaries (descriptive): per-technique, high stratum, coverage vs ceiling,
-  precision/recall/F1/PR-AUC, alert-volume reduction; multiplicity statement
-  (one primary endpoint; secondaries not alpha-spending).
+- Primary endpoint: **Δ = 1 − FNR_C2(low)/FNR_C1(low)** on the **rule-surfaced
+  ML-layer** population (`rule_level > 0`); decision constants (success
+  Δ ≥ 50 % & p < 0.05; partial 25–50 % & p < 0.05); one-sided exact McNemar
+  on discordant pairs; 95 % event-level bootstrap CI (B = 2,000, seed 42);
+  matched **aggregate** 5 % budget (per-stratum-matched reading co-reported),
+  no post-hoc threshold tuning. C4 vs C1 is the optional temporal extension.
+- Secondaries (descriptive): all-event/end-to-end FNR at event and execution
+  level, execution-level paired test + execution-clustered CI, per-technique,
+  high stratum, coverage vs ceiling, precision/recall/F1/PR-AUC (all-event and
+  rule-surfaced), alert-volume reduction; multiplicity statement (one primary
+  endpoint; secondaries not alpha-spending).
 - Power analysis summary (Appendix A: N ≈ 90–440 low-volume malicious events
-  for 80 % power at Δ = 50 %, depending on baseline FNR; sizing rationale).
+  for 80 % power at Δ = 50 %, depending on baseline FNR; weeks-1–2 Linux-only
+  low-volume counts are 3,859 all-event / 151 rule-surfaced, and the observed
+  baseline rule-surfaced FNR is high, so the test remains adequately powered;
+  report the exact test-week N and achieved power).
 - Pairing mechanics: doc_id-verified positional alignment (fallback: doc_id
   join); mismatches abort/counted.
 - Sources: pre-reg §7–8 + Appendix A, schema §Step 5, `evaluate.py`.
@@ -201,18 +220,20 @@ conditions on an identical, pre-registered held-out stream.
   (Step 3), `baseline.py` (Step 4), `evaluate.py` (Step 5), collection
   (`collect.py`, `run-day.sh`, `pull-archives.py`, `verify-day.py`),
   labeling (`orchestrate.py`, `mark-verified.py`, `sync-labels.sh`),
-  load generation (`benign/loadgen.py`), Windows tooling (`vms/`).
+  load generation (`benign/loadgen.py`), Windows tooling (`vms/`, optional
+  and out of confirmatory scope).
 - Language/runtime: Python 3.12 (stdlib Steps 1–3; pinned venv Steps 4–5).
 - Exhibit: **module inventory table** (role × step × frozen-at).
 
 ## 3.13 Limitations defined by the method (feeds D2)
 
 - Dual-ingest duplicate documents (kept per unit definition; sensitivity flag
-  secondary only); Windows ingest ceiling; measured-strata ramps and the
-  Windows self-elevation of its own churn; tie-block conservatism; Defender
-  disabled (lab control); exchangeability assumption; idle-benign scope
-  (in-session generalization); labeling-error rate; single-workstation scale;
-  K=1 Windows low sessions; no deep sequence models (scope).
+  secondary only); measured-strata ramps; tie-block conservatism;
+  exchangeability assumption; idle-benign scope (in-session generalization);
+  labeling-error rate; single-workstation scale; no deep sequence models
+  (scope). Windows telemetry, the Windows ingest ceiling and the K=1 Windows
+  low sessions are **out of confirmatory scope** and appear only as
+  exploratory notes.
 - Sources: schema "Data notes", pre-reg §3, tracker D2 list.
 
 ## Exhibit inventory (checklist)
@@ -220,18 +241,23 @@ conditions on an identical, pre-registered held-out stream.
 1. Fig — testbed topology. 2. Fig — data pipeline (Steps 1–5). 3. Fig —
 volume traces (requested vs measured; stratum ramps). 4. Fig — VSCT schematic.
 5. Tab — techniques × observables. 6. Tab — requested→measured mapping.
-7. Tab — conditions C1–C5 + IF. 8. Tab — endpoints/decision rule. 9. Tab —
-module inventory.
+7. Tab — confirmatory conditions C1–C2, with C3–C5 + IF in an exploratory
+appendix. 8. Tab — endpoints/decision rule (C2 vs C1 primary, rule-surfaced
+ML-layer). 9. Tab — module inventory.
 
-## Open items before drafting (verify at A5/A6)
+## Open items before drafting (verify at A6 / scoring)
 
-- Calibration-slice rule: exact `--calib-rule` string + coverage per stratum
-  (A6 checklist item 1).
-- Official run recipe (commands/tags) → quote in 3.10 AND in
+- Calibration-slice rule: **Linux-only A5 IDs** (9 sessions: 3 low, 3
+  moderate, 3 high), not a re-applied `last-per-cell` rule (which now pulls
+  test-week low sessions into calibration). Quote the exact `--calib-rule
+  ids:...` string and the `calib_check --linux-only` coverage.
+- Official Linux-only run recipe (commands/tags) → quote in 3.10 AND in
   `docs/analysis-code.sha256` record.
-- Feature-space size/keys: quote the A5 frozen vocab, not dev numbers.
-- Appendix A statement: update with observed per-session label counts
-  (collections.jsonl) **before** the test week (pre-reg Appendix A promise).
-- Final corpus counts for §3.5 text (after week 2 closes).
+- Feature-space size/keys: quote the A5 frozen vocab (189 keys), not dev
+  numbers.
+- Appendix A statement: observed weeks-1–2 Linux-only low-volume counts are
+  3,859 all-event / 151 rule-surfaced; update with the final test-week counts
+  before scoring (pre-reg Appendix A promise).
+- Final corpus counts for §3.5 text (Linux-only; after the test week closes).
 - Keep all dev-slice mechanics numbers **out** of the method chapter (they are
   harness checks; results chapter covers only the frozen run).

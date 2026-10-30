@@ -96,12 +96,22 @@ def main() -> int:
     ap.add_argument("--test-rule", default="none")
     ap.add_argument("--days", help="comma list (default: all dataset days)")
     ap.add_argument("--n-min", type=int, help="override N_min (default: harness)")
+    ap.add_argument("--linux-only", action="store_true",
+                    help="restrict included sessions to Linux endpoints "
+                         "(final 26-Oct proposal §1.6/§3.2)")
     args = ap.parse_args()
     n_min = args.n_min if args.n_min is not None else B.N_MIN
 
     _by_id, included, _excluded = D.load_sessions()
     if not included:
         sys.exit("no included sessions (labels/collections.jsonl)")
+    n_all = len(included)
+    included = B.filter_sessions(included, args.linux_only)
+    if args.linux_only:
+        print(f"scope  : linux-only -- {len(included)}/{n_all} included "
+              f"session(s); Windows sessions excluded")
+    if not included:
+        sys.exit("no included Linux sessions after --linux-only filter")
     splits = B.select_splits(included, args.calib_rule, args.test_rule)
     days = dataset_days(args.days)
     counts = benign_points(days)
