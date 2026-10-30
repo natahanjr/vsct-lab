@@ -15,6 +15,53 @@ Scope split reminder: `analysis/` + shared docs = analysis session;
 > pre-registration §10 entry 8. Items below written against the 18-Oct
 > C4-vs-C1/live-integration scope are historical unless re-stated.
 
+## Final-proposal execution checklist (2026-10-30)
+
+**Frozen / done**
+
+- [x] Final 26-Oct proposal read and compared; scope decisions recorded
+  (`final-proposal-comparison-20261030.md`).
+- [x] Primary **C2 vs C1**; population **rule-surfaced ML-layer**; Linux-only
+  corpus — pre-reg §10 entry 8; hash chain updated.
+- [x] `baseline.py` / `calib_check.py --linux-only`; `evaluate.py
+  --primary-population {all,rule-surfaced}` (default `rule-surfaced`).
+- [x] Linux-only C1/C2 `linux-w12` reports + scores generated with the 9
+  frozen Linux calibration IDs.
+- [x] A6 manifest `docs/analysis-code.sha256` generated and verified (27/27).
+- [x] Docs re-based: `analysis-schema.md`, `deviation-table.md`,
+  `method-chapter-outline.md`, `run-recipe.md`, `thesis-alignment.md`,
+  `results-chapter-outline.md`.
+- [x] Rows 31–34 collected/verified; 29 Oct dataset/features built; preflight
+  finds 3/9 Linux test sessions, all complete.
+
+**Open — collection**
+
+- [ ] Rows 35–36 (Fri 30 Oct 20:30 EAT), 37 (Sat), 39–41 (Sun–Tue): verify
+  each session's QC/executions, pull raw, rebuild features.
+- [ ] After row 41: preflight must report **9/9** Linux test sessions
+  (`/tmp/opencode/preflight-test.py`); do not score before then.
+
+**Open — one-shot scoring (after row 41)**
+
+- [ ] Verify manifest: `grep -v '^#' docs/analysis-code.sha256 | sha256sum -c -`.
+- [ ] `calib_check --linux-only` with the 9 calibration IDs + 9 test IDs.
+- [ ] C1 and C2 with pinned `--test-rule ids:<9 test ids>`, tag `linux-test`.
+- [ ] Primary: `evaluate.py --split test --primary-population rule-surfaced
+  --budget aggregate --name C2-vs-C1-linux-test`.
+- [ ] Mandatory secondary: same pair with `--budget matched`.
+- [ ] Optional exploratory C4 vs C1 (temporal/XGBoost), clearly labelled.
+- [ ] Record exact test IDs, achieved N, power, and verdicts in the results
+  chapter; do not re-score.
+
+**Open — write-up**
+
+- [ ] F3: scoring/thresholding latency p50/p95 + CPU/mem (descriptive; no
+  throughput, no write-back).
+- [ ] Thesis Ch. 4–5 from `docs/results-chapter-outline.md`; report adverse
+  and null results; keep rule-stage vs ML-layer visible.
+- [ ] Supervisor countersignature (Nov 2026); optional credential scrub /
+  public release.
+
 ## A. Analysis pipeline (needs user approval to start)
 
 - [x] **A1 — Step 3 bookkeeping**: Step-3 section in `docs/analysis-schema.md`,

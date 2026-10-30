@@ -6,13 +6,29 @@
   — 27 pages, created **2026-10-26 09:08 EAT**, PDF metadata subject **“MSc Thesis Proposal.”**
 - **Earlier thesis DOCX:** `edf_thesis_proposal/Reducing False Negatives in Wazuh-Based Threat Detection.docx`
   (2026-10-18) — the document the repo's pre-registration and alignment docs were built against.
-- **Executed work:** `vsct-lab` at commit `19f83b5`, state `{runs_done: 12, next_index: 35}`.
+- **Executed work:** `vsct-lab` at commit `f310469` (analysis alignment), state
+  `{runs_done: 12, next_index: 35}`.
 
 > **First finding: the PDF is a proposal, not a results thesis.** It ends at Chapter 4
 > (Work and Budget Plan) plus References. There is no results, discussion, or conclusion
 > chapter. The final thesis document with Chapters 4–5 still has to be written after the
 > test week is scored. The comparison below is therefore against the **planned methods,
 > scope, and metrics**, not against reported results.
+
+> **Resolution (2026-10-30, commit `f310469`).** The six critical mismatches in §3
+> were resolved **before any test-week outcome was scored**:
+> 1. primary condition **C2 vs C1** (pre-reg §10 entry 8);
+> 2. primary population **rule-surfaced ML-layer** (`evaluate.py
+>    --primary-population`, default `rule-surfaced`);
+> 3. **Linux-only** confirmatory corpus and Linux-only C1/C2 retraining/calibration
+>    (`baseline.py`/`calib_check.py --linux-only`; 9-session Linux calibration slice);
+> 4. **A6 manifest** generated and verified (`docs/analysis-code.sha256`, 27 files);
+> 5. alignment docs re-based on the 26-Oct PDF (`thesis-alignment.md`,
+>    `method-chapter-outline.md`, `deviation-table.md`, `run-recipe.md`);
+> 6. §10 entry 8 records the changes under delegated authority (countersignature
+>    pending — no supervisor signature claimed).
+> Sections 3.1–3.5 are retained below as the decision record; their status is
+> **resolved**, not open. Section 4 now lists only collection/scoring/writing work.
 
 ---
 
@@ -46,10 +62,10 @@ Legend: ✅ aligned · 🟡 partial / decision needed · ❌ not aligned / out o
 
 | Requirement | Executed evidence | Status |
 |---|---|---|
-| **General objective:** volume-adaptive threshold calibration for ML-enhanced Wazuh; reduce stealthy priv-esc FNs without degrading FP; FP budget matched within each stratum | VSCT implemented in `analysis/baseline.py`; C2 (RF static + stratum) frozen; per-stratum conformal calibration; `calib_check` PASS | ✅ method built; 🟡 primary mapping TBD |
+| **General objective:** volume-adaptive threshold calibration for ML-enhanced Wazuh; reduce stealthy priv-esc FNs without degrading FP; FP budget matched within each stratum | VSCT implemented in `analysis/baseline.py`; C2 (RF static + stratum) frozen; per-stratum conformal calibration; `calib_check` PASS | ✅ method built; primary mapping resolved (C2 vs C1) |
 | **SO1 Replicate/characterize:** RF static + global threshold; low (<2 eps) and high (50–150 eps); ≥12 execs per technique–regime cell; ≥60,000 labelled events | C1 frozen (`w12`); 15 Linux execs per cell after test week; 228,282 malicious + 817,254 benign = **1,045,536 labelled events** | ✅ |
 | **SO2 Design/implement:** VSCT as an **offline Python component**; live integration out of scope | `analysis/baseline.py` + `analysis/evaluate.py`; C2 frozen | ✅ (live integration correctly out of scope) |
-| **SO3 Evaluate:** C1 vs C2 on identical held-out stream; matched 5% FP; one-sided exact McNemar; 95% bootstrap CIs; execution-level secondaries; descriptive scoring latency | Evaluation code frozen; test week ongoing | 🟡 code ready; primary condition/population TBD |
+| **SO3 Evaluate:** C1 vs C2 on identical held-out stream; matched 5% FP; one-sided exact McNemar; 95% bootstrap CIs; execution-level secondaries; descriptive scoring latency | Evaluation code frozen; Linux-only C1/C2 reports generated; test week ongoing | ✅ code ready; primary C2 vs C1 / rule-surfaced frozen |
 | **SO4** | **Removed from the final PDF**; operational metrics are descriptive only | — |
 
 ### 2.2 Sampling and data (§3.4)
@@ -65,7 +81,7 @@ Legend: ✅ aligned · 🟡 partial / decision needed · ❌ not aligned / out o
 | Raw collection >1,000,000 events | **1,467,615** processed | ✅ |
 | Three consecutive weeks: W1–W2 train/calib, W3 test | W1 17–23 Oct, W2 24–27 Oct, W3 29 Oct–4 Nov | ✅ |
 | Linux auditd/syslog/auth/sudo; isolated KVM; no production | Testbed running; Wazuh 4.14.9 | ✅ |
-| Windows endpoints out of scope | 18 Windows sessions exist; **out of confirmatory scope** | 🟡 exclude from analysis |
+| Windows endpoints out of scope | 18 Windows sessions exist; **out of confirmatory scope** | ✅ excluded from train/calibration/test; exploratory only |
 
 ### 2.3 Features and models (§3.5–3.6)
 
@@ -76,7 +92,7 @@ Legend: ✅ aligned · 🟡 partial / decision needed · ❌ not aligned / out o
 | C1: global threshold at 5% FP ceiling | `scores-C1-w12`; global threshold 0.9949 | ✅ |
 | C2: VSCT per-stratum conformal; N_min = 40; strict `>` | `scores-C2-w12`; `calib_check` PASS (low 3,572 / moderate 84,665 / high 269,473 benign) | ✅ |
 | Temporal/behavioural features optional | Implemented as C3/C4; can be reported as optional extension | ✅ (extra) |
-| XGBoost / Isolation Forest out of scope | C3/C4/C5/IF frozen; report as exploratory or omit | 🟡 scope decision |
+| XGBoost / Isolation Forest out of scope | C3/C4/C5/IF frozen; reported as exploratory/optional only | ✅ scope recorded (deviation row 22) |
 | Session-grouped feature admission screen | `analysis/feature_admission.py`; `temp.daypart` removed | ✅ |
 
 ### 2.4 Evaluation (§3.8, Table 3.2)
@@ -84,7 +100,7 @@ Legend: ✅ aligned · 🟡 partial / decision needed · ❌ not aligned / out o
 | Requirement | Executed | Status |
 |---|---|---|
 | Temporal holdout: W1–W2 train + disjoint calibration; W3 untouched test; scored once | Pipeline enforces; test week not scored yet | ✅ |
-| Primary: pooled low-volume **ML-layer FNR** at matched **aggregate 5%** FP budget | `evaluate.py --primary-stratum low --budget aggregate` | 🟡 code computes **all malicious events**, not rule-surfaced ML-layer (see §3.2) |
+| Primary: pooled low-volume **ML-layer FNR** at matched **aggregate 5%** FP budget | `evaluate.py --primary-stratum low --budget aggregate --primary-population rule-surfaced` | ✅ default population is now **rule-surfaced** (`rule_level > 0`); all-event/end-to-end is a mandatory secondary (see §3.2 resolution) |
 | Mandatory secondary: per-stratum-matched reading; global baseline re-derived at the single threshold honouring every stratum | `evaluate.py --budget matched`; `per_stratum_compliant_threshold` | ✅ |
 | Per-technique and high-volume breakdowns (secondary/exploratory) | `by_technique`, `by_stratum` | ✅ |
 | Precision, recall, F1, PR-AUC | `evaluate.py` emits per condition | ✅ |
@@ -93,17 +109,17 @@ Legend: ✅ aligned · 🟡 partial / decision needed · ❌ not aligned / out o
 | One-sided exact McNemar (α = 0.05); 95% bootstrap CIs | `mcnemar`, `boot_delta_ci` | ✅ |
 | Execution-level and clustered secondaries | `execution_level`, `cluster_robust_primary` | ✅ |
 | Both aggregate and matched readings reported for every condition | `by_stratum`, `by_stratum_matched_budget`, `fp` | ✅ |
-| Code/config hashed before scoring; scored once | **No `docs/analysis-code.sha256` manifest** | ❌ must generate before scoring |
+| Code/config hashed before scoring; scored once | `docs/analysis-code.sha256` generated 2026-10-30, 27 files, verified 27/27 | ✅ manifest in place before scoring |
 | Python 3.12; pinned deps | Python **3.12.3**; `requirements.txt` present | ✅ |
 | Conformal threshold = ⌈(n_s+1)(1−τ)⌉-th smallest benign score, strict `>` | Implemented in `baseline.py` | ✅ |
-| Metrics, strata, unit, power, decision rules agreed with supervisor before scoring | Pre-reg v1.0 + §10 entries 1–7; delegated authority; countersignature pending | 🟡 |
+| Metrics, strata, unit, power, decision rules agreed with supervisor before scoring | Pre-reg v1.0 + §10 entries 1–8; delegated authority; countersignature pending | 🟡 — recorded under delegated authority; countersignature Nov 2026 |
 
 ### 2.5 Operational and governance
 
 | Requirement | Executed | Status |
 |---|---|---|
 | Scoring/thresholding latency p50/p95, descriptive; CPU/memory | Not measured | ⏳ post-freeze (F3) |
-| Throughput / live-pipeline overhead out of scope | Repo F3 plan still includes ≥500 eps and write-back | 🟡 narrow F3 |
+| Throughput / live-pipeline overhead out of scope | F3 narrowed in `deviation-table.md` row 4: scoring/thresholding latency p50/p95 + CPU/mem only | ✅ scope recorded |
 | Pre-registration v1.0 frozen; §10 append-only | `docs/pre-registration.md` + hash chain | ✅ |
 | A5/A6 freeze before test week | Commit `ee7b8b9` (2026-10-27); code hashes match | ✅ |
 | Test week scored once | Not yet scored | ✅ (pending) |
@@ -112,7 +128,7 @@ Legend: ✅ aligned · 🟡 partial / decision needed · ❌ not aligned / out o
 
 ---
 
-## 3. Critical mismatches that must be resolved before scoring
+## 3. Critical mismatches — decision record (resolved before scoring)
 
 ### 3.1 Primary condition: C2 vs C1, not C4 vs C1
 
@@ -132,6 +148,10 @@ Legend: ✅ aligned · 🟡 partial / decision needed · ❌ not aligned / out o
   with the final PDF: **C2 vs C1 primary; C4 vs C1 optional temporal extension**,
   both reported with aggregate and matched readings. Disclose the timeline and the C4
   dev result explicitly. Do not hide the C4 result.
+- **Resolved 2026-10-30:** §10 entry 8 records **C2 vs C1** as the confirmatory
+  primary and **C4 vs C1** as an optional temporal extension; `evaluate.py` defaults
+  to the C2-vs-C1 comparison; the adverse C4 dev result is disclosed in
+  `deviation-table.md` row 19 and the results outline.
 
 ### 3.2 Primary population: rule-surfaced ML-layer FNR vs all-event FNR
 
@@ -160,6 +180,10 @@ Legend: ✅ aligned · 🟡 partial / decision needed · ❌ not aligned / out o
 - **Recommendation:** option 1, with both populations reported. The rule-surfaced
   primary is the final PDF's definition; the all-event/end-to-end result remains a
   mandatory secondary for RQ1.
+- **Resolved 2026-10-30:** option 1 implemented — `evaluate.py
+  --primary-population {all,rule-surfaced}`, default `rule-surfaced`; the
+  all-event/end-to-end rate is emitted as a mandatory secondary, and both
+  event- and execution-level ML-layer/end-to-end views are in the report.
 
 ### 3.3 Linux-only scope vs all-data training/calibration
 
@@ -181,6 +205,10 @@ Legend: ✅ aligned · 🟡 partial / decision needed · ❌ not aligned / out o
      confirmatory models were trained on the full pilot corpus.
 - **Recommendation:** strict if time permits (the test week has not been scored; the
   runs are minutes each); otherwise pragmatic with explicit disclosure.
+- **Resolved 2026-10-30:** strict path taken — `baseline.py`/`calib_check.py
+  --linux-only`; Linux-only C1/C2 `linux-w12` reports generated with the 9-session
+  Linux calibration slice; Windows excluded from train/calibration/test; new A6
+  manifest generated before scoring.
 
 ### 3.4 Missing A6 freeze manifest
 
@@ -196,6 +224,10 @@ Legend: ✅ aligned · 🟡 partial / decision needed · ❌ not aligned / out o
   `w12` reports, the 11 calibration IDs from the reports, and `--raw`; verify with
   `sha256sum -c`; commit and record the manifest hash. This is late relative to the
   28 Oct target but still **before scoring**, so the thesis's hard requirement is met.
+- **Resolved 2026-10-30:** `docs/analysis-code.sha256` generated from the Linux-only
+  C1/C2 `linux-w12` reports, the **9** Linux calibration IDs, the frozen vocab and
+  the raw manifests; 27 files hashed; `grep -v '^#' … | sha256sum -c -` → 27/27 OK.
+  The old hashes quoted above are superseded by the Linux-only re-freeze.
 
 ### 3.5 Stale alignment documents
 
@@ -207,11 +239,19 @@ Legend: ✅ aligned · 🟡 partial / decision needed · ❌ not aligned / out o
   - **Row 4 (SO4):** narrow to descriptive scoring/thresholding latency + CPU/mem;
     throughput and write-back are out of scope.
   - **Rows 6/9 (Windows telemetry):** mark Windows as out of confirmatory scope.
+- **Resolved 2026-10-30:** `thesis-alignment.md` and `method-chapter-outline.md`
+  re-based on the 26-Oct PDF; `deviation-table.md` rows 3, 4, 6, 9 updated and rows
+  19–22 added; `run-recipe.md` rewritten for the Linux-only C1/C2 path;
+  `results-chapter-outline.md` added for the post-scoring write-up.
 
 ### 3.6 Test week status and Windows rows
 
 - **Done:** rows 31–34 (rows 33–34 ran at 20:30 EAT on 29 Oct; 6/6 verified just now).
   Current totals: **182 executions / 138 verified**; 49 collection records.
+- **29 Oct pipeline:** parser/dataset/features built for the three Linux test
+  sessions (8,102 events; 2,314 malicious; 706/652/610 malicious per session);
+  preflight finds **3/9** Linux test sessions, all with 5/5 executions and
+  `qc.stratum_ok`.
 - **Remaining Linux:** rows 35–37 and 39–41 (6 rows, 30 executions).
 - **Linux cell coverage after those rows:** **9 cells × 15 executions = 135**, exactly
   the final PDF's design; 27 Linux sessions.
@@ -233,6 +273,11 @@ Legend: ✅ aligned · 🟡 partial / decision needed · ❌ not aligned / out o
   rule-surfaced subset is much smaller; however, the baseline ML-layer FNR is high
   (~0.80), which reduces the required N. Compute and report the exact N and achieved
   power before scoring.
+- **Updated 2026-10-30:** the Linux-only weeks-1–2 low-volume counts are **3,859
+  all-event / 151 rule-surfaced**; the calibration-slice dev check had rule-surfaced
+  low n = 74, C1 FNR 0.514, C2 FNR 0.392, Δ = 0.237, p = 0.0020 (`not_achieved`
+  on the 25 % partial threshold). The final test-week rule-surfaced N is pending
+  scoring; the exact N and achieved power are reported with the final scores.
 
 ### 3.8 F3 operational measurements
 
@@ -244,6 +289,11 @@ Legend: ✅ aligned · 🟡 partial / decision needed · ❌ not aligned / out o
   CPU/memory on the reference host; report descriptively; state that throughput and
   write-back are out of scope. The pre-reg's operational acceptance target is partly
   out of scope; record a §10 entry if needed.
+- **Resolved 2026-10-30:** `deviation-table.md` row 4 records the narrowed F3
+  (scoring/thresholding p50/p95 + CPU/mem, descriptive; no throughput, no write-back,
+  no deployment guide). No §10 entry is needed for a post-freeze descriptive
+  measurement that cannot alter the primary analysis; the measurement will still be
+  documented in the thesis.
 
 ---
 
@@ -263,16 +313,15 @@ Legend: ✅ aligned · 🟡 partial / decision needed · ❌ not aligned / out o
 
 **Remaining**
 
-1. Decide the primary condition (C2 vs C1) and primary population (rule-surfaced vs
-   all-event) — **before scoring**.
-2. Decide strict Linux-only re-run vs pragmatic all-data models with disclosure.
-3. Add the §10 entry(ies) and update the deviation table/alignment docs.
-4. Generate and commit the A6 freeze manifest.
-5. Collect Linux rows 35–37, 39–41 (6 rows, 30 executions).
-6. Score the test week once (Wed 4 Nov ~21:15).
-7. F3: scoring/thresholding latency p50/p95 + CPU/mem (no throughput).
-8. Write thesis Chapters 4–5 in past tense, with the final PDF's scope.
-9. Supervisor countersignature (Nov 2026); optional credential scrub/public release.
+1. Collect Linux rows 35–37, 39–41 (6 rows, 30 executions); pull raw and rebuild
+   features after each batch.
+2. Score the test week once, after row 41: Linux-only `calib_check` with the 9
+   calibration IDs + 9 test IDs; C1/C2 with pinned `--test-rule`; primary C2 vs C1
+   rule-surfaced (aggregate + matched); optional C4 vs C1 exploratory.
+3. F3: scoring/thresholding latency p50/p95 + CPU/mem (no throughput).
+4. Write thesis Chapters 4–5 in past tense, with the final PDF's scope
+   (`results-chapter-outline.md`).
+5. Supervisor countersignature (Nov 2026); optional credential scrub/public release.
 
 ---
 
@@ -282,11 +331,11 @@ Legend: ✅ aligned · 🟡 partial / decision needed · ❌ not aligned / out o
   sessions, 9 technique–regime cells, 135 executions, 15 per cell, 5 test-week
   executions per cell, >1M raw events, >60k labelled events, Wazuh 4.14.9, Python
   3.12. This is a strong result.
-- **The analysis plan does not yet match the final PDF:** the primary is C4 vs C1 in
-  the pre-registration but C2 vs C1 in the final PDF; the current primary FNR uses all
-  malicious events, while the final PDF defines the ML-layer rate over rule-surfaced
-  events; the `w12` models were trained/calibrated on Windows as well as Linux; and the
-  A6 freeze manifest is missing.
-- **These are fixable before scoring, but they are decisions, not housekeeping.** They
-  require a §10 entry, a re-freeze manifest, and supervisor countersignature. Do not
-  score the test week until they are resolved.
+- **The analysis plan now matches the final PDF (commit `f310469`, 2026-10-30):**
+  primary **C2 vs C1**; primary population **rule-surfaced ML-layer**; **Linux-only**
+  corpus and C1/C2 training/calibration; **A6 manifest** verified; alignment docs
+  re-based. Pre-reg §10 entry 8 records the changes under delegated authority
+  (countersignature pending — no supervisor signature claimed).
+- **Remaining risk is execution, not design:** collect the six Linux test rows, score
+  the untouched stream once, run the descriptive F3 measurement, and write Chapters
+  4–5. Do not score the test week until row 41 is in and the manifest check passes.
