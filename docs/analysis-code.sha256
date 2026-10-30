@@ -1,5 +1,5 @@
 # VSCT analysis -- A6 freeze manifest
-# generated: 2026-10-30T04:53:40Z
+# generated: 2026-10-30T05:16:34Z
 # conditions: C1, C2
 # calib rule (as executed at A5): ids:20261021T173151-low-ep2-t1548_003,20261021T174923-low-ep2-t1068,20261022T173006-low-ep1-t1078,20261023T173005-medium-ep2-t1548_003,20261023T174737-medium-ep2-t1068,20261024T214308-medium-ep1-t1078,20261025T210059-high-ep2-t1548_003,20261025T211834-high-ep2-t1068,20261027T031214-high-ep1-t1078
 # frozen calibration session ids: 20261021T173151-low-ep2-t1548_003,20261021T174923-low-ep2-t1068,20261022T173006-low-ep1-t1078,20261023T173005-medium-ep2-t1548_003,20261023T174737-medium-ep2-t1068,20261024T214308-medium-ep1-t1078,20261025T210059-high-ep2-t1548_003,20261025T211834-high-ep2-t1068,20261027T031214-high-ep1-t1078
@@ -10,12 +10,12 @@
 #   C1: {"n_estimators": 300, "n_jobs": 1, "random_state": 42}
 #   C2: {"n_estimators": 300, "n_jobs": 1, "random_state": 42}
 # pre-registration: docs/pre-registration.md + docs/pre-registration.sha256 (v1.0 hash + §10 chain)
-# note: Final 26-Oct proposal: Linux-only C1 vs C2; rule-surfaced primary; pre-reg §10 entry 8
+# note: Final 26-Oct proposal: Linux-only C1 vs C2; rule-surfaced primary; pre-reg §10 entries 8-9; execution-level secondary fix
 #
 a39d1a278c59c9026fb3cea7aae45a222a8e3bdf1edbf9e85cb2d27744848133  analysis/baseline.py
 e25dce949450aa4c9b185f48ee7974a0c88bbff12c79768d744b3ef0cb1852f1  analysis/calib_check.py
 38ea7060d622537ea7a5f6140eb73f2d1d9b859cec4e97d272dae5d1cc4a461c  analysis/dataset.py
-980dc3718178b5f40beb6af2d8c0857ed34884f4dcd91dbaced09b157880f417  analysis/evaluate.py
+59a97c240e02b685769226fb55adb20629d5f788e8b192b456afc9d983e4f55a  analysis/evaluate.py
 9e39adb6b520543d14becf6ac421c43c48790a01233c81d38c0a1e3b95f96acd  analysis/feature_admission.py
 8d7634596c12c38004dfc800baade3ab11c72d1473ee0049f269556f680b1863  analysis/features.py
 e36aa70380a99dda27612858210712df4434de6405db5134709a17b5883cc003  analysis/freeze_gates.py

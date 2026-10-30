@@ -59,4 +59,11 @@ Post-freeze appends (§10 deviations log is append-only; hash chain of custody):
              used.
              file SHA-256 after append:
              185b17394bede979709fdbb42c8574a1d5214b878e148a22d9c5042ee0790480
-185b17394bede979709fdbb42c8574a1d5214b878e148a22d9c5042ee0790480  docs/pre-registration.md
+2026-10-30  §10 entry 9 — pre-scoring fix to the execution-level secondary:
+             execution missed iff all malicious events missed (was inverted).
+             Event-level primary unchanged; no test-week score was read.
+             Delegated authority: countersignature pending — NO supervisor
+             signature is claimed.
+             file SHA-256 after append:
+             0d5370efccab81205f4bbe834464a7d134f34917180efd4a10ebdb9518cc2a35
+0d5370efccab81205f4bbe834464a7d134f34917180efd4a10ebdb9518cc2a35  docs/pre-registration.md

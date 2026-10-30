@@ -122,7 +122,7 @@ no supervisor signature is claimed.**
 |---|---|---|
 | P1 | Linux-only C1/C2 re-run + new A6 freeze manifest (code/config hashed before scoring) | before test-week scoring |
 | P2 | Collect Linux rows 35–37, 39–41; build test-week dataset/features | through Mon 2 Nov |
-| P3 | Score test week once: C2 vs C1 primary (rule-surfaced ML-layer; aggregate + matched), C4 vs C1 exploratory, end-to-end + execution-level secondaries | Wed 4 Nov ~21:15 EAT |
+| P3 | Score test week once: C2 vs C1 primary (rule-surfaced ML-layer; aggregate + matched), C4 vs C1 exploratory, end-to-end + execution-level secondaries | after row 41 (Tue 3 Nov night) or Wed 4 Nov before the 20:30 batch |
 | P4 | F3: scoring/thresholding p50/p95 + CPU/mem, descriptive (no throughput) | post-freeze |
 | P5 | Thesis Ch. 4–5, countersignature (Nov 2026), optional credential scrub/public release | Nov 2026 |
 

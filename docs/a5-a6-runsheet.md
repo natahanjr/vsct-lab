@@ -36,13 +36,13 @@ If the 21 Oct catch-up does not complete, every date below shifts +1 day.
 | — | Tue 27 Oct 21:30 – Wed 28 Oct 18:00 | — | A5 build, six `w12` runs, A6 freeze |
 | #14 | Wed 28 Oct 20:30 | 31–32 | boundary batch; first test rows |
 | #15 | Thu 29 Oct 20:30 | 33–34 | |
-| #16 | Fri 30 Oct 20:30 | 35–36 | |
-| #17 | Sat 31 Oct 20:30 | 37–38 | |
-| #18 | Sun 1 Nov 20:30 | 39–40 | |
-| #19 | Mon 2 Nov 20:30 | 41–42 | |
-| #20 | Tue 3 Nov 20:30 | 43–44 | |
-| #21 | Wed 4 Nov 20:30 | 45 | collection complete |
-| — | Wed 4 Nov ~21:15 | — | post-freeze scoring (§5) |
+| #16 | Fri 30 Oct 20:30 | 35–36 | Linux medium (2 rows) |
+| #17 | Sat 31 Oct 20:30 | 37–38 | Linux medium + Windows low |
+| #18 | Sun 1 Nov 20:30 | 39–40 | Linux high (2 rows) |
+| #19 | Mon 2 Nov 20:30 | 41–42 | Linux high + Windows low |
+| #20 | Tue 3 Nov 20:30 | 43–44 | Windows only (out of scope) |
+| #21 | Wed 4 Nov 20:30 | 45 | Windows only (out of scope) |
+| — | Tue 3 Nov ~21:30 or Wed 4 Nov pre-batch | — | **Linux test complete after row 41** — score now (do not wait for Windows rows; disable cron if needed) |
 
 ---
 
@@ -288,41 +288,50 @@ $PY analysis/freeze_manifest.py \
 
 ---
 
-## 5. Post-test scoring (after row 45, Wed 4 Nov ~21:15 EAT)
+## 5. Post-test scoring (after **Linux row 41**, Tue 3 Nov night or Wed 4 Nov
+before the 20:30 batch)
 
 Commands: `run-recipe.md` §4. Order and gates:
 
-- [ ] Confirm all 15 W3 rows present, QC-passed, evidence verified;
-  `state.json next_index = 46`.
+- [ ] Confirm all **9 Linux W3 rows** present (rows 31–33, 35–37, 39–41),
+  QC-passed, evidence verified; `state.json next_index >= 42`.
 - [ ] `$PY analysis/parser.py` → `$PY analysis/dataset.py` →
   `$PY analysis/features.py` (**no** `--build-vocab`).
-- [ ] `grep -v '^#' docs/analysis-code.sha256 | sha256sum -c -` → all OK
-  **before** any scoring.
-- [ ] `calib_check --calib-rule ids:<frozen> --test-rule ids:<15 W3 ids>`:
-  calibration benign counts unchanged; test split exactly the 15 ids; nothing
-  missing. (Never `last-per-cell` here.)
-- [ ] Six condition runs with the **pinned** `--calib-rule ids:…` and
-  `--test-rule ids:…`, `--save-scores --tag test`.
-- [ ] Integrity spot-check: every weeks 1–2 day hash in the `test` reports
-  matches the `w12` reports (feature files byte-identical); mismatches = stop.
-- [ ] Primary: `evaluate.py` C4 vs C1 on `--split test`.
-- [ ] Secondaries: C2/C3/C5/IF pairs; `secondaries.py` (F1) if frozen.
+- [ ] **Freeze check:** `~/.venvs/vsct-analysis/bin/python
+  /tmp/opencode/verify-manifest.py` → all OK **before** any scoring.
+  (The plain `sha256sum -c` will fail if the nightly pull rewrote a
+  `data/raw/<day>/manifest.json` timestamp; the verifier checks raw archives
+  by their recorded content hash, not the mutable manifest file hash.)
+- [ ] `calib_check --linux-only --calib-rule ids:<9 frozen> --test-rule
+  ids:<9 Linux test ids>`: calibration benign counts unchanged; test split
+  exactly the 9 ids; nothing missing. (Never `last-per-cell` here.)
+- [ ] C1 and C2 runs with the **pinned** `--calib-rule ids:…` and
+  `--test-rule ids:…`, `--save-scores --tag linux-test`.
+- [ ] Integrity spot-check: every weeks 1–2 day hash in the `linux-test`
+  reports matches the `linux-w12` reports (feature files byte-identical);
+  mismatches = stop and log §10 before scoring.
+- [ ] Primary: `evaluate.py` C2 vs C1 on `--split test
+  --primary-population rule-surfaced --budget aggregate
+  --name C2-vs-C1-linux-test`.
+- [ ] Mandatory secondary: same pair with `--budget matched`.
+- [ ] Optional exploratory: C4 vs C1 (temporal/XGBoost), clearly labelled.
 - [ ] Archive JSON/tables; no retuning; results are the single scored pass.
 
 ---
 
 ## 6. Do-not list
 
-- Do not run row 30 before batch #13, and do not skip rows 28–29.
 - Do not start a Windows session until **5 min after win1 boot** (post-boot
   SCA churn; row 14 on 21 Oct measured 1.76 when started ~1 min post-boot).
-- Do not increment `runs_done` for the manual row 30.
 - Do not let any W3 session into calibration or training at A5/freeze.
 - Do not re-apply `last-per-cell` at test time.
 - Do not run test sessions manually (only cron/`run-day.sh`; documented,
   supervisor-approved replacements excepted).
 - Do not edit analysis code, vocabulary, or calib ids after the freeze.
 - Do not interpret A5 `calib`-split reports as results.
+- **Do not score the test stream during the 20:30–21:30 EAT collection
+  window**; wait until the batch finishes (or disable cron for the
+  Windows-only rows) and run the scoring script in its own window.
 
 ## 7. Timing estimate (measure and correct at A5)
 
@@ -332,7 +341,7 @@ Commands: `run-recipe.md` §4. Order and gates:
 | Six `w12` runs + calib evaluation | 20–40 min |
 | A6 manifest + verification | 5–10 min |
 | Test-week daily checks (per batch) | 10–15 min |
-| Post-test parser → features → hash → calib | 40–60 min |
-| Six `test` runs + primary/secondaries | 30–50 min |
+| Post-test parser → features → verify-manifest → calib | 40–60 min |
+| C1/C2 `linux-test` runs + primary/secondaries | 15–25 min |
 
 The 23-hour A5/A6 window is ample; the critical path is row 30 + F1 sign-off.

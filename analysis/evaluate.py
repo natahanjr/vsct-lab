@@ -348,20 +348,22 @@ def execution_level(fn_base: np.ndarray, fn_treat: np.ndarray,
     """Execution-level secondary: an execution counts as detected when at
     least one of its malicious events is alerted (thesis §3.8)."""
     uniq = np.unique(exec_ids)
-    det_base, det_treat, sizes = [], [], []
+    miss_base, miss_treat, sizes = [], [], []
     for e in uniq:
         m = exec_ids == e
         if not m.any():
             continue
-        det_base.append(bool(fn_base[m].any()))
-        det_treat.append(bool(fn_treat[m].any()))
+        # An execution is missed iff ALL of its malicious events are missed;
+        # equivalently, it is detected iff >=1 malicious event is alerted.
+        # The inputs contain malicious events only (the call sites mask to the
+        # primary population before calling this function).
+        miss_base.append(bool(fn_base[m].all()))
+        miss_treat.append(bool(fn_treat[m].all()))
         sizes.append(int(m.sum()))
-    if not det_base:
+    if not miss_base:
         return {"n_executions": 0}
-    db = np.asarray(det_base)
-    dt = np.asarray(det_treat)
-    miss_b = ~db
-    miss_t = ~dt
+    miss_b = np.asarray(miss_base)
+    miss_t = np.asarray(miss_treat)
     b = int((miss_b & ~miss_t).sum())
     c = int((~miss_b & miss_t).sum())
     p = float(binomtest(b, b + c, 0.5, alternative="greater").pvalue) \
@@ -370,7 +372,7 @@ def execution_level(fn_base: np.ndarray, fn_treat: np.ndarray,
     fnr_t = float(miss_t.mean())
     delta = (1.0 - fnr_t / fnr_b) if fnr_b > 0 else (
         0.0 if fnr_t == 0 else None)
-    return {"n_executions": len(db),
+    return {"n_executions": len(miss_b),
             "exec_fnr_base": fnr_b, "exec_fnr_treat": fnr_t,
             "exec_delta": delta,
             "exec_delta_ci95": boot_delta_ci(miss_b, miss_t, rng, b_iter),

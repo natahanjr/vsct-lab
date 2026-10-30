@@ -394,6 +394,18 @@ execution-level views are emitted as secondaries. The test-week stream has
 not been scored. This check validates the flags/report keys; it is **not**
 a confirmatory result.
 
+*2026-10-30 — execution-level secondary fix.* A pre-scoring review found
+that `execution_level()` inverted the execution-level miss definition (it
+counted an execution as missed when **no** malicious event was missed). The
+fix defines an execution as missed iff **all** its malicious events are
+missed (detected iff ≥1 is alerted), matching the docstring and final
+proposal §3.8. The dev calibration-slice report
+`stats-C2-vs-C1-linux-w12-calib-fixexec.report.json` re-runs the check with
+the corrected code: event-level primary unchanged (Δ = 0.237, p = 0.0020),
+execution-level FNR 0.000 → 0.000 (n = 14). Recorded as pre-reg §10 entry 9;
+the A6 manifest is regenerated before scoring. The event-level primary was
+never affected.
+
 ## Data notes (observed, 2026-10-18)
 
 - **Linux audit dual ingest.** Kernel audit records arrive via two paths:
