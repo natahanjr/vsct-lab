@@ -223,3 +223,33 @@ session 20261025T211834-high-ep2-t1068 done: 5/5 executions rc=0; record -> /hom
 [21:36:17Z] pulling raw archives (yesterday catch-up + today) ...
 state: {'runs_done': 11, 'next_index': 26}
 [21:36:51Z] run complete: runs_done=11 next_index=26 fail=0
+[17:30:01Z] run starting: runs_done=11 next_index=33 total=45 n=2 dry=0
+[17:30:01Z] preflight: ubuntu-ep-1 (lab1) reachable
+ok
+[17:30:02Z] preflight: win-ep-1 (win1) reachable
+[17:30:02Z] preflight: attack runner reachable
+[17:30:02Z] session #33 W3: ubuntu-ep-1 low t1078 K=5 -> start
+session lock acquired (labels/.session.lock)
+loadgen started on ubuntu-ep-1 (0.5 eps, sudo-share 0.0)
+session 20261029T173002-low-ep1-t1078: window 2026-10-29T17:30:02Z .. +900s, 5 x t1078 at offsets [96, 352, 488, 599, 830]
+  [1/5] +96s rep=11 20261029T173139-t1078-ep1-r11 rc=0 ok
+  [2/5] +352s rep=12 20261029T173555-t1078-ep1-r12 rc=0 ok
+  [3/5] +488s rep=13 20261029T173811-t1078-ep1-r13 rc=0 ok
+  [4/5] +599s rep=14 20261029T174002-t1078-ep1-r14 rc=0 ok
+  [5/5] +830s rep=15 20261029T174353-t1078-ep1-r15 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 1.31 eps  (target stratum [0.0, 2.0)) OK
+session 20261029T173002-low-ep1-t1078 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[17:47:03Z] session #33 rc=0
+[17:47:33Z] session #34 W3: win-ep-1 low t1548_002 K=1 -> start
+session lock acquired (labels/.session.lock)
+loadgen started on win-ep-1 (0.5 eps)
+session 20261029T174733-low-win1-t1548_002: window 2026-10-29T17:47:33Z .. +900s, 1 x t1548_002 at offsets [757]
+  [1/1] +757s rep=15 20261029T180011-t1548002-win1-r15 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 1.46 eps  (target stratum [0.0, 2.0)) OK
+session 20261029T174733-low-win1-t1548_002 done: 1/1 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[18:04:45Z] session #34 rc=0
+[18:05:15Z] pulling raw archives (yesterday catch-up + today) ...
+state: {'runs_done': 12, 'next_index': 35}
+[18:05:16Z] run complete: runs_done=12 next_index=35 fail=0
