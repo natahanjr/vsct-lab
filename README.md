@@ -49,7 +49,52 @@ this thesis:
 Every figure above was checked against the primary source and is recorded, with
 the exact quoted sentences, in `docs/base-paper-alignment-check.md`.
 
-## 2. Research gap
+## 2. Objectives
+
+### 2.1 General objective
+
+To design, implement and evaluate a volume-adaptive threshold calibration method
+for ML-enhanced Wazuh detection that reduces false negatives for stealthy
+privilege escalation without degrading false-positive performance, with the
+false-positive budget matched and enforced inside each volume stratum rather than
+only in aggregate.
+
+### 2.2 Specific objectives
+
+- **SO1. Replicate and characterise.** Re-implement the baseline (Random Forest
+  over static features with a single global threshold) on a Linux testbed,
+  quantify its privilege-escalation false-negative rate in the low (under 2
+  events/s) and high (50 to 150 events/s) volume regimes with at least 12
+  executions per technique-regime cell, and target at least 60,000 labelled
+  events.
+- **SO2. Design and implement.** Develop Volume-Stratified Conformal Thresholding
+  as an offline Python component that applies per-stratum thresholds to the
+  baseline Random Forest scores computed from Wazuh alert exports. Live
+  integration into the Wazuh pipeline is out of scope.
+- **SO3. Evaluate.** Compare C1 and C2 on an identical held-out stream at a
+  matched 5 % false-positive budget, using a one-sided exact McNemar test,
+  bootstrap confidence intervals, execution-level secondaries and a descriptive
+  measurement of scoring latency.
+
+### 2.3 Research questions and hypotheses
+
+- **RQ1.** To what extent does the replicated ML-enhanced Wazuh baseline miss
+  stealthy privilege-escalation attacks, and how does the missed-detection rate
+  differ between low-volume and high-volume regimes?
+- **RQ2.** To what extent does volume-stratified conformal threshold calibration
+  reduce the false-negative rate for privilege escalation at a matched
+  false-positive budget, compared with a single global threshold on the same
+  Random Forest detector?
+
+- **H1.** Volume-stratified conformal thresholds significantly reduce the
+  low-volume false-negative rate for privilege escalation at a matched
+  false-positive budget, compared with a single global threshold (alpha = 0.05).
+- **H2.** Volume-stratified conformal thresholds achieve per-stratum empirical
+  false-positive rates whose absolute deviation from the 5 % target is smaller,
+  and less regime-dependent, than those of a global threshold, particularly in
+  low-volume periods.
+
+## 3. Research gap
 
 The base paper's own error analysis is the motivation for this work. Its hybrid
 detector cuts false positives sharply, but false negatives rise from 4 % to 7 %,
@@ -78,9 +123,47 @@ The question this thesis asks is therefore narrow and testable:
 > activity in the low-volume regime, compared with a single global threshold
 > over the same features and the same learner?
 
-## 3. Method
+Stated as a gap: no existing Wazuh-based detection framework combines
+statistically rigorous evaluation, per-stratum calibration, and a validated
+reduction of false negatives for stealthy privilege escalation across volume
+regimes. The base paper improves the false-positive side of the problem; it does
+not address the volume-dependent false-negative side that its own error analysis
+exposes.
 
-### 3.1 Volume-Stratified Conformal Thresholding
+## 4. Contributions
+
+The thesis contributes the following. Results are reported as measured, and a
+null or partial result is an acceptable outcome.
+
+1. **Replication and characterisation.** A rigorous statistical description of
+   the baseline's privilege-escalation false-negative failure mode, by volume
+   regime, on an independent ATT&CK-mapped corpus with orchestrator-generated
+   ground truth.
+2. **A named method.** Volume-Stratified Conformal Thresholding, a per-stratum
+   conformal calibration method for open-source SIEM detection, with a reference
+   implementation that operates on Wazuh alert exports.
+3. **False-positive budget concentration.** A formal characterisation and
+   empirical measurement showing that an aggregate false-positive budget does not
+   bound per-stratum error, and that a global threshold can satisfy the aggregate
+   target while concentrating false positives in one stratum. The concentration
+   ratio, the maximum per-stratum false-positive rate divided by the target, is
+   reported for every condition.
+4. **Evaluation practices.** A pre-registered, one-shot evaluation with matched
+   error budgets, per-technique analysis, exact significance testing and a
+   prospective power analysis, addressing documented weaknesses in
+   machine-learning-for-security research.
+5. **A reproducible artefact.** Testbed automation, labelled evaluation data and
+   analysis code that can be re-run on commodity hardware, together with the
+   frozen protocol and its hash chain.
+
+The target is at least a 50 % relative reduction in low-volume privilege-
+escalation false negatives at an equal false-positive budget. The observed effect
+is reported with its confidence interval, and the boundary where the Random Forest
+scores do not separate the classes is reported rather than assumed away.
+
+## 5. Method
+
+### 5.1 Volume-Stratified Conformal Thresholding
 
 Events are assigned to a volume regime from measured telemetry, using a trailing
 five-minute event rate per endpoint:
@@ -99,7 +182,7 @@ or below 5 % in every stratum, not merely on average. The guarantee holds under
 exchangeability of calibration and test events within a stratum, an assumption
 that is stated and examined in the thesis limitations.
 
-### 3.2 Experimental conditions
+### 5.2 Experimental conditions
 
 | Condition | Features | Threshold | Role |
 |---|---|---|---|
@@ -112,7 +195,7 @@ that is stated and examined in the thesis limitations.
 An Isolation Forest comparator is implemented as in the base paper. Deep sequence
 models are out of scope.
 
-### 3.3 Confirmatory scope
+### 5.3 Confirmatory scope
 
 The confirmatory analysis is deliberately smaller than the full design:
 
@@ -133,7 +216,7 @@ The reasoning and the exact mapping from the proposal to the code are recorded i
 `docs/final-proposal-comparison-20261030.md` and in Section 10 of the
 pre-registration.
 
-## 4. Testbed
+## 6. Testbed
 
 ```
                     +---------------------------+
@@ -170,7 +253,7 @@ sudo abuse, `T1068` exploitation for privilege escalation, and `T1548.002` UAC
 bypass on Windows. Benign load is generated at calibrated rates so that the same
 volume regimes are produced without attacks.
 
-## 5. Repository layout
+## 7. Repository layout
 
 | Path | Contents |
 |---|---|
@@ -192,9 +275,9 @@ Not tracked in git: VM disk images (`images/*.img`), installation media
 analysis outputs in `analysis/out/`, and runtime locks. The raw archives under
 `data/raw/` are tracked because they are part of the frozen, reproducible corpus.
 
-## 6. Reproduction
+## 8. Reproduction
 
-### 6.1 Testbed
+### 8.1 Testbed
 
 ```bash
 sudo bash 00-install-prereqs.sh      # one-time; log out and back in afterwards
@@ -210,7 +293,7 @@ The first Wazuh deployment pulls roughly 3 to 4 GB of images. Each script checks
 for existing components before acting, so a failed step can be re-run without
 rebuilding the whole lab.
 
-### 6.2 Collection
+### 8.2 Collection
 
 Sessions are scheduled by `collection/run-day.sh`, which is driven by
 `collection/week-plan.tsv` and guarded by a lock and a state file. Verification
@@ -226,7 +309,7 @@ The test-week scoring entry point is `collection/score-final.sh`. It refuses to
 run unless the preflight conditions are met, the freeze manifest verifies, and the
 test stream has not already been scored.
 
-### 6.3 Analysis
+### 8.3 Analysis
 
 The analysis environment is Python 3.12 with `analysis/requirements.txt`:
 
@@ -262,7 +345,7 @@ The exact session identifiers, flags and secondaries are in
 `docs/run-recipe.md`. The calibration and test rules are frozen; they are not
 re-derived at scoring time.
 
-## 7. Data and research integrity
+## 9. Data and research integrity
 
 - **Pre-registration before outcomes.** The protocol was frozen on 18 October
   2026, before the test week. Its SHA-256 is recorded in
@@ -286,7 +369,7 @@ re-derived at scoring time.
   training, calibration, feature tuning and threshold selection never see
   test-week data.
 
-## 8. Scope and limitations
+## 10. Scope and limitations
 
 The confirmatory claim is intentionally narrow: Linux endpoints, a static-feature
 Random Forest, C1 versus C2, low-volume privilege escalation, one aggregate
@@ -307,7 +390,7 @@ sessions per stratum, the small number of low-volume rule-surfaced events, and
 the endpoint anti-malware configuration required to keep attack executions from
 being censored.
 
-## 9. Citation
+## 11. Citation
 
 If you refer to this artefact, please cite the thesis and the base paper:
 
@@ -334,7 +417,7 @@ If you refer to this artefact, please cite the thesis and the base paper:
 }
 ```
 
-## 10. Contact
+## 12. Contact
 
 Zekarias Nigusu, MSc candidate, Ethiopian Defense University.
 Repository: https://github.com/natahanjr/vsct-lab (private during collection).
