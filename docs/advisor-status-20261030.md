@@ -61,7 +61,7 @@
 | Step | When | Command / Action |
 |------|------|------------------|
 | 1. Rebuild 1 Nov + confirm 6/9 | This morning | `parser.py` → `dataset.py` → `features.py`; `python3 collection/preflight-test.py` |
-| 2. Collect rows 39–40 (high) | **Sun 1 Nov 20:30 EAT** | Cron runs `run-day.sh` |
+| 2. Collect rows 39–40 (high) | **Sun 1 Nov 20:30 EAT** | Cron runs row 39; guarded `run-extra-row.sh` runs row 40 after it (~20:50), with an AC-online guard |
 | 3. Collect row 41 (high) + row 42 (Windows) | **Mon 2 Nov 20:30 EAT** | Cron → **Linux test complete after row 41** |
 | 4. Verify 9/9 Linux test sessions | Tue 3 Nov | `python3 collection/preflight-test.py` |
 | 5. One-shot scoring (guarded) | After preflight PASS | `bash collection/score-final.sh` |
