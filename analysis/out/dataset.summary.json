@@ -230,6 +230,54 @@
         "T1548.003": 706
       },
       "output_sha256": "6017df722f0965e728fbf75ae946e50043d2f2d46f2a897a87b02c7f2b8ea6b4"
+    },
+    {
+      "counts": {
+        "benign": 3306,
+        "excluded_session": 0,
+        "malicious": 0,
+        "no_ts": 0,
+        "pre_collection": 0
+      },
+      "day": "2026-10-30",
+      "dual_audit_records": 280,
+      "events_in": 3306,
+      "malicious_by_technique": {},
+      "output_sha256": "02b8086100a854a53d34f282b6bee4c0982a9b3ebd425994c5d70f58dacb46a6"
+    },
+    {
+      "counts": {
+        "benign": 35107,
+        "excluded_session": 0,
+        "malicious": 10759,
+        "no_ts": 0,
+        "pre_collection": 0
+      },
+      "day": "2026-10-31",
+      "dual_audit_records": 21687,
+      "events_in": 45866,
+      "malicious_by_technique": {
+        "T1068": 5419,
+        "T1548.003": 5340
+      },
+      "output_sha256": "2a7d78db38c25c5aa7b3bf7ad8d6306a0c9049235bdec121c61ffecd39f6f2a3"
+    },
+    {
+      "counts": {
+        "benign": 20936,
+        "excluded_session": 0,
+        "malicious": 5537,
+        "no_ts": 0,
+        "pre_collection": 0
+      },
+      "day": "2026-11-01",
+      "dual_audit_records": 10846,
+      "events_in": 26473,
+      "malicious_by_technique": {
+        "T1078": 5185,
+        "T1548.002": 352
+      },
+      "output_sha256": "daa4c9469751948aa6963db466754a159bfe40fac87812dbb80fe33448e6d58d"
     }
   ],
   "events_per_exec": {
@@ -358,7 +406,23 @@
     "20261029T173811-t1078-ep1-r13": 122,
     "20261029T174002-t1078-ep1-r14": 122,
     "20261029T174353-t1078-ep1-r15": 122,
-    "20261029T180011-t1548002-win1-r15": 346
+    "20261029T180011-t1548002-win1-r15": 346,
+    "20261031T093534-t1548003-ep2-r11": 1061,
+    "20261031T093817-t1548003-ep2-r12": 1112,
+    "20261031T094107-t1548003-ep2-r13": 1015,
+    "20261031T094257-t1548003-ep2-r14": 1065,
+    "20261031T094732-t1548003-ep2-r15": 1087,
+    "20261031T095238-t1068-ep2-r11": 1176,
+    "20261031T095408-t1068-ep2-r12": 1147,
+    "20261031T095716-t1068-ep2-r13": 1041,
+    "20261031T100139-t1068-ep2-r14": 1098,
+    "20261031T100441-t1068-ep2-r15": 957,
+    "20261101T042728-t1078-ep1-r21": 1054,
+    "20261101T042931-t1078-ep1-r22": 1107,
+    "20261101T043251-t1078-ep1-r23": 999,
+    "20261101T043444-t1078-ep1-r24": 1049,
+    "20261101T043703-t1078-ep1-r25": 976,
+    "20261101T045347-t1548002-win1-r16": 352
   },
   "excluded_sessions": [
     {
@@ -437,7 +501,7 @@
       "session_id": "20261024T212016-medium-ep1-t1078"
     }
   ],
-  "included_execs": 126,
+  "included_execs": 142,
   "included_sessions": [
     "20261018T023957-low-ep2-t1548_003",
     "20261018T031914-low-ep1-t1078",
@@ -472,25 +536,29 @@
     "20261029T165210-low-ep2-t1548_003",
     "20261029T170952-low-ep2-t1068",
     "20261029T173002-low-ep1-t1078",
-    "20261029T174733-low-win1-t1548_002"
+    "20261029T174733-low-win1-t1548_002",
+    "20261031T093357-medium-ep2-t1548_003",
+    "20261031T095129-medium-ep2-t1068",
+    "20261101T042517-medium-ep1-t1078",
+    "20261101T044249-low-win1-t1548_002"
   ],
   "label_inputs": {
-    "collections_sha256": "1d8b9a8ba4b0b9d087116b6d4341b0a4326d82b7641c2cfbc9eb240fa88ccdd1",
+    "collections_sha256": "ed9e9d1b27b48caba232b9cf3ea1616af4cfc155f3c92901a6e544844005dcb9",
     "exclusions_sha256": "c2198524328a8f746abd1eaa4838d73a0a83d014d2e530545f893e9adeab9c07",
-    "executions_sha256": "a7004db628ec49b8d5cfbaa06203d27955e159601c8469f7d26b846fdec2021f",
+    "executions_sha256": "af6995816d44fbc84595245f3032262a07bd5eef18d159c2b65873b8c0fb2a0d",
     "fixups_sha256": null
   },
   "malicious_by_technique": {
-    "T1068": 70401,
-    "T1078": 70688,
-    "T1548.002": 16768,
-    "T1548.003": 72739
+    "T1068": 75820,
+    "T1078": 75873,
+    "T1548.002": 17120,
+    "T1548.003": 78079
   },
   "official_start_utc": "2026-10-18T02:39:57.000Z",
   "total_counts": {
-    "benign": 823042,
+    "benign": 882391,
     "excluded_session": 167252,
-    "malicious": 230596,
+    "malicious": 246892,
     "no_ts": 0,
     "pre_collection": 254827
   },

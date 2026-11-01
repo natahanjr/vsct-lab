@@ -1,0 +1,10 @@
+# exec_id: 20261031T095408-t1068-ep2-r12
+# playbook: t1068 target: 192.168.122.12
+# rc: 0  window: 2026-10-31T09:54:08Z .. 2026-10-31T09:54:09Z
+# --- stdout ---
+uid=1001(labuser) gid=1001(labuser) groups=1001(labuser)
+uid=0(root) gid=0(root) groups=0(root)
+employee,role,monthly_etb
+uid=1001(labuser) gid=1001(labuser) groups=1001(labuser)
+# --- stderr ---
+Warning: Permanently added '192.168.122.12' (ED25519) to the list of known hosts.

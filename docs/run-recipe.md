@@ -116,8 +116,12 @@ plus the calibration rule, the frozen session ids, and the learner params as
 comments. Verify at any time from the repo root:
 
 ```bash
-grep -v '^#' docs/analysis-code.sha256 | sha256sum -c -
+python3 collection/verify-manifest.py
 ```
+
+The verifier hashes analysis files directly and checks each raw archive against
+the content hash recorded in its `manifest.json` (the manifest's `pulled_at`
+is mutable and is not treated as frozen).
 
 **After this step the analysis code and vocabulary are frozen.** Any later
 change is a post-freeze change: log it in `docs/pre-registration.md` §10
@@ -135,7 +139,12 @@ $PY analysis/dataset.py
 $PY analysis/features.py
 
 # 4b. Freeze check FIRST - code and frozen files must match the manifest
-grep -v '^#' docs/analysis-code.sha256 | sha256sum -c -
+python3 collection/verify-manifest.py
+
+# NOTE: the nightly catch-up pull rewrites `pulled_at` in an existing
+# data/raw/<day>/manifest.json even when the archive bytes are unchanged.
+# The verifier above checks analysis files strictly and raw archives by their
+# recorded content hash, so a mutable `pulled_at` does not break the freeze.
 
 # 4c. Materialize the session rules
 #     calib: the 9 frozen Linux IDs above
