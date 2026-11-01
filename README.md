@@ -9,12 +9,17 @@ Defense University, College of Engineering. It contains the testbed provisioning
 the attack and benign-load orchestration, the collected telemetry, the frozen
 pre-registration, and the analysis code used for the confirmatory evaluation.
 
-> **Status.** Data collection is in the final test week. The confirmatory
-> analysis has not yet been run, and no test-week result is reported in this
-> repository. Pre-registration v1.0 was approved and frozen before the test week
-> began; the analytic plan, thresholds and decision rule are fixed in
-> `docs/pre-registration.md`. Nightly collection is logged in
-> `collection/CHANGELOG.md`; schedule and milestones are in `PLAN.md`.
+> **Status.** Data collection is in the final test week, with the last
+> scheduled session pending. The confirmatory analysis has not yet been run,
+> and no test-week result is reported in this repository. Pre-registration
+> v1.0 was approved and frozen before the test week began; the analytic plan,
+> thresholds and decision rule are fixed in `docs/pre-registration.md`.
+> Nightly collection is logged in `collection/CHANGELOG.md`; schedule and
+> milestones are in `PLAN.md`.
+>
+> Once the final session lands, the frozen C1/C2 models and code are re-run on
+> the test stream once, then `collection/score-final.sh` produces the primary
+> result (C2 vs C1, rule-surfaced ML-layer, matched aggregate 5 % budget).
 
 ---
 
@@ -161,9 +166,22 @@ escalation false negatives at an equal false-positive budget. The observed effec
 is reported with its confidence interval, and the boundary where the Random Forest
 scores do not separate the classes is reported rather than assumed away.
 
-## 5. Method
+## 5. Current progress
 
-### 5.1 Volume-Stratified Conformal Thresholding
+- **Test week:** collection is in its final session; the last scheduled Linux test
+  session has not yet run. All VMs are up and the laboratory environment is stable.
+- **Confirmatory analysis:** not yet run. The frozen C1/C2 code and vocabulary are
+  pinned by `docs/analysis-code.sha256`; once the final session's raw pull exists,
+  the pipeline is rebuilt (`parser.py` → `dataset.py` → `features.py`), the freeze
+  manifest is verified, and `collection/score-final.sh` scores the test stream once.
+- **Result:** no test-week result is reported anywhere in this repository. When the
+  score lands, it will be reported as measured — success (≥ 50 % relative FNR
+  reduction), partial (25–50 %), or not supported (< 25 %) — with the one-sided
+  exact McNemar p-value and bootstrap confidence interval.
+
+## 6. Method
+
+### 6.1 Volume-Stratified Conformal Thresholding
 
 Events are assigned to a volume regime from measured telemetry, using a trailing
 five-minute event rate per endpoint:
@@ -182,7 +200,7 @@ or below 5 % in every stratum, not merely on average. The guarantee holds under
 exchangeability of calibration and test events within a stratum, an assumption
 that is stated and examined in the thesis limitations.
 
-### 5.2 Experimental conditions
+### 6.2 Experimental conditions
 
 | Condition | Features | Threshold | Role |
 |---|---|---|---|
@@ -195,7 +213,7 @@ that is stated and examined in the thesis limitations.
 An Isolation Forest comparator is implemented as in the base paper. Deep sequence
 models are out of scope.
 
-### 5.3 Confirmatory scope
+### 6.3 Confirmatory scope
 
 The confirmatory analysis is deliberately smaller than the full design:
 
@@ -216,7 +234,7 @@ The reasoning and the exact mapping from the proposal to the code are recorded i
 `docs/final-proposal-comparison-20261030.md` and in Section 10 of the
 pre-registration.
 
-## 6. Testbed
+## 7. Testbed
 
 ```
                     +---------------------------+
@@ -253,7 +271,7 @@ sudo abuse, `T1068` exploitation for privilege escalation, and `T1548.002` UAC
 bypass on Windows. Benign load is generated at calibrated rates so that the same
 volume regimes are produced without attacks.
 
-## 7. Repository layout
+## 8. Repository layout
 
 | Path | Contents |
 |---|---|
@@ -275,9 +293,9 @@ Not tracked in git: VM disk images (`images/*.img`), installation media
 analysis outputs in `analysis/out/`, and runtime locks. The raw archives under
 `data/raw/` are tracked because they are part of the frozen, reproducible corpus.
 
-## 8. Reproduction
+## 9. Reproduction
 
-### 8.1 Testbed
+### 9.1 Testbed
 
 ```bash
 sudo bash 00-install-prereqs.sh      # one-time; log out and back in afterwards
@@ -293,7 +311,7 @@ The first Wazuh deployment pulls roughly 3 to 4 GB of images. Each script checks
 for existing components before acting, so a failed step can be re-run without
 rebuilding the whole lab.
 
-### 8.2 Collection
+### 9.2 Collection
 
 Sessions are scheduled by `collection/run-day.sh`, which is driven by
 `collection/week-plan.tsv` and guarded by a lock and a state file. Verification
@@ -309,7 +327,7 @@ The test-week scoring entry point is `collection/score-final.sh`. It refuses to
 run unless the preflight conditions are met, the freeze manifest verifies, and the
 test stream has not already been scored.
 
-### 8.3 Analysis
+### 9.3 Analysis
 
 The analysis environment is Python 3.12 with `analysis/requirements.txt`:
 
@@ -345,7 +363,7 @@ The exact session identifiers, flags and secondaries are in
 `docs/run-recipe.md`. The calibration and test rules are frozen; they are not
 re-derived at scoring time.
 
-## 9. Data and research integrity
+## 10. Data and research integrity
 
 - **Pre-registration before outcomes.** The protocol was frozen on 18 October
   2026, before the test week. Its SHA-256 is recorded in
@@ -369,7 +387,7 @@ re-derived at scoring time.
   training, calibration, feature tuning and threshold selection never see
   test-week data.
 
-## 10. Scope and limitations
+## 11. Scope and limitations
 
 The confirmatory claim is intentionally narrow: Linux endpoints, a static-feature
 Random Forest, C1 versus C2, low-volume privilege escalation, one aggregate
@@ -390,7 +408,7 @@ sessions per stratum, the small number of low-volume rule-surfaced events, and
 the endpoint anti-malware configuration required to keep attack executions from
 being censored.
 
-## 11. Citation
+## 12. Citation
 
 If you refer to this artefact, please cite the thesis and the base paper:
 
@@ -417,7 +435,7 @@ If you refer to this artefact, please cite the thesis and the base paper:
 }
 ```
 
-## 12. Contact
+## 13. Contact
 
 Zekarias Nigusu, MSc candidate, Ethiopian Defense University.
 Repository: https://github.com/natahanjr/vsct-lab (private during collection).
