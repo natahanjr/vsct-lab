@@ -110,7 +110,7 @@
 
 ## Integrity Guarantees (Show These to Prove No P-Hacking)
 
-- **Pre-reg v1.0 hash:** `b4dae188...` (approved 2026-10-18, [name withheld] PhD)
+- **Pre-reg v1.0 hash:** `b4dae188...` (approved 2026-10-18, supervisor — name withheld)
 - **§10 entries 8–9** recorded **before any test-week scoring** under delegated authority
 - **A6 manifest** generated **before test-week scoring**; any post-freeze change → new §10 entry
 - **Score-final.sh** refuses to run unless: (a) manifest verifies, (b) 9/9 Linux test sessions present

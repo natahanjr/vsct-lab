@@ -74,8 +74,8 @@ def build(out_path):
     add_p(doc, [("Work performed to date — controlled testbed, official "
                  "collection, and analysis build", False, True, None)],
           size=11, space_after=2, line=1.05)
-    add_p(doc, [("Candidate: Zekarias Nigusu   ·   Supervisor: [name withheld], "
-                 "PhD   ·   19 October 2026", False, False, None)],
+    add_p(doc, [("Candidate: Zekarias Nigusu   ·   Supervisor: [name withheld]"
+                 "   ·   19 October 2026", False, False, None)],
           size=10.5, space_after=1)
     add_p(doc, [("Companion document to the 3-page Progress Brief (same date). "
                  "Status figures as of 05:35 UTC.", False, False, LGRAY)],

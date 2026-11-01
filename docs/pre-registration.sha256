@@ -66,4 +66,14 @@ Post-freeze appends (§10 deviations log is append-only; hash chain of custody):
              signature is claimed.
              file SHA-256 after append:
              0d5370efccab81205f4bbe834464a7d134f34917180efd4a10ebdb9518cc2a35
-0d5370efccab81205f4bbe834464a7d134f34917180efd4a10ebdb9518cc2a35  docs/pre-registration.md
+2026-11-01  Privacy redaction (non-analytic): supervisor's name replaced with
+            "[name withheld]" in this document and in the repository history.
+            No endpoint, threshold, population, decision rule, dataset, label
+            or analysis code changed. Recorded before row 41 was collected or
+            scored; no test-week outcome data was read or used.
+            pre-redaction file SHA-256:
+            0d5370efccab81205f4bbe834464a7d134f34917180efd4a10ebdb9518cc2a35
+            file SHA-256 after redaction:
+            4d82a5de0047e24d49f0ca5c98b1e3ae8614274f8d840fd6ba16b7297036ae24
+
+4d82a5de0047e24d49f0ca5c98b1e3ae8614274f8d840fd6ba16b7297036ae24  docs/pre-registration.md

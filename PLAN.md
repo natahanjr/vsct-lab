@@ -286,7 +286,7 @@ Keep the Windows VM stopped during Linux-only work if RAM gets tight.
   `labels/rep-counts.json` resets before confirmatory start.
 
 - **2026-10-18 — PRE-REGISTRATION APPROVED & FROZEN (v1.0); COLLECTION STARTED.**
-  [name withheld] approved the pre-registration as-is; frozen as v1.0 on
+  The supervisor approved the pre-registration as-is; frozen as v1.0 on
   2026-10-18 02:37:45Z (SHA-256
   `b4dae188aefecbd4f675c87db9c3cf53748bafadcff2fb102c9656ad1c273c1a`, sidecar
   `docs/pre-registration.sha256`). `labels/rep-counts.json` reset (reps restart
