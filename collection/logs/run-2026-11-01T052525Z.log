@@ -1,0 +1,66 @@
+[05:25:25Z] run starting: runs_done=14 next_index=39 total=45 n=1 dry=0
+[05:25:26Z] preflight: ubuntu-ep-2 (lab2) reachable
+[05:25:27Z] preflight: attack runner reachable
+[05:25:27Z] session #39 W3: ubuntu-ep-2 high t1548_003 K=5 -> start
+session lock acquired (labels/.session.lock)
+loadgen started on ubuntu-ep-2 (60.0 eps, sudo-share 0.1)
+session 20261101T052527-high-ep2-t1548_003: window 2026-11-01T05:25:27Z .. +900s, 5 x t1548_003 at offsets [150, 260, 371, 582, 731]
+  [1/5] +150s rep=16 20261101T052757-t1548003-ep2-r16 rc=0 ok
+  [2/5] +260s rep=17 20261101T052947-t1548003-ep2-r17 rc=0 ok
+  [3/5] +371s rep=18 20261101T053138-t1548003-ep2-r18 rc=0 ok
+  [4/5] +582s rep=19 20261101T053509-t1548003-ep2-r19 rc=0 ok
+  [5/5] +731s rep=20 20261101T053738-t1548003-ep2-r20 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 134.07 eps  (target stratum [50.0, 1000000000.0)) OK
+session 20261101T052527-high-ep2-t1548_003 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[05:42:28Z] session #39 rc=0
+[05:42:58Z] pulling raw archives (yesterday catch-up + today) ...
+wazuh-archives-4.x-2026.10.31: 46316 docs -> /home/haaraphel/vsct-lab/data/raw/2026-10-31/archives.ndjson.gz
+  … 5000/46316
+  … 10000/46316
+  … 15000/46316
+  … 20000/46316
+  … 25000/46316
+  … 30000/46316
+  … 35000/46316
+  … 40000/46316
+  … 45000/46316
+  … 46316/46316
+  … 46316/46316
+done: 46316 docs, 2176800 bytes, sha256 20096dae7a7b8c60…
+wazuh-archives-4.x-2026.11.01: 156285 docs -> /home/haaraphel/vsct-lab/data/raw/2026-11-01/archives.ndjson.gz
+  … 5000/156285
+  … 10000/156285
+  … 15000/156285
+  … 20000/156285
+  … 25000/156285
+  … 30000/156285
+  … 35000/156285
+  … 40000/156285
+  … 45000/156285
+  … 50000/156285
+  … 55000/156285
+  … 60000/156285
+  … 65000/156285
+  … 70000/156285
+  … 75000/156285
+  … 80000/156285
+  … 85000/156285
+  … 90000/156285
+  … 95000/156285
+  … 100000/156285
+  … 105000/156285
+  … 110000/156285
+  … 115000/156285
+  … 120000/156285
+  … 125000/156285
+  … 130000/156285
+  … 135000/156285
+  … 140000/156285
+  … 145000/156285
+  … 150000/156285
+  … 155000/156285
+  … 156285/156285
+  … 156285/156285
+done: 156285 docs, 6594997 bytes, sha256 97a42095498cb413…
+[05:43:08Z] run complete: runs_done=15 next_index=40 fail=0

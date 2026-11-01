@@ -36,10 +36,10 @@
 | Phase | Sessions | Executions | Labelled Events | Verified |
 |-------|----------|------------|-----------------|----------|
 | Weeks 1–2 (train/calib) | 21 Linux / 30 total | 138 / 182 | 1,045,536 (228,282 mal + 817,254 ben) | 138 |
-| Test week so far (rows 31–33, 35–37) | 6 Linux | 30 | 17,912 malicious (706/652/610; 5,340/5,419/5,185) | 30/30 |
-| **Test week remaining** | **3 Linux (rows 39–41)** | **15 executions** | — | — |
+| Test week so far (rows 31–33, 35–37, 39–40) | 8 Linux | 40 | 77,327 malicious (706/652/610; 5,340/5,419/5,185; 30,415/29,000) | 40/40 |
+| **Test week remaining** | **1 Linux (row 41)** | **5 executions** | — | — |
 
-**Linux test sessions collected**: **6/9** — rows 31–33 (low) and 35–37 (medium), all QC pass, 5 executions each.
+**Linux test sessions collected**: **8/9** — rows 31–33 (low), 35–37 (medium), 39–40 (high), all QC pass, 5 executions each.
 
 ---
 
@@ -60,11 +60,11 @@
 
 | Step | When | Command / Action |
 |------|------|------------------|
-| 1. Rebuild 1 Nov + confirm 6/9 | This morning | `parser.py` → `dataset.py` → `features.py`; `python3 collection/preflight-test.py` |
-| 2. Collect rows 39–40 (high) | **Sun 1 Nov 20:30 EAT** | Cron runs row 39; guarded `run-extra-row.sh` runs row 40 after it (~20:50), with an AC-online guard |
-| 3. Collect row 41 (high) + row 42 (Windows) | **Mon 2 Nov 20:30 EAT** | Cron → **Linux test complete after row 41** |
-| 4. Verify 9/9 Linux test sessions | Tue 3 Nov | `python3 collection/preflight-test.py` |
-| 5. One-shot scoring (guarded) | After preflight PASS | `bash collection/score-final.sh` |
+| 1. Rebuild 1 Nov + confirm 8/9 | Done 1 Nov | `parser.py` → `dataset.py` → `features.py`; preflight **8/9** |
+| 2. Collect rows 39–40 (high) | Done 1 Nov | Row 39 cron + guarded `run-extra-row.sh` row 40; QC 134.07/134.29 |
+| 3. Collect row 41 (high) | **Sun 1 Nov 20:30 EAT** | Cron runs row 41 → **Linux test complete (9/9)** |
+| 4. Verify 9/9 Linux test sessions | Mon 2 Nov morning | `python3 collection/preflight-test.py` |
+| 5. One-shot scoring (guarded) | Mon 2 Nov | `bash collection/score-final.sh` |
 | 6. F3: scoring/thresholding p50/p95 + CPU/mem | Post-freeze | Descriptive, no throughput |
 | 7. Write Ch. 4–5 | After scoring | From `docs/results-chapter-outline.md` |
 | 8. Supervisor countersignature | Nov 2026 | Pre-reg §10 entries |
@@ -75,8 +75,8 @@
 
 - **Labelled corpus (weeks 1–2):** 1,045,536 events (228,282 malicious + 817,254 benign)
 - **Raw processed:** 1,467,615 events
-- **Linux test sessions target:** 9 (45 executions) — **6/9 done (30 executions)**
-- **Linux test malicious events so far:** 17,912 (706/652/610 low; 5,340/5,419/5,185 medium)
+- **Linux test sessions target:** 9 (45 executions) — **8/9 done (40 executions)**
+- **Linux test malicious events so far:** 77,327 (706/652/610 low; 5,340/5,419/5,185 medium; 30,415/29,000 high)
 - **Calibration slice:** 9 frozen Linux IDs, `calib_check` PASS (low 2,664 / mod 74,999 / high 269,473 benign)
 - **C1 dev calib-slice (rule-surfaced low):** FNR 0.514, n=74
 - **C2 dev calib-slice (rule-surfaced low):** FNR 0.392, Δ=0.237, p=0.0020 (dev only)
@@ -87,7 +87,7 @@
 
 ## What to Say in the Meeting
 
-> **"The design and implementation are complete and frozen per the 26-Oct proposal. The confirmatory scope is Linux-only, C1 vs C2, RF static, rule-surfaced ML-layer FNR at matched aggregate 5% FP budget. The test week is 6/9 Linux sessions collected (30 of 45 executions); 3 sessions (15 executions) remain over the next two nights. After the last Linux test row (row 41, Mon 2 Nov night), we run the one-shot scoring script which hard-guards on the A6 manifest and a 9/9 preflight — no test outcome can leak into the analysis. Then F3 latency measurement and thesis Chapters 4–5."**
+> **"The design and implementation are complete and frozen per the 26-Oct proposal. The confirmatory scope is Linux-only, C1 vs C2, RF static, rule-surfaced ML-layer FNR at matched aggregate 5% FP budget. The test week is 8/9 Linux sessions collected (40 of 45 executions); one session (5 executions) remains tonight. After the last Linux test row (row 41, tonight), we run the one-shot scoring script which hard-guards on the A6 manifest and a 9/9 preflight — no test outcome can leak into the analysis. Then F3 latency measurement and thesis Chapters 4–5."**
 
 ---
 
