@@ -1,5 +1,5 @@
 # VSCT Thesis — Work Completed for Advisor Review
-**Date:** 2026-11-01 | **Commit:** `8adc7f6` (+ collection updates) | **Proposal:** Final 26-Oct-2026 PDF
+**Date:** 2026-11-01 | **Commit:** `8b5e8c0` (+ collection updates) | **Proposal:** Final 26-Oct-2026 PDF
 **Repo:** `natahanjr/vsct-lab` (private) | **Branch:** `main`
 
 ---

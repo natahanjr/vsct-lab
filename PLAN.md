@@ -431,7 +431,7 @@ Keep the Windows VM stopped during Linux-only work if RAM gets tight.
 - **2026-10-18 — Steps 3–5 pipeline committed + independently cross-verified; env pinned.**
   `analysis/features.py` (Step 3), `analysis/baseline.py` (Step 4 condition
   harness C1–C5 + IF comparator), `analysis/evaluate.py` (Step 5 paired
-  evaluation) committed as `b63c93f`, with the pinned venv
+  evaluation) committed as `e480035`, with the pinned venv
   (`analysis/requirements.txt`: numpy 2.5.4 / scikit-learn 1.9.1 /
   xgboost 3.4.1 / scipy 1.18.1; env `~/.venvs/vsct-analysis`). Independent
   cross-verification (analysis session, fresh runs): 6/6 conditions

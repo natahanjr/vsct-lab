@@ -6,7 +6,7 @@
   — 27 pages, created **2026-10-26 09:08 EAT**, PDF metadata subject **“MSc Thesis Proposal.”**
 - **Earlier thesis DOCX:** `edf_thesis_proposal/Reducing False Negatives in Wazuh-Based Threat Detection.docx`
   (2026-10-18) — the document the repo's pre-registration and alignment docs were built against.
-- **Executed work:** `vsct-lab` at commit `f310469` (analysis alignment), state
+- **Executed work:** `vsct-lab` at commit `232145a` (analysis alignment), state
   `{runs_done: 12, next_index: 35}`.
 
 > **First finding: the PDF is a proposal, not a results thesis.** It ends at Chapter 4
@@ -15,7 +15,7 @@
 > test week is scored. The comparison below is therefore against the **planned methods,
 > scope, and metrics**, not against reported results.
 
-> **Resolution (2026-10-30, commit `f310469`).** The six critical mismatches in §3
+> **Resolution (2026-10-30, commit `232145a`).** The six critical mismatches in §3
 > were resolved **before any test-week outcome was scored**:
 > 1. primary condition **C2 vs C1** (pre-reg §10 entry 8);
 > 2. primary population **rule-surfaced ML-layer** (`evaluate.py
@@ -121,7 +121,7 @@ Legend: ✅ aligned · 🟡 partial / decision needed · ❌ not aligned / out o
 | Scoring/thresholding latency p50/p95, descriptive; CPU/memory | Not measured | ⏳ post-freeze (F3) |
 | Throughput / live-pipeline overhead out of scope | F3 narrowed in `deviation-table.md` row 4: scoring/thresholding latency p50/p95 + CPU/mem only | ✅ scope recorded |
 | Pre-registration v1.0 frozen; §10 append-only | `docs/pre-registration.md` + hash chain | ✅ |
-| A5/A6 freeze before test week | Commit `ee7b8b9` (2026-10-27); code hashes match | ✅ |
+| A5/A6 freeze before test week | Commit `d369295` (2026-10-27); code hashes match | ✅ |
 | Test week scored once | Not yet scored | ✅ (pending) |
 | Supervisor countersignature | Delegated authority; “countersignature pending — no signature claimed” | 🟡 Nov 2026 |
 | Public release / credential scrub | Repo private; publication now optional | 🟡 optional |
@@ -312,7 +312,7 @@ Legend: ✅ aligned · 🟡 partial / decision needed · ❌ not aligned / out o
 - Models: C1–C5 + IF `w12`; C1/C2 are the final PDF's conditions; C3–C5/IF are
   exploratory.
 - Evaluation code: primary + secondaries + FPBC; aggregate and matched readings.
-- Governance: pre-reg v1.0 + §10 entries 1–7; A6 freeze `ee7b8b9`.
+- Governance: pre-reg v1.0 + §10 entries 1–7; A6 freeze `d369295`.
 - Test week: rows 31–34 done and verified.
 
 **Remaining**
@@ -335,7 +335,7 @@ Legend: ✅ aligned · 🟡 partial / decision needed · ❌ not aligned / out o
   sessions, 9 technique–regime cells, 135 executions, 15 per cell, 5 test-week
   executions per cell, >1M raw events, >60k labelled events, Wazuh 4.14.9, Python
   3.12. This is a strong result.
-- **The analysis plan now matches the final PDF (commit `f310469`, 2026-10-30):**
+- **The analysis plan now matches the final PDF (commit `232145a`, 2026-10-30):**
   primary **C2 vs C1**; primary population **rule-surfaced ML-layer**; **Linux-only**
   corpus and C1/C2 training/calibration; **A6 manifest** verified; alignment docs
   re-based. Pre-reg §10 entry 8 records the changes under delegated authority
