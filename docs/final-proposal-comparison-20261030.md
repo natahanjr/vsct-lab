@@ -246,23 +246,25 @@ Legend: ✅ aligned · 🟡 partial / decision needed · ❌ not aligned / out o
 
 ### 3.6 Test week status and Windows rows
 
-- **Done (updated 1 Nov):** rows 31–34, plus the missed rows 35–36 (31 Oct
-  morning catch-up) and row 37 (1 Nov morning catch-up). Current totals:
-  **197 executions / 153 verified**; 51 collection records.
+- **Done (updated 1 Nov):** rows 31–34, the missed rows 35–36 (31 Oct morning
+  catch-up), row 37 (1 Nov morning catch-up), and rows 39–40 (1 Nov high-volume
+  block). Current totals: **208 execution records / 164 verified**; 55
+  collection records.
 - **Pipeline:** 29 Oct built (8,102 events; 2,314 malicious); 31 Oct built
-  (10,759 malicious; 5,340/5,419); 1 Nov rebuilt after row 37.
-- **Linux test progress:** **6/9 sessions, 30/45 executions**, all QC pass.
-- **Remaining Linux:** rows 39–41 (3 rows, 15 executions).
-- **Linux cell coverage after those rows:** **9 cells × 15 executions = 135**, exactly
+  (10,759 malicious; 5,340/5,419); 1 Nov rebuilt after rows 39–40
+  (**284,919 events; 64,952 malicious**).
+- **Linux test progress:** **8/9 sessions, 40/45 executions**, all QC pass.
+  Rows 39–40: QC 134.07 / 134.29 eps, evidence 10/10.
+- **Remaining Linux:** row 41 (1 row, 5 executions).
+- **Linux cell coverage after row 41:** **9 cells × 15 executions = 135**, exactly
   the final PDF's design; 27 Linux sessions.
 - **Windows rows:** 38, 42–45 are out of scope. Row 38 ran after row 37 on
   1 Nov; rows 42–45 will still run by cron unless skipped. Keeping them is
   harmless if excluded from analysis.
-- **Schedule:** 37 ran Sun 1 Nov morning (manual catch-up); 39–40 Sun 1 Nov
-  20:30 EAT; 41–42 Mon 2 Nov 20:30 EAT. Linux completes after row 41 (Mon
-  night). Score Tue 3 Nov after the batch finishes, not during the 20:30–21:30
-  collection window; disable cron for the Windows-only rows if a clean
-  post-row-41 scoring window is preferred.
+- **Schedule:** row 41 runs Sun 1 Nov 20:30 EAT via cron; Linux completes
+  tonight. Score Mon 2 Nov after the 20:30–21:30 collection window (or disable
+  cron for the Windows-only rows if a clean post-row-41 scoring window is
+  preferred).
 
 ### 3.7 Power analysis
 

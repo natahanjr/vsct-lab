@@ -41,7 +41,7 @@ grep -A2 "confirmatory conditions" ~/vsct-lab/docs/thesis-alignment.md | head -1
 ```bash
 python3 ~/vsct-lab/collection/preflight-test.py
 ```
-> "6/9 Linux test sessions so far. Script refuses to score until 9/9 present."
+> "8/9 Linux test sessions so far; the last one runs tonight. Script refuses to score until 9/9 present."
 
 ### 7. Show the scoring script guards (proves no leakage)
 ```bash
@@ -94,7 +94,7 @@ If meeting is remote or advisor wants slides, capture these:
 | "What about Windows data?" | "Final proposal §1.6/§3.2: Windows out of scope. 18 Windows sessions collected in weeks 1–2 but excluded from confirmatory train/calib/test. Deviation rows 6,9 closed." |
 | "Is the live integration done?" | "Final proposal §1.6/§3.7: live integration explicitly out of scope. VSCT is an offline Python component. Deviation row 3 closed." |
 | "What if the result is null/negative?" | "Thesis reports as measured. C4 dev result already adverse (ML-layer FNR 0.799→0.821) — disclosed as exploratory in deviation row 19 and results outline. No hiding." |
-| "How many test sessions needed?" | "9 Linux test sessions (rows 31–33, 35–37, 39–41) = 45 executions, 5 per cell. 6/9 done. Scoring script enforces 9/9 before running." |
+| "How many test sessions needed?" | "9 Linux test sessions (rows 31–33, 35–37, 39–41) = 45 executions, 5 per cell. 8/9 done; row 41 runs tonight. Scoring script enforces 9/9 before running." |
 
 ---
 

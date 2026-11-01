@@ -119,4 +119,4 @@
 
 ---
 
-**Bottom line for advisor:** The method is implemented exactly as specified in the final 26-Oct proposal. The only thing between us and the confirmatory result is collecting the last 3 Linux test rows (two nights: rows 39–40, then row 41) and running the guarded one-shot scoring script.
+**Bottom line for advisor:** The method is implemented exactly as specified in the final 26-Oct proposal. The only thing between us and the confirmatory result is collecting the last Linux test row (row 41, tonight) and running the guarded one-shot scoring script.
