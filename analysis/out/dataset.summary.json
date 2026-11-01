@@ -264,22 +264,22 @@
     },
     {
       "counts": {
-        "benign": 219967,
+        "benign": 322909,
         "excluded_session": 0,
-        "malicious": 64952,
+        "malicious": 94782,
         "no_ts": 0,
         "pre_collection": 0
       },
       "day": "2026-11-01",
-      "dual_audit_records": 138566,
-      "events_in": 284919,
+      "dual_audit_records": 202132,
+      "events_in": 417691,
       "malicious_by_technique": {
         "T1068": 29000,
-        "T1078": 5185,
+        "T1078": 35015,
         "T1548.002": 352,
         "T1548.003": 30415
       },
-      "output_sha256": "0932b7d443878286d9a487c3650f84e4cbd91af96c464e80dd892eb42b7d140f"
+      "output_sha256": "3f62720303739ab0c1df3238c44b1535e11762ebe2cf66f7efac887d9d31d850"
     }
   ],
   "events_per_exec": {
@@ -434,7 +434,12 @@
     "20261101T054818-t1068-ep2-r17": 5942,
     "20261101T055019-t1068-ep2-r18": 5838,
     "20261101T055310-t1068-ep2-r19": 5975,
-    "20261101T055623-t1068-ep2-r20": 5707
+    "20261101T055623-t1068-ep2-r20": 5707,
+    "20261101T173104-t1078-ep1-r16": 5991,
+    "20261101T173338-t1078-ep1-r17": 6123,
+    "20261101T173822-t1078-ep1-r18": 5913,
+    "20261101T174032-t1078-ep1-r19": 5912,
+    "20261101T174236-t1078-ep1-r20": 5891
   },
   "excluded_sessions": [
     {
@@ -513,7 +518,7 @@
       "session_id": "20261024T212016-medium-ep1-t1078"
     }
   ],
-  "included_execs": 152,
+  "included_execs": 157,
   "included_sessions": [
     "20261018T023957-low-ep2-t1548_003",
     "20261018T031914-low-ep1-t1078",
@@ -554,25 +559,26 @@
     "20261101T042517-medium-ep1-t1078",
     "20261101T044249-low-win1-t1548_002",
     "20261101T052527-high-ep2-t1548_003",
-    "20261101T054354-high-ep2-t1068"
+    "20261101T054354-high-ep2-t1068",
+    "20261101T173002-high-ep1-t1078"
   ],
   "label_inputs": {
-    "collections_sha256": "e50ec920b83d07bf5d425990ef096a039339afaaec9be4b3c01b6f6d426027e2",
+    "collections_sha256": "47a0d59e9b43fd4beb4c983c69804d2a85b403c18f4eba7aebc9e1aa47ebf418",
     "exclusions_sha256": "c2198524328a8f746abd1eaa4838d73a0a83d014d2e530545f893e9adeab9c07",
-    "executions_sha256": "fe893496f292f33be5f1b1218a943571b4457867f54654a9c6f8b22d6fca92d2",
+    "executions_sha256": "58f530a0e66f341bf0565c3429af13382e14a546a6105a4857d72b821ef5934f",
     "fixups_sha256": null
   },
   "malicious_by_technique": {
     "T1068": 104820,
-    "T1078": 75873,
+    "T1078": 105703,
     "T1548.002": 17120,
     "T1548.003": 108494
   },
   "official_start_utc": "2026-10-18T02:39:57.000Z",
   "total_counts": {
-    "benign": 1081422,
+    "benign": 1184364,
     "excluded_session": 167252,
-    "malicious": 306307,
+    "malicious": 336137,
     "no_ts": 0,
     "pre_collection": 254827
   },

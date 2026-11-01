@@ -253,3 +253,22 @@ session 20261029T174733-low-win1-t1548_002 done: 1/1 executions rc=0; record -> 
 [18:05:15Z] pulling raw archives (yesterday catch-up + today) ...
 state: {'runs_done': 12, 'next_index': 35}
 [18:05:16Z] run complete: runs_done=12 next_index=35 fail=0
+[17:30:01Z] run starting: runs_done=15 next_index=41 total=45 n=1 dry=0
+[17:30:02Z] preflight: ubuntu-ep-1 (lab1) reachable
+[17:30:02Z] preflight: attack runner reachable
+[17:30:02Z] session #41 W3: ubuntu-ep-1 high t1078 K=5 -> start
+session lock acquired (labels/.session.lock)
+loadgen started on ubuntu-ep-1 (60.0 eps, sudo-share 0.1)
+session 20261101T173002-high-ep1-t1078: window 2026-11-01T17:30:02Z .. +900s, 5 x t1078 at offsets [61, 215, 499, 629, 753]
+  [1/5] +61s rep=16 20261101T173104-t1078-ep1-r16 rc=0 ok
+  [2/5] +215s rep=17 20261101T173338-t1078-ep1-r17 rc=0 ok
+  [3/5] +499s rep=18 20261101T173822-t1078-ep1-r18 rc=0 ok
+  [4/5] +629s rep=19 20261101T174032-t1078-ep1-r19 rc=0 ok
+  [5/5] +753s rep=20 20261101T174236-t1078-ep1-r20 rc=0 ok
+QC: waiting 120 s for indexing, then measuring actual eps ...
+QC: measured 133.69 eps  (target stratum [50.0, 1000000000.0)) OK
+session 20261101T173002-high-ep1-t1078 done: 5/5 executions rc=0; record -> /home/haaraphel/vsct-lab/labels/collections.jsonl
+[17:47:04Z] session #41 rc=0
+[17:47:34Z] pulling raw archives (yesterday catch-up + today) ...
+state: {'runs_done': 16, 'next_index': 42}
+[17:47:54Z] run complete: runs_done=16 next_index=42 fail=0

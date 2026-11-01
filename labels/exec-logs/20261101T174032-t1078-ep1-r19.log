@@ -1,0 +1,23 @@
+# exec_id: 20261101T174032-t1078-ep1-r19
+# playbook: t1078 target: 192.168.122.11
+# rc: 0  window: 2026-11-01T17:40:32Z .. 2026-11-01T17:40:33Z
+# --- stdout ---
+ubuntu-ep-1
+svc-backup
+uid=1002(svc-backup) gid=1002(svc-backup) groups=1002(svc-backup)
+Linux ubuntu-ep-1 5.15.0-198-generic #208-Ubuntu SMP Fri Sep 4 10:22:38 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+total 12
+drwxr-xr-x  3 root root 4096 Oct 17 15:38 .
+drwxr-xr-x 19 root root 4096 Nov  1 16:04 ..
+drwxr-xr-x  2 root root 4096 Oct 17 15:38 finance
+total 12
+drwxr-xr-x 2 root root 4096 Oct 17 15:38 .
+drwxr-xr-x 3 root root 4096 Oct 17 15:38 ..
+-rw------- 1 root root   72 Oct 17 16:00 payroll.csv
+ubuntu:x:1000:1000:Ubuntu:/home/ubuntu:/bin/bash
+lxd:x:998:119::/var/snap/lxd/common/lxd:/bin/false
+wazuh:x:112:120::/var/ossec:/sbin/nologin
+labuser:x:1001:1001::/home/labuser:/bin/bash
+svc-backup:x:1002:1002::/home/svc-backup:/bin/bash
+# --- stderr ---
+Warning: Permanently added '192.168.122.11' (ED25519) to the list of known hosts.
