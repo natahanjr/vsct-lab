@@ -3,12 +3,16 @@
 **Status:** re-based **2026-10-30** on the authoritative final proposal PDF
 `~/Desktop/Reducing_False_Negatives_in_Wazuh-Based_Threat_DetectionN.pdf`
 (27 pages, “MSc Thesis Proposal”, dated 2026-10-26). This document supersedes
-the 2026-10-19 review of the earlier 18-Oct thesis DOCX. The final PDF is
-narrower: **Linux only, C1–C2 (Random Forest, static features), C2 vs C1
-primary, rule-surfaced ML-layer FNR, temporal features optional, live Wazuh
-integration and throughput out of scope, H1–H2 only.** The pre-registration
-v1.0 §8 C4-vs-C1 text remains the frozen v1.0 record but is superseded for the
-confirmatory analysis by **§10 entry 8 (2026-10-30)**.
+the 2026-10-19 review of the earlier 18-Oct thesis DOCX. Revised **2026-11-02**
+after proposal re-submission decision: C2 now uses **static + temporal features**
+(features.py step3-v2) with stratum threshold + RF; test week expanded from
+9 to 15 Linux sessions (rows 31–33, 35–37, 39–41, 46–51; 45 → 75 executions).
+The final PDF is narrower: **Linux only, C1–C2 (Random Forest), C2 vs C1
+primary, rule-surfaced ML-layer FNR, live Wazuh integration and throughput out
+of scope, H1–H2 only.** The pre-registration v1.0 §8 C4-vs-C1 text remains the
+frozen v1.0 record but is superseded for the confirmatory analysis by **§10
+entry 8 (2026-10-30)**. Temporal features are now part of C2 (not merely
+optional C4), per the re-based design below.
 
 **Sources compared**
 
@@ -30,7 +34,7 @@ Legend: ✅ in place · ◐ partial / pending · ❌ not covered / out of scope.
 |---|---|---|
 | **General** | Volume-adaptive threshold calibration for ML-enhanced Wazuh; reduce stealthy priv-esc FNs without degrading FP; FP budget matched within each stratum | ✅ VSCT implemented and frozen (C2); Linux-only C1/C2 re-run before scoring |
 | **SO1** Replicate & characterize | RF static + global threshold (C1); low (< 2 eps) and high (50–150 eps); ≥ 12 executions per technique–regime cell; ≥ 60,000 labelled events | ✅ C1 frozen; Linux design is 9 cells × 15 executions after the test week; **1,045,536** labelled events (228,282 malicious + 817,254 benign) |
-| **SO2** Design & implement | VSCT as an **offline Python component**; live integration out of scope | ✅ `analysis/baseline.py` + `analysis/evaluate.py`; C2 frozen |
+| **SO2** Design & implement | VSCT as an **offline Python component**; live integration out of scope | ✅ `analysis/baseline.py` + `analysis/evaluate.py`; C2 = RF + static + temporal features + stratum threshold; C1 = RF + static + global threshold |
 | **SO3** Evaluate | C1 vs C2 on an identical held-out stream; matched 5 % FP; one-sided exact McNemar; 95 % bootstrap CIs; execution-level secondaries; descriptive scoring latency | ✅ machinery ready; test week in progress; primary aligned to C2 vs C1 and rule-surfaced ML-layer |
 | **SO4** | **Removed from the final proposal.** Only descriptive per-event scoring/thresholding latency (p50/p95) + CPU/memory remain (§3.8, Table 3.2); throughput and write-back are out of scope | ◐ F3 narrowed to the descriptive measurement |
 
@@ -69,7 +73,7 @@ high-volume event regimes and under distribution drift.”*
 | # | Contribution / expected outcome | Status |
 |---|---|---|
 | 1 | Replication + rigorous statistical characterization of the FN failure mode | Harness done; confirmatory numbers pending test week |
-| 2 | Named method: VSCT (static per-event features; temporal/behavioural set optional) | Implemented + documented; awaiting confirmatory C2 vs C1 result |
+| 2 | Named method: VSCT (static per-event features; temporal/behavioural set integrated in C2) | Implemented + documented; awaiting confirmatory C2 vs C1 result |
 | 3 | Evaluation practices (matched error budgets, per-technique analysis, significance testing, power) | In place — pre-reg v1.0 + Appendix A + exact tests |
 | 4 | **Offline reference implementation** of the calibrated scoring component | ✅ `analysis/`; live Wazuh integration is explicitly out of scope, not a missing deliverable |
 | 5 | Descriptive operational evidence: scoring/thresholding p50/p95 + CPU/mem | ◐ F3 (narrowed; no throughput or write-back) |

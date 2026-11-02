@@ -248,23 +248,30 @@ Legend: ✅ aligned · 🟡 partial / decision needed · ❌ not aligned / out o
 
 - **Done (updated 1 Nov):** rows 31–34, the missed rows 35–36 (31 Oct morning
   catch-up), row 37 (1 Nov morning catch-up), and rows 39–40 (1 Nov high-volume
-  block). Current totals: **208 execution records / 164 verified**; 55
+  block). Current totals: **213 execution records / 169 verified**; 56
   collection records.
 - **Pipeline:** 29 Oct built (8,102 events; 2,314 malicious); 31 Oct built
   (10,759 malicious; 5,340/5,419); 1 Nov rebuilt after rows 39–40
-  (**284,919 events; 64,952 malicious**).
-- **Linux test progress:** **8/9 sessions, 40/45 executions**, all QC pass.
-  Rows 39–40: QC 134.07 / 134.29 eps, evidence 10/10.
-- **Remaining Linux:** row 41 (1 row, 5 executions).
-- **Linux cell coverage after row 41:** **9 cells × 15 executions = 135**, exactly
-  the final PDF's design; 27 Linux sessions.
+  (**284,919 events; 64,952 malicious**); re-built 2 Nov after row 41 re-pull
+  (**417,691 events; 94,782 malicious on 2026-11-01**).
+- **Linux test progress:** **9/9 sessions, 45/45 executions**, all QC pass.
+  Rows 39–40: QC 134.07 / 134.29 eps; row 41: QC 133.69 eps.
+- **Remaining Linux:** none — test week complete. Confirmatory scoring run
+  2 Nov: C2 static (confirmatory) + C2 temporal (exploratory) vs C1.
+- **Expanded test week (proposal revision, 2 Nov):** rows 46–51 added — 6 more
+  low-volume Linux sessions × 5 executions = 30 additional executions.
+  Target: ~150+ low-volume rule-surfaced malicious events (was 77) to narrow
+  the CI and test Δ > 50%.
+- **Linux cell coverage after row 41:** **9 cells × 15 executions = 135**,
+  exactly the final PDF's design; 27 Linux sessions.
+- **After rows 46–51:** low stratum expands to 15 sessions × 5 executions =
+  75 low-volume executions total.
 - **Windows rows:** 38, 42–45 are out of scope. Row 38 ran after row 37 on
   1 Nov; rows 42–45 will still run by cron unless skipped. Keeping them is
   harmless if excluded from analysis.
-- **Schedule:** row 41 runs Sun 1 Nov 20:30 EAT via cron; Linux completes
-  tonight. Score Mon 2 Nov after the 20:30–21:30 collection window (or disable
-  cron for the Windows-only rows if a clean post-row-41 scoring window is
-  preferred).
+- **Schedule:** row 41 ran Sun 1 Nov 20:30 EAT; confirmatory scoring ran
+  Mon 2 Nov 21:32 EAT (after 20:30–21:30 collection window). Rows 46–51
+  collect next available night slot outside 20:30–21:30 EAT.
 
 ### 3.7 Power analysis
 
