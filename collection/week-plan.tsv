@@ -44,3 +44,9 @@ idx	week	endpoint	regime	technique	reps
 43	3	win-ep-1	medium	t1548_002	5
 44	3	win-ep-1	low	t1548_002	1
 45	3	win-ep-1	low	t1548_002	1
+46	3	ubuntu-ep-2	low	t1548_003	5
+47	3	ubuntu-ep-2	low	t1068	5
+48	3	ubuntu-ep-1	low	t1078	5
+49	3	ubuntu-ep-2	low	t1548_003	5
+50	3	ubuntu-ep-2	low	t1068	5
+51	3	ubuntu-ep-1	low	t1078	5

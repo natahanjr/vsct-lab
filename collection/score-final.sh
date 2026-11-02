@@ -30,11 +30,11 @@ echo "== 4/5 confirmatory C1/C2 runs (linux-test) =="
 "$PY" analysis/baseline.py --linux-only --features static --threshold global \
   --learner rf --calib-rule "ids:$CALIB" --test-rule "ids:$TEST_IDS" \
   --save-scores --tag linux-test
-"$PY" analysis/baseline.py --linux-only --features static --threshold stratum \
+"$PY" analysis/baseline.py --linux-only --features all --threshold stratum \
   --learner rf --calib-rule "ids:$CALIB" --test-rule "ids:$TEST_IDS" \
-  --save-scores --tag linux-test
+  --save-scores --tag linux-test-temporal
 
-echo "== 5/5 primary + matched secondary =="
+echo "== 5/5 primary + matched secondary (static C2) =="
 "$PY" analysis/evaluate.py \
   --base analysis/out/scores-C1-linux-test.ndjson.gz \
   --treat analysis/out/scores-C2-linux-test.ndjson.gz \
@@ -46,5 +46,17 @@ echo "== 5/5 primary + matched secondary =="
   --split test --primary-population rule-surfaced --budget matched \
   --name C2-vs-C1-linux-test-matched | tee /tmp/opencode/eval-matched.out
 
+echo "== 5/5b primary + matched secondary (temporal C2, exploratory) =="
+"$PY" analysis/evaluate.py \
+  --base analysis/out/scores-C1-linux-test.ndjson.gz \
+  --treat analysis/out/scores-C2-linux-test-temporal.ndjson.gz \
+  --split test --primary-population rule-surfaced --budget aggregate \
+  --name C2-temporal-vs-C1 | tee /tmp/opencode/eval-temporal.out
+"$PY" analysis/evaluate.py \
+  --base analysis/out/scores-C1-linux-test.ndjson.gz \
+  --treat analysis/out/scores-C2-linux-test-temporal.ndjson.gz \
+  --split test --primary-population rule-surfaced --budget matched \
+  --name C2-temporal-vs-C1-matched | tee /tmp/opencode/eval-temporal-matched.out
+
 echo
-echo "DONE: reports in analysis/out/stats-C2-vs-C1-linux-test*.report.json"
+echo "DONE: reports in analysis/out/stats-*-vs-C1-linux-test*.report.json"
