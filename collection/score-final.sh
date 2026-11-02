@@ -47,14 +47,19 @@ echo "== 5/5 primary + matched secondary (static C2) =="
   --name C2-vs-C1-linux-test-matched | tee /tmp/opencode/eval-matched.out
 
 echo "== 5/5b primary + matched secondary (temporal C2, exploratory) =="
+# ('all','stratum','rf') is off-protocol, so baseline.py labels it "X".
+TEMPORAL_SCORES="analysis/out/scores-C2-linux-test-temporal.ndjson.gz"
+if [ ! -f "$TEMPORAL_SCORES" ]; then
+  TEMPORAL_SCORES="analysis/out/scores-X-linux-test-temporal.ndjson.gz"
+fi
 "$PY" analysis/evaluate.py \
   --base analysis/out/scores-C1-linux-test.ndjson.gz \
-  --treat analysis/out/scores-C2-linux-test-temporal.ndjson.gz \
+  --treat "$TEMPORAL_SCORES" \
   --split test --primary-population rule-surfaced --budget aggregate \
   --name C2-temporal-vs-C1 | tee /tmp/opencode/eval-temporal.out
 "$PY" analysis/evaluate.py \
   --base analysis/out/scores-C1-linux-test.ndjson.gz \
-  --treat analysis/out/scores-C2-linux-test-temporal.ndjson.gz \
+  --treat "$TEMPORAL_SCORES" \
   --split test --primary-population rule-surfaced --budget matched \
   --name C2-temporal-vs-C1-matched | tee /tmp/opencode/eval-temporal-matched.out
 

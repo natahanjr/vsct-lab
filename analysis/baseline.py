@@ -75,7 +75,10 @@ PREFIX = {"static": ("static.",), "all": ("static.", "temp.")}
 # n_jobs=-1 sklearn reduction order can vary at machine epsilon (decisions
 # identical, bytes not). XGBoost `hist` is thread-deterministic (verified
 # byte-identical re-run), so it keeps n_jobs=-1.
-RF_PARAMS = {"n_estimators": 300, "random_state": 42, "n_jobs": 1}
+# VSCT_RF_NJOBS overrides the thread count for exploratory-only reruns; the
+# default of 1 keeps the frozen, byte-reproducible confirmatory behaviour.
+RF_PARAMS = {"n_estimators": 300, "random_state": 42,
+             "n_jobs": int(os.environ.get("VSCT_RF_NJOBS", "1"))}
 XGB_PARAMS = {"n_estimators": 300, "max_depth": 6, "learning_rate": 0.1,
               "subsample": 0.8, "colsample_bytree": 0.8,
               "tree_method": "hist", "random_state": 42, "n_jobs": -1}
