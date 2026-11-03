@@ -69,7 +69,7 @@ only in aggregate.
 - **SO1. Replicate and characterise.** Re-implement the baseline (Random Forest
   over static features with a single global threshold) on a Linux testbed,
   quantify its privilege-escalation false-negative rate in the low (under 2
-  events/s) and high (50 to 150 events/s) volume regimes with at least 12
+  events/s) and high (50 to 150 events/s) volume regimes with at least 15
   executions per technique-regime cell, and target at least 60,000 labelled
   events.
 - **SO2. Design and implement.** Develop Volume-Stratified Conformal Thresholding
@@ -205,7 +205,7 @@ that is stated and examined in the thesis limitations.
 | Condition | Features | Threshold | Role |
 |---|---|---|---|
 | C1 | Static snapshot features | Global threshold | Replicated baseline (Random Forest, after the base paper) |
-| C2 | Static snapshot features | Volume-stratified conformal | Primary contrast: the calibration effect within the replicated learner |
+| C2 | Static + temporal/behavioural features | Volume-stratified conformal | Primary contrast: calibration plus feature effect (see section 6.3 caveat) |
 | C3 | Temporal/behavioural features | Global threshold | Temporal-feature effect, exploratory |
 | C4 | Temporal/behavioural features | Volume-stratified conformal | Full framework, exploratory |
 | C5 | Static snapshot features | Global threshold (XGBoost) | Learner control, exploratory |
@@ -218,7 +218,10 @@ models are out of scope.
 The confirmatory analysis is deliberately smaller than the full design:
 
 - **Population:** Linux endpoints only. Windows sessions are exploratory.
-- **Conditions:** C1 versus C2, both Random Forest over static features.
+- **Conditions:** C1 versus C2, both Random Forest over static features for the
+  confirmatory primary contrast. In the full thesis design C2 integrates
+  temporal/behavioural features; for the confirmatory test run C2 with static
+  features only so the comparison isolates thresholding, not feature changes.
 - **Endpoint:** the false-negative rate of the ML layer on malicious events that
   Wazuh rules already surfaced, in the low-volume stratum.
 - **Budget:** aggregate 5 % benign false-positive rate for the primary reading,
@@ -226,6 +229,13 @@ The confirmatory analysis is deliberately smaller than the full design:
 - **Decision rule:** a reduction of 50 % or more is success, 25 to 50 % is
   partial, below 25 % is not supported; one-sided exact McNemar test at
   alpha = 0.05, with a 95 % session-cluster bootstrap confidence interval.
+
+> **Caveat on C2.** The updated thesis design integrates temporal/behavioural
+> features into C2 (static + temporal). If the confirmatory C2 vs C1 contrast
+> uses temporal features in C2 but static features in C1, a positive result
+> cannot be attributed to thresholding alone — it mixes feature and threshold
+> effects. To answer RQ2 cleanly, run the primary contrast with static features
+> in both arms, and report temporal-feature results (C3/C4) as exploratory.
 
 C3 to C5, the Isolation Forest comparator, temporal features, Windows results and
 the live-integration demo are retained in the repository but reported as
