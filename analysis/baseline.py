@@ -286,10 +286,35 @@ class SplitRows:
                 np.asarray(self.tech, dtype=object))
 
 
+def excluded_train_docs(days: list[str], split_of_session: dict[str, str],
+                        entities: set[str]) -> set[str]:
+    """doc_ids of training-split events belonging to the given resolved users.
+
+    Used by the exploratory entity-held-out check: the model never sees the
+    named accounts during training, so detection of their test events cannot
+    come from memorising the entity.
+    """
+    docs: set[str] = set()
+    for day in days:
+        path = os.path.join(OUT, f"dataset-{day}.ndjson.gz")
+        if not os.path.exists(path):
+            continue
+        with gzip.open(path, "rt") as f:
+            for line in f:
+                r = json.loads(line)
+                if split_of_session.get(r.get("session_id")) != "train":
+                    continue
+                if F.resolve_user(r) in entities:
+                    docs.add(r["doc_id"])
+    return docs
+
+
 def collect(days: list[str], split_of_session: dict[str, str],
-            col_index: dict[str, int], prefixes: tuple) -> tuple[dict, dict]:
+            col_index: dict[str, int], prefixes: tuple,
+            exclude_train: set[str] | None = None) -> tuple[dict, dict]:
     splits = {name: SplitRows() for name in ("train", "calib", "test")}
     per_day = {}
+    skip = exclude_train or set()
     for day in days:
         path = os.path.join(OUT, f"features-{day}.ndjson.gz")
         n = 0
@@ -299,6 +324,8 @@ def collect(days: list[str], split_of_session: dict[str, str],
                 n += 1
                 name = split_of_session.get(r.get("session_id"))
                 if name is None or r.get("status") not in ("benign", "malicious"):
+                    continue
+                if name == "train" and r.get("doc_id") in skip:
                     continue
                 splits[name].add(r, col_index, prefixes)
         per_day[day] = n
@@ -357,10 +384,13 @@ def conformal_threshold(scores: np.ndarray, tau: float):
 
 
 def build_thresholds(kind: str, y: np.ndarray, stratum: np.ndarray,
-                     scores: np.ndarray, tau: float) -> dict:
+                     scores: np.ndarray, tau: float,
+                     tau_shrink: float = 1.0) -> dict:
     ben = y == 0
-    t_global, k_global = conformal_threshold(scores[ben], tau)
-    out = {"kind": kind, "tau": tau, "n_min": N_MIN,
+    tau_eff = tau * tau_shrink
+    t_global, k_global = conformal_threshold(scores[ben], tau_eff)
+    out = {"kind": kind, "tau": tau, "tau_eff": tau_eff,
+           "tau_shrink": tau_shrink, "n_min": N_MIN,
            "n_benign_calib": int(ben.sum()),
            "global": t_global, "global_k": k_global}
     if kind == "global":
@@ -370,12 +400,18 @@ def build_thresholds(kind: str, y: np.ndarray, stratum: np.ndarray,
         sel = ben & (stratum == s)
         n_s = int(sel.sum())
         if n_s == 0:
-            t_s, flag = t_global, f"{s}:no_calib_points"
+            t_s, flag = t_global, f"{s}:no_calib_points->global"
         elif n_s < N_MIN:
-            t_s, flag = t_global, f"{s}:n={n_s}<{N_MIN}"
+            t_s, flag = t_global, f"{s}:n={n_s}<{N_MIN}->global"
         else:
-            t_s, _ = conformal_threshold(scores[sel], tau)
-            flag = None
+            t_s, _ = conformal_threshold(scores[sel], tau_eff)
+            # Never allow a per-stratum threshold to be looser than the
+            # pooled global threshold: a stratum must not consume more than
+            # its share of the aggregate FP budget.
+            if t_s < t_global:
+                t_s, flag = t_global, f"{s}:{t_s:.4f}<global:{t_global:.4f}->global"
+            else:
+                flag = None
         thresholds[s] = t_s
         if flag:
             flags.append(flag)
@@ -473,6 +509,11 @@ def main() -> int:
                     default="global")
     ap.add_argument("--learner", choices=["rf", "xgb", "iforest"], default="rf")
     ap.add_argument("--tau", type=float, default=TAU_FP)
+    ap.add_argument("--tau-shrink", type=float, default=1.0,
+                    help="shrink factor applied to tau before conformal "
+                         "threshold calibration (1.0 = no shrinkage; "
+                         "values < 1.0 build in conservatism for expected "
+                         "calibration-to-test distribution shift)")
     ap.add_argument("--calib-rule", default="last-per-cell",
                     help="none | all | ids:s1,s2 | last-per-cell[:fields]")
     ap.add_argument("--test-rule", default="none",
@@ -483,6 +524,10 @@ def main() -> int:
                          "(final 26-Oct proposal §1.6/§3.2); Windows sessions "
                          "are excluded from train/calib/test")
     ap.add_argument("--tag", default="dev", help="report filename tag")
+    ap.add_argument("--exclude-train-entities", default="",
+                    help="comma list of resolved users to drop from the "
+                         "training split only (exploratory entity-held-out "
+                         "check)")
     ap.add_argument("--save-scores", action="store_true",
                     help="also export per-event scores/decisions for the "
                          "Step-5 paired evaluation (scores-<cond>-<tag>"
@@ -538,8 +583,14 @@ def main() -> int:
         print("  dev mode: no test split configured — harness check only")
 
     t0 = time.time()
+    exclude_train: set[str] = set()
+    if args.exclude_train_entities:
+        ents = {e.strip() for e in args.exclude_train_entities.split(",") if e.strip()}
+        exclude_train = excluded_train_docs(days, split_of_session, ents)
+        print(f"  entity-held-out: dropping {len(exclude_train)} training "
+              f"event(s) from {sorted(ents)}")
     split_rows, per_day_events = collect(
-        days, split_of_session, col_index, prefixes)
+        days, split_of_session, col_index, prefixes, exclude_train)
     load_s = time.time() - t0
 
     for name, rows in split_rows.items():
@@ -560,7 +611,8 @@ def main() -> int:
     if int((y_cal == 0).sum()) == 0:
         sys.exit("no benign calibration events — cannot calibrate thresholds")
     thresholds = build_thresholds(args.threshold, y_cal, str_cal,
-                                  scores["calib"], args.tau)
+                                  scores["calib"], args.tau,
+                                  tau_shrink=args.tau_shrink)
     metrics, alerts = {}, {}
     for name in ("train", "calib", "test"):
         if name not in scores:
@@ -623,6 +675,8 @@ def main() -> int:
         "thresholds": {
             "kind": thresholds["kind"],
             "tau": thresholds["tau"],
+            "tau_eff": thresholds.get("tau_eff", thresholds["tau"]),
+            "tau_shrink": thresholds.get("tau_shrink", 1.0),
             "n_benign_calib": thresholds["n_benign_calib"],
             "global": thr_json(thresholds["global"]),
             "global_k": thresholds["global_k"],
